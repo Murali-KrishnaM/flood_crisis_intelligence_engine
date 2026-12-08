@@ -5,6 +5,21 @@ async function getJSON(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function num(v,d=2){return v==null||Number.isNaN(Number(v))?'—':Number(v).toFixed(d);}
 function severity(score){if(score==null)return'NO DATA';if(score>=.18)return'CRITICAL';if(score>=.10)return'HIGH';return'LOW';}
+
+// ---- Risk meter: non-linear display scale (visual only; raw scores are untouched) ----
+const HIGH_THRESHOLD=0.10, TRIGGER_THRESHOLD=0.15, CRITICAL_THRESHOLD=0.18;
+function riskMeterPercent(score){
+  if(!Number.isFinite(score)||score<0)return 0;
+  if(score<=HIGH_THRESHOLD)return (score/HIGH_THRESHOLD)*50;
+  if(score<=TRIGGER_THRESHOLD)return 50+((score-HIGH_THRESHOLD)/(TRIGGER_THRESHOLD-HIGH_THRESHOLD))*30;
+  if(score<=CRITICAL_THRESHOLD)return 80+((score-TRIGGER_THRESHOLD)/(CRITICAL_THRESHOLD-TRIGGER_THRESHOLD))*20;
+  return 100;
+}
+function renderMeterTicks(){
+  const el=$('.meter-labels');if(!el)return;
+  const ticks=[{value:0,label:'0'},{value:HIGH_THRESHOLD,label:'HIGH 0.10'},{value:TRIGGER_THRESHOLD,label:'TRIGGER 0.15'},{value:CRITICAL_THRESHOLD,label:'CRITICAL 0.18'}];
+  el.innerHTML=ticks.map(t=>`<span class="meter-tick" style="left:${riskMeterPercent(t.value)}%"><i></i><b>${t.label}</b></span>`).join('');
+}
 function safe(fn){try{fn()}catch(e){console.error(e)}}
 
 function renderPipeline(stages){const el=$('#pipeline');el.innerHTML=(stages||[]).map(s=>`<div class="stage"><div class="stage-name">${esc(s.name)}</div><div class="stage-state ${String(s.state||'').toLowerCase()}">${esc(s.state)}</div></div>`).join('');}
@@ -14,7 +29,9 @@ function renderRisk(r){
   const se=$('#risk-severity');se.textContent=sev;se.style.color=sev==='CRITICAL'?'var(--red)':sev==='HIGH'?'var(--orange)':sev==='LOW'?'var(--green)':'var(--muted)';
   $('#risk-date').textContent=r?.date?`as of ${r.date}`:'no observation';
   $('#risk-source').textContent=r?.model_mode||'XGBoost';
-  $('#risk-fill').style.width=`${Math.max(0,Math.min(100,(score||0)*100))}%`;
+  const meterPct=riskMeterPercent(score),fill=$('#risk-fill');
+  fill.style.width=`${meterPct}%`;
+  fill.style.backgroundSize=meterPct>0?`${(100/meterPct)*100}% 100%`:'100% 100%';
   const active=!!r?.trigger_active,count=Number(r?.consecutive_high_count||0);
   const ts=$('#trigger-state');ts.textContent=active?'ACTIVE':'CLEAR';ts.classList.toggle('active',active);
   $('#streak').textContent=`${count} / 3 days`;
@@ -40,7 +57,7 @@ function lineChart(el,labels,values,opts={}){
   const inds=[0,Math.floor((labels.length-1)/2),labels.length-1].filter((v,i,a)=>a.indexOf(v)===i&&v>=0);const xl=inds.map(i=>`<text x="${x(i)}" y="${H-7}" text-anchor="middle" fill="#70869a" font-size="9">${esc(labels[i]||'')}</text>`).join('');
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria||'line chart')}">${grid}<path d="${path}" fill="none" stroke="${opts.stroke||'#55a7e8'}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${pts}${xl}</svg>`;
 }
-async function loadRiskChart(){try{const d=await getJSON(`/api/risk-history?days=${state.riskRange}`);lineChart($('#risk-chart'),d.dates,d.scores,{min:0,max:1,percent:true,stroke:'#e6b65c',point:'#e6b65c',aria:'research risk history'});}catch(e){$('#risk-chart').innerHTML='<div class="empty">Risk history unavailable.</div>';console.error(e);}}
+async function loadRiskChart(){try{const d=await getJSON(`/api/risk-history?days=${state.riskRange}`);const vals=(d.scores||[]).map(Number).filter(Number.isFinite);const yMax=Math.max(0.20,Math.ceil(Math.max(0,...vals)*20)/20);lineChart($('#risk-chart'),d.dates,d.scores,{min:0,max:yMax,percent:true,stroke:'#e6b65c',point:'#e6b65c',aria:'research risk history'});}catch(e){$('#risk-chart').innerHTML='<div class="empty">Risk history unavailable.</div>';console.error(e);}}
 async function loadRainChart(){try{const d=await getJSON(`/api/rainfall?days=${state.rainRange}`);lineChart($('#rain-chart'),d.dates,d.values,{stroke:'#55a7e8',point:'#55d5d0',aria:'station aggregate rainfall'});}catch(e){$('#rain-chart').innerHTML='<div class="empty">Rainfall history unavailable.</div>';console.error(e);}}
 async function loadReplayList(){const d=await getJSON('/api/replay');state.dates=d.dates||[];$('#slider').max=Math.max(0,state.dates.length-1);return d;}
 async function loadReplay(date){try{const d=await getJSON(`/api/replay?date=${encodeURIComponent(date)}`);state.index=Math.max(0,state.dates.indexOf(d.date));$('#slider').value=state.index;$('#replay-date').textContent=d.date||'—';renderRisk(d);renderStations(d.stations||[]);renderReservoirs(d.reservoirs||[]);}catch(e){console.error(e);}}
@@ -55,6 +72,7 @@ async function jumpFirstTrigger(){try{const d=await getJSON('/api/risk-history?d
 
 async function init(){
   drawMap();
+  renderMeterTicks();
   try{const s=await getJSON('/api/system-status');renderPipeline(s.stages||[]);}catch(e){console.error(e);}
   try{const r=await getJSON('/api/current-risk');renderRisk(r);}catch(e){renderRisk({risk_score:null,severity:'NO DATA'});}
   await loadReplayList();
