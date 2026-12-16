@@ -137,7 +137,7 @@ Expected ending:
 5 passed
 ```
 
-### What to say
+### What it says
 > "These tests make sure the dashboard can load its backend data and that the frontend is connected to the expected Flask APIs."
 
 ---
@@ -230,9 +230,9 @@ Dashboard
 
 ---
 
-## 6. Be honest about the current limitations
+## 6. the current limitations
 
-Do **not** describe the current score as:
+ the current score is not:
 - "probability of flood"
 - "flood prediction"
 - "official warning"
