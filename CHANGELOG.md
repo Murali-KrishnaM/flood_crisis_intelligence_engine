@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-17 · P0-D · Unreleased
+
+- Added the original Git tree, a 1,835-file asset inventory, structural contracts, configuration profiles, a reference Windows environment and a 42-package hash lock.
+- Added offline verification and scoped, non-overwriting restoration from an authorized local source. Missing, changed, unlisted, unsupported and inaccessible files now have recovery guidance before installation.
+- Isolated derived comparisons in new private run directories. Matched 1,136 feature rows, 1,135 frozen-model scores at native precision, both historical replays, the demo trigger history, 19 integrity tables and nine P0-C tables.
+- Pinned Git checkout line endings for byte-sensitive references and blocked report paths that could create apparent inputs. Strengthened Chromium isolation and added a process-local Python socket guard. No data, runtime dependency, public API, model, threshold or feature was removed or replaced.
+- The existing 227 tests expanded to 311 passing tests, including 84 new ones. Clean installation, full restoration and guarded acceptance passed on the Windows reference platform. The original snapshot's stricter static-file warning is documented separately. Access rights, machine-wide offline isolation and scientific limitations remain open. See the [P0-D report](docs/P0-D-report.md).
+
 ## 2026-12-17 · P0-C · Unreleased
 
 - Recorded 20 source captures, a field-level measurement dictionary and 220 complete-record arithmetic discrepancies. Historical units, timing and datum remain unresolved.

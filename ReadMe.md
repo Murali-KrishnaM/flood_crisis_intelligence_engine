@@ -2,18 +2,30 @@
 
 CIE is an offline-first research prototype for the Velachery study area in Chennai. It displays historical rainfall, reservoir observations and XGBoost estimates of **next-day high local rainfall stress**. The model has no flood-occurrence target. The display has no official warning status. A separate audit compares the published Ward 177 polygon with the 2018 map. Rainfall representativeness, hydrological connections and physical measurement units remain unverified.
 
+## Start from a fresh checkout
+
+The pinned offline setup uses Windows x64 and Python 3.10.10. Git supplies the recorded model bundle, plots and two replay archives. A custodian must supply authorized copies of excluded files. From the repository root, check a new checkout before installing packages.
+
+```powershell
+py -3.10 -S scripts/verify_setup.py baseline
+py -3.10 -S scripts/assets.py verify --scope dashboard
+```
+
+The second command reports four missing inputs on a fresh clone. Follow the [restoration guide](docs/reproducibility.md) for the `--source` and `--dry-run` commands. Use [setup and deployment](docs/setup_and_deployment.md) to install the 42 locked packages and configure Playwright with a local Chromium cache. The dashboard needs the archived predictions, gauge records, canonical reservoir records and project trigger configuration. Full research acceptance uses all 1,835 assets, including five local policy PDFs. The [offline acceptance procedure](docs/offline_acceptance.md) distinguishes the two scopes.
+
 ## Run the local demonstration
 
 Use Python 3.10 and PowerShell from the project root. With the existing virtual environment and restored local files, run these commands without network access.
 
 ```powershell
-.\venv\Scripts\python.exe -m pytest tests -q
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope dashboard
+if ($LASTEXITCODE) { throw 'Review the offline checks first' }
 .\venv\Scripts\python.exe app.py
 ```
 
 Open [the dashboard](http://127.0.0.1:5000/) or [the legacy interpretation](http://127.0.0.1:5000/?profile=legacy_trigger_v1). Stop Flask with Ctrl+C. The initial date is the latest stored prediction. Under the original project configuration, **Jump to first recorded trigger** selects 4 November 2022. This is a historical training-period example.
 
-For a new environment, follow [setup and deployment](docs/setup_and_deployment.md). Restore the authorized `Datasets/` tree from the project custodian, including `processed/model_predictions.csv` and `metadata/trigger_config.json`, before running the demonstration. Git excludes these inputs. Confirm hashes using [the baseline instructions](docs/reproducibility.md). A clone alone cannot reproduce the project. The browser test requires Playwright Chromium installed locally.
+For the complete regression, restore the full scope and run `.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope full`. To regenerate comparison files, run `.\venv\Scripts\python.exe -W error scripts/regenerate.py --run-id first_review` with a fresh name. Outputs stay in `artifacts/generated/`. See [P0-D results and limitations](docs/P0-D-report.md).
 
 ## What runs
 
@@ -29,7 +41,7 @@ The project file currently selects `phase1_demo_v1`. A score of at least 0.15 fo
 
 The [P0-B review](docs/P0-B-report.md) covers measurement eligibility, conflicting observations, reservoir cutoffs and acquisition lineage. The service applies the new rules to the preserved local files. A negative reading appears as excluded. In the reservoir panel, set 12:00 on 5 December 2023 to inspect conflicting records, then select **Day end**. This control applies to reservoirs only.
 
-The expanded tests require the original RTFF tiles and manifests and historical CSV. With those inputs restored, create a separate local quality report under `Datasets/audits/` using an unused name.
+The expanded tests require the original RTFF tiles and manifests and historical CSV. With the full authorized inventory restored, create a separate local quality report under `Datasets/audits/` using an unused name.
 
 ```powershell
 .\venv\Scripts\python.exe scripts/data_audit.py --integrity --run-id p0b_review

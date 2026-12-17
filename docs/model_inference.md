@@ -21,3 +21,7 @@ The shared [rainfall policy](rainfall_processing.md) preserves the Phase I exclu
 ## P0-C comparison boundary
 
 The [expanding-window study](model_training_evaluation.md) fits temporary development classifiers in memory. It reuses the [21-feature contract](feature_engineering.md) and evaluates both [fixed trigger profiles](trigger_and_replay.md). The research cutoffs are stored with their fold identifiers. No service input, model bundle, score, profile or presentation threshold is replaced. The training start banner is emitted only by the standalone training CLI. Importing the shared fitting helpers performs no training.
+
+## P0-D frozen-model comparison
+
+`scripts/regenerate.py --stage replay` verifies the [ordered inputs and settings](../manifests/profiles.json), reproduces the archived feature CSV, then scores the 1,135 eligible rows with the stored XGBoost model. The maximum absolute difference from the decimal CSV was 6.19 × 10⁻⁹. All scores matched after conversion to the model's native float32 precision. The stored CSV remains the dashboard and full trigger-history input. Its dummy and logistic probability columns are preserved by hash. The logistic Joblib file remains opaque. Run the [comparison workflow](reproducibility.md) in a fresh private directory.

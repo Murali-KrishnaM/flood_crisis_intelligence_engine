@@ -69,3 +69,36 @@ Initial test collections failed while the new modules were absent. An export tes
 Manual verification included rendering all five GCC maps, inspecting their old/new tables and Gazette pages 1, 183 and 184, checking the ARG loop order and all five reservoir history branches in R2, and reviewing the 86 geometry exceptions. Poppler reported missing display fonts on the gazette cover. The English notification and ward pages were legible and were cross-checked with the published text. Public catalogue access limits and unresolved semantics are recorded in [sources](data_sources.md).
 
 Independent checks rebuilt all seven reference quantiles and the 600 development and 171 historical labels from retained P0-B observations. For each classifier, pairwise positive/negative ranking with half credit for ties reproduced ROC-AUC. Mean precision at each positive score reproduced AP. Mean squared errors reproduced Brier. A separate three-day rolling predicate and run counts reproduced both profiles' pooled episode results. All 220 difference pointers matched the complete-record P0-B diagnostic. A separate ray-crossing implementation matched all 327 hotspot overlays and all four station results. Direct equality of every XY pair confirmed the 753-point repeated sequence independently of its digest. These checks describe the current workstation and files only.
+
+## P0-D verification · 17 December 2026
+
+The reference checkout is `main` at `7335b12` with the proposed P0-D changes. The original preservation target remains `03515bd`. The [offline procedure](offline_acceptance.md) and [restoration instructions](reproducibility.md) describe the required assets, package media and browser cache.
+
+```powershell
+.\venv\Scripts\python.exe -m pytest tests/test_assets.py tests/test_clean_restore.py tests/test_setup_verification.py tests/test_offline.py tests/test_regeneration.py -q -W error --tb=short
+.\venv\Scripts\python.exe -m pytest tests -q -W error --tb=short
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope dashboard
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope full
+.\venv\Scripts\python.exe -m pip check
+.\venv\Scripts\python.exe -m compileall -q scripts tests
+```
+
+| Check | Result and evidence |
+|---|---|
+| Existing suite before P0-D | 227 passed in 25.57 s with warnings as errors. |
+| P0-D targeted | 84 passed in 36.45 s. 44 asset cases, 12 clean restoration cases, seven setup checks, ten network and API checks and 11 regeneration cases. |
+| Full local regression | 311 passed in 56.63 s, no skips and warnings as errors. |
+| Clean full regression | 311 passed in 62.93 s with `core.autocrlf=false`, a separate venv, verified offline media and zero non-loopback Python socket attempts. A second full run with the default Windows Git setting passed 311 in 62.45 s and recorded zero such attempts. |
+| Dashboard-only checkout | 16 passed in 4.45 s with four authorized files, no raw or policy directories and a local Chromium headless shell. The full inventory still reported 1,821 missing entries. |
+| Independent HTTP check | Fourteen HTTP 200 responses. Root, CSS, JS, nine APIs and both 13 October 2024 replay interpretations. Loopback server closed and zero external socket events. |
+| Offline media and dependency checks | 42 wheel digests and 290 headless-shell files verified. No broken requirements. Python compilation passed. Ruff 0.17.6 passed on ten new modules and the modified browser test. The ten new files also passed formatting at 105 columns for Python 3.10. |
+| Original snapshot | Detached `03515bd` with all 39 artifact and 32 workstation source hashes confirmed. Its recorded `python -m pytest tests -q --disable-warnings` command passed 75 tests in 2.55 s. Its ordinary run also passed 75. A separate `-W error` run passed 74 and failed the historical static response test. |
+| Regeneration | 43 files plus the completion record. Independent runs had 41 identical output digests. The two time-bearing P0-B results matched after timestamp handling. Both replay CSVs, the archived demo history, features, nine P0-C output tables and native-precision XGBoost probabilities matched. |
+
+### Failures investigated
+
+New test modules initially failed collection before their implementations existed. A targeted test reproduced report paths that could create spurious inputs. Those paths now fail before writes. A separate preflight case detected capture-register drift. Additional coverage includes dry runs, missing and corrupt donors, a concurrent destination writer, a changed staged copy, unreadable paths, a junction, unknown files, invalid schemas, dependency and browser drift, explicit profile overrides and repeat-run refusal.
+
+A preliminary smoke helper assumed every API payload was an object. The corrected check handles the reservoir list. A background Flask process launch was blocked by the execution environment. The check was completed with a temporary in-process Werkzeug server and real HTTP requests on an ephemeral loopback port. The historical `test_static_assets` warning came from two unclosed file responses. `7335b12` already contains the fix. No historical test was edited.
+
+The first Git checkout comparison found CRLF in four P0-C CSVs whose approved hashes use LF. After pinning them, a separate checkout with automatic conversion disabled passed 308 cases and failed the full regeneration check. Only `geography.source_registry_sha256` differed in the protocol. Pinning the register's recorded CRLF bytes and validating all five tracked evidence files at preflight resolved the mismatch. The two line-ending regression tests initially failed before this guard was added. The final reruns above use the original expected hashes.

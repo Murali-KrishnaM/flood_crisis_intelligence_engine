@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "project_default": "phase1_demo_v1",
+  "score_column": "p_xgboost",
+  "triggers": {
+    "phase1_demo_v1": {
+      "high_threshold": 0.1,
+      "critical_threshold": 0.18,
+      "trigger_threshold": 0.15,
+      "persistence_days": 3,
+      "max_gap_days": 1
+    },
+    "legacy_trigger_v1": {
+      "high_threshold": 0.7,
+      "critical_threshold": 0.85,
+      "trigger_threshold": 0.7,
+      "persistence_days": 3,
+      "max_gap_days": 1
+    }
+  },
+  "inference": {
+    "profile_id": "model_inference_v1",
+    "version": 1,
+    "classification_threshold": 0.1,
+    "severity_thresholds": {
+      "MODERATE": 0.3,
+      "HIGH": 0.6
+    },
+    "trigger_candidate_threshold": 0.6,
+    "justification": "Recorded XGBoost decision, severity and single-day candidate settings."
+  },
+  "feature_order": [
+    "rainfall_today",
+    "rainfall_lag_1",
+    "rainfall_lag_2",
+    "rainfall_lag_3",
+    "rainfall_lag_7",
+    "rolling_rainfall_3d",
+    "rolling_rainfall_7d",
+    "rolling_rainfall_14d",
+    "rainy_days_last_7d",
+    "rainy_days_last_14d",
+    "rainfall_change_1d",
+    "rainfall_change_3d",
+    "local_rainfall_max",
+    "local_rainfall_min",
+    "station_count_available",
+    "rainfall_missing_today",
+    "observed_fraction_7d",
+    "month_sin",
+    "month_cos",
+    "is_ne_monsoon",
+    "is_sw_monsoon"
+  ]
+}

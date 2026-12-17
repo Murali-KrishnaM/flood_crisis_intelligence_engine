@@ -1,0 +1,61 @@
+# Offline acceptance
+
+## What is being accepted
+
+The target is a local Windows x64 research demonstration with historical observations, next-day rainfall-stress scores and two research trigger profiles. An empty checkout should explain missing assets, an authorized dashboard restore should serve the demonstration, and a full restore should reproduce the review evidence. The [engineering report](P0-D-report.md) records the scope and exceptions. Use the [acceptance data](p0d-acceptance.json) for the observed counts.
+
+## Rehearse in a fresh checkout
+
+1. Use a trusted source containing the P0-D files, a complete Git history, a new local directory, approved offline installation media and a separate authorized data source. Keep the media and source outside the destination. Leave the original checkout intact.
+2. Check the [baseline and missing assets](reproducibility.md) before installation. In a new working checkout expect `verify` to return 1 and identify 1,825 missing restricted files. Ten tracked assets should match. A corrupt or unsupported repository file needs investigation.
+3. Create a new `venv` using the [offline install procedure](setup_and_deployment.md). Keep the same PowerShell session with `PLAYWRIGHT_BROWSERS_PATH` set. Require successful media, package and environment checks. No network download belongs in this rehearsal.
+4. Run the [dry run, restore and verification](reproducibility.md) for `dashboard`. Require four copied files and six verified. No policy corpus is required. Run the dashboard acceptance command below.
+5. For complete acceptance, repeat the restore procedure with `full`. Expect 1,821 additional files after a dashboard restore or 1,825 from an empty checkout. Repeat the restore and require zero copies. Run the full checks and regeneration below.
+
+A local source checkout containing the reviewed work can supply a new clone once the work has been committed. Uncommitted changes are absent from `git clone`. The following example uses a trusted local repository path and an unused sibling directory.
+
+```powershell
+$repository = (Resolve-Path (Read-Host 'Trusted local repository')).Path
+$destination = Join-Path (Split-Path -Parent $repository) ("cie-check-" + (New-Guid).Guid)
+git clone --local --no-hardlinks "$repository" "$destination"
+if ($LASTEXITCODE) { throw 'Clone failed' }
+Set-Location -LiteralPath $destination
+git status --short --branch
+py -3.10 -S scripts/verify_setup.py baseline
+py -3.10 -S scripts/assets.py verify --report artifacts/generated/first-check.json
+```
+
+## Run the checks
+
+From the checkout root, use the prepared virtual environment. The acceptance process clears its own `CIE_TRIGGER_PROFILE` override for deterministic startup. Explicit profile selection is still exercised. These commands do not edit the parent shell's configuration.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope dashboard
+```
+
+The 16 dashboard tests include the Flask contract, static assets, Chromium and the socket guard. The page must render both profile settings, the score chart, replay dates and the disputed 13 October 2024 state. Demo is active that day and legacy is clear. The first demo trigger is 4 November 2022. The UI must show exclusions, withhold disputed reservoir values at the tested cutoff and report a degraded invalid profile. Console errors, page exceptions, external requests and unexpected WebSockets fail the browser check. The API checks cover all nine endpoints, including reservoir lists and pending Phase II capabilities.
+
+Run the following with the full source inventory.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope full
+if ($LASTEXITCODE) { throw 'Investigate the failing test or input' }
+$run = "review-" + (New-Guid).Guid
+.\venv\Scripts\python.exe -W error scripts/regenerate.py --run-id $run
+if ($LASTEXITCODE) { throw 'Regeneration incomplete' }
+.\venv\Scripts\python.exe -S scripts/assets.py verify
+```
+
+Require a successful regression, zero non-loopback Python socket attempts, a private `complete.json` with 43 output hashes and 1,835 verified inputs after regeneration. Failure modes and retry rules are in [reproducibility](reproducibility.md). The CLI verifies the scope before launching pytest. Test results remain separate from model performance.
+
+## Network boundary
+
+The Python audit hook starts before application and test imports. It rejects non-loopback name lookups, connections, binds and addressed sends through the covered Python socket operations. The process fails even if a caller catches the refusal. The acceptance process disables PROJ network access, the pip index and automatic third-party pytest plugin loading. Chromium disables background networking and proxy use, blocks service workers and routes browser-context HTTP requests only to the specific loopback test origin. The server uses an ephemeral port and closes afterward.
+
+These are application-level checks. Native libraries, subprocesses and all operating-system traffic are outside the Python hook's coverage. No machine firewall was changed and no physical air gap was measured. The browser and package files must already be available locally. A strict machine isolation requirement would need separate host-level controls and observation.
+
+## Evidence from 17 December 2026
+
+The local clones came from `main` at `7335b12`. The proposed P0-D changes were applied to disposable checkouts because they had no commit. A temporary Git index in a scratch clone materialized the candidate with automatic line-ending conversion enabled and disabled. Both exports matched all ten repository assets, the P0-C source register and four P0-C comparison hashes. One real checkout exercised the four-file path without raw data or policy PDFs. Another exercised a full one-step restore using a fresh virtual environment, local wheels, the hash lock and the separate headless shell installation. Full acceptance passed in both clean environments. The [test record](testing.md) distinguishes these checks from the original historical baseline.
+
+The result applies to the reviewed candidate and available authorized data. A new clone of the unmodified upstream commit alone cannot acquire the excluded inputs or the pending P0-D changes. There is no production deployment claim.

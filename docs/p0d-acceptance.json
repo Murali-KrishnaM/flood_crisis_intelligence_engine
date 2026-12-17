@@ -1,0 +1,228 @@
+{
+  "stage": "P0-D",
+  "checked_on": "2026-12-17",
+  "label": "Supported",
+  "tested_base": "7335b120af90dfb45d7974c3d8f6c619829e6e7e",
+  "source": "Local clones with proposed P0-D files applied. Candidate Git exports checked with core.autocrlf true and false.",
+  "D1_baseline": {
+    "commit": "03515bdae98842764012ba810300c23eb3a3c426",
+    "git_blobs": 56,
+    "source_checkout_matches": 32,
+    "checkout_crlf": 31,
+    "original_artifact_matches": 39,
+    "historical_tests": {
+      "recorded_command_passed": 75,
+      "ordinary_passed": 75,
+      "warnings_as_errors_passed": 74,
+      "warnings_as_errors_failed": 1,
+      "historical_issue": "Unclosed static-file responses, corrected in 7335b12"
+    },
+    "capture_matches": 20,
+    "checked_in_comparison_tables": 4
+  },
+  "D2_inventory": {
+    "assets": 1835,
+    "restricted": 1825,
+    "schema_count": 63,
+    "tree_digest_rule": "SHA-256 of UTF-8 relative POSIX path, colon, lowercase file SHA-256 and LF per file. Sort by Windows Path order within the collection.",
+    "collections": {
+      "Datasets/raw": {
+        "files": 1774,
+        "bytes": 102956687,
+        "tree_sha256": "3c08bd6c668ecb92bdc3de080104cf8dba275bf06f3c394d7bb91efaee365add"
+      },
+      "Datasets/metadata": {
+        "files": 17,
+        "bytes": 69092,
+        "tree_sha256": "89f3d52f5fe78f923bca6776a93f4381f0226ccac3014984f390036ae255db64"
+      },
+      "Datasets/processed": {
+        "files": 9,
+        "bytes": 54218242,
+        "tree_sha256": "4293860d5b9c7de603e53b4dc0d51a00dfe0af0d1e9f60529f665f66acb7407e"
+      },
+      "Datasets/research/p0c": {
+        "files": 20,
+        "bytes": 10253041,
+        "tree_sha256": "ccf6ea5c0803af25284ab75bf2514ea4517c2c50b1d7d3ce9d245339affccc8b"
+      },
+      "knowledge_base": {
+        "files": 5,
+        "bytes": 141307709,
+        "tree_sha256": "ceac6fcb712d442a9a5f00413e878c36aae745da71d6ba643a3b7ff144244978"
+      },
+      "models": {
+        "files": 4,
+        "bytes": 56257,
+        "tree_sha256": "d03200dc009649882e754a6f89abb835014dc18681bc7c05ac7813a2bbbe0ab9"
+      },
+      "artifacts/plots": {
+        "files": 4,
+        "bytes": 200991,
+        "tree_sha256": "a561c1974dbf3be5960ce61ea0a3c62c63a7e91879e21c235cda5b94d739f814"
+      },
+      "artifacts/replay": {
+        "files": 2,
+        "bytes": 12208,
+        "tree_sha256": "84d83875aece9e5f6c211b6571a0653c606b6b749d588979df0216e2d976fd43"
+      }
+    }
+  },
+  "D3_setup": {
+    "reference": "manifests/environment.json",
+    "manifest_sha256": {
+      "manifests/assets.csv": "a1a4dfeeb4c53c025e5d6e1d2374d7a7a0fee248ca518f425459b05c3425830d",
+      "manifests/baseline.json": "672bdb12673c97eaba34968f39557988d6d997331a1f3a249b14e09af9d43d8d",
+      "manifests/profiles.json": "6fadc60906a0cfd255cc40a6c24c5cebc84a8395cd7144b4244a93a120b6d4b4",
+      "manifests/schemas.json": "781f324daa900cfd3fb659720aa80dfeb9760aaf27b928ffc8c94ef503b67ef8",
+      "manifests/environment.json": "7589f66cb5c1c87c15c91200c27ff4110965187c88b110560c95291489412e47",
+      "requirements-win-py310.lock": "a7a373c2854f25d7431e4882162d3224e7155e498ebd534140208321de3b0bf0"
+    },
+    "verified_wheels": 42,
+    "browser_files": 290,
+    "pip_no_index": true,
+    "pip_no_cache_dir": true,
+    "pip_check_exit": 0,
+    "isolated_venv": true
+  },
+  "D4_restoration": {
+    "fresh": {
+      "status": "failed",
+      "planned": 0,
+      "restored": 0,
+      "counts": {
+        "verified": 10,
+        "missing": 1825
+      },
+      "scope": "full",
+      "command": "verify",
+      "dry_run": false
+    },
+    "preview": {
+      "status": "ok",
+      "planned": 1825,
+      "restored": 0,
+      "counts": {
+        "verified": 10,
+        "ready": 1825
+      },
+      "scope": "full",
+      "command": "restore",
+      "dry_run": true
+    },
+    "dashboard_only": {
+      "status": "ok",
+      "planned": 4,
+      "restored": 4,
+      "counts": {
+        "verified": 6
+      },
+      "scope": "dashboard",
+      "command": "restore",
+      "dry_run": false
+    },
+    "remaining": {
+      "status": "failed",
+      "planned": 0,
+      "restored": 0,
+      "counts": {
+        "verified": 14,
+        "missing": 1821
+      },
+      "scope": "full",
+      "command": "verify",
+      "dry_run": false
+    },
+    "incremental": {
+      "status": "ok",
+      "planned": 1821,
+      "restored": 1821,
+      "counts": {
+        "verified": 1835
+      },
+      "scope": "full",
+      "command": "restore",
+      "dry_run": false
+    },
+    "one_step": {
+      "status": "ok",
+      "planned": 1825,
+      "restored": 1825,
+      "counts": {
+        "verified": 1835
+      },
+      "scope": "full",
+      "command": "restore",
+      "dry_run": false
+    },
+    "full_check": {
+      "status": "ok",
+      "planned": 0,
+      "restored": 0,
+      "counts": {
+        "verified": 1835
+      },
+      "scope": "full",
+      "command": "verify",
+      "dry_run": false
+    },
+    "repeat": {
+      "status": "ok",
+      "planned": 0,
+      "restored": 0,
+      "counts": {
+        "verified": 1835
+      },
+      "scope": "full",
+      "command": "restore",
+      "dry_run": false
+    }
+  },
+  "D5_regeneration": {
+    "inputs": 1806,
+    "outputs": 43,
+    "matching_bytes": 41,
+    "timestamp_dependent": [
+      "p0b/historical_quality.csv",
+      "p0b/quality.json"
+    ],
+    "replay": {
+      "feature_rows": 1136,
+      "score_rows": 1135,
+      "max_abs_error": 6.185340878372969e-09,
+      "replay_rows": {
+        "phase1_demo_v1": 20,
+        "legacy_trigger_v1": 92
+      }
+    },
+    "audit": {
+      "tables": 19
+    },
+    "research": {
+      "tables": 9
+    },
+    "feature_sha256": "8a8cc580007ed436d127617fb98bf46065893b197b03e20fd7fa0496accd2997",
+    "xgboost_scores_sha256": "1a37c69b11ec57f91b4138746cdfff4085347a8bcfff93b53af5f0264167466a"
+  },
+  "D6_acceptance": {
+    "pre_stage_passed": 227,
+    "targeted_passed": 84,
+    "workstation_passed": 311,
+    "clean_offline_passed": 311,
+    "dashboard_only_passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "python_non_loopback_attempts": 0,
+    "external_browser_requests": 0,
+    "http_routes": 9,
+    "manual_http_200": 14,
+    "warnings_as_errors": true
+  },
+  "limits": [
+    "Local Windows reference environment",
+    "External data access requires authorization",
+    "No host-wide traffic measurement",
+    "No upstream P0-D commit tested",
+    "No scientific or operational validation inferred"
+  ]
+}

@@ -1,8 +1,8 @@
 # CIE project status
 
-**17 December 2026 · Phase I remediation · P0-C awaiting owner review**
+**17 December 2026 · Phase I remediation · P0-D awaiting owner review**
 
-P0-A and P0-B are approved. P0-C was verified on `main` at `03515bdae98842764012ba810300c23eb3a3c426` plus the three stages' local changes. The [P0-C engineering report](docs/P0-C-report.md) and [test record](docs/testing.md) cover 227 passing tests, including 54 new ones, and four matching audit runs. [P0-A](docs/P0-A-report.md) and [P0-B](docs/P0-B-report.md) remain historical checkpoints.
+P0-A, P0-B and P0-C are approved. P0-D was checked on `main` at `7335b120af90dfb45d7974c3d8f6c619829e6e7e` with the proposed changes. The [P0-D report](docs/P0-D-report.md), [test record](docs/testing.md) and [offline acceptance](docs/offline_acceptance.md) cover 311 passing tests, 1,835 verified files and 43 regenerated outputs. Earlier reviews remain available for [P0-A](docs/P0-A-report.md), [P0-B](docs/P0-B-report.md) and [P0-C](docs/P0-C-report.md).
 
 | Component | State | Scope and evidence |
 |---|---|---|
@@ -17,13 +17,15 @@ P0-A and P0-B are approved. P0-C was verified on `main` at `03515bdae98842764012
 | Rolling classification and station sensitivity | VERIFIED | 600 chronological forecasts, 79 positives, three classifiers and 21 input scenarios. [Evaluation](docs/model_training_evaluation.md) |
 | Persistence evaluation | VERIFIED | Demo detected 4 of 48 development sequences. Eight false episodes. Neither profile activated on the 171-day benchmark. [Episodes](docs/trigger_and_replay.md) |
 | Operational suitability | BLOCKED | No prospective outcome study, independent geographic validation of coverage or measured release latency. No flood target. |
-| Flask dashboard and replay | TESTED | Existing Chromium, Flask and archive checks passed. No P0-C research results feed the dashboard. |
-| Policy PDF inventory | IMPLEMENTED | File inventory only. Document authority and completeness unverified. |
+| Flask dashboard and replay | VERIFIED | Both profiles, all nine APIs and a dashboard-only restoration passed on Windows with the local browser. P0-C research results remain separate. |
+| Policy PDF inventory | VERIFIED | Five reference files matched their hashes and PDF envelopes. The dashboard also worked with no PDFs. Document authority and completeness remain unverified. |
 | Original replay execution history and redistribution rights | BLOCKED | Original replay commands and source licensing grants remain unavailable. |
-| P0-C review | IN PROGRESS | Implementation, local testing and documentation complete. Owner decision pending. |
-| P0-D reproducibility and offline acceptance | NOT STARTED | Requires separate authorization and authorized local assets. |
+| Baseline and restoration | VERIFIED | 56 original Git files, 39 original artifacts, 32 historical source hashes and the full local inventory. Both incremental and direct restoration passed. |
+| Derived comparisons | VERIFIED | Features, frozen model scores, both replays, demo history and P0-B and P0-C tables matched. Restoration still requires the preserved multi-model prediction archive. |
+| Reference offline environment | VERIFIED | Windows x64, Python 3.10.10, hash-locked wheels, isolated venv and Chromium. The candidate passed guarded regression on a local clone. Other platforms and machine-wide traffic isolation are unverified. |
+| P0-D review | IN PROGRESS | Implementation, testing and documentation complete. Owner review pending. |
 | Phase II | NOT STARTED | Outside remediation scope. |
 
 The model estimates next-day high rainfall stress. The previously examined test contains 171 records, 11 positive labels and eight stress sequences. No test-period tuning, model replacement or trigger change occurred. The schematic dashboard station labels can still clip at some widths. No new component awaits testing. Evidence limits above remain open.
 
-**Next authorized action** is P0-C review. P0-D requires explicit approval. The original project status remains available through `git show 03515bd:status.md`.
+**Next authorized action** is owner review of P0-D. Phase II requires separate authorization. No Phase II work has begun. The original project status is available through `git show 03515bd:status.md`.

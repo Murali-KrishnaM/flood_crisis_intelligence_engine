@@ -1,0 +1,1124 @@
+{
+  "csv_acquisition_log": {
+    "kind": "csv",
+    "columns": [
+      "acquired_at",
+      "station_id",
+      "station_name",
+      "station_type",
+      "matched_option_text",
+      "matched_option_value",
+      "status",
+      "tiles_requested",
+      "tiles_with_candidate_json",
+      "raw_records",
+      "flattened_rows",
+      "first_timestamp",
+      "last_timestamp",
+      "unique_timestamps",
+      "duplicate_timestamps",
+      "null_values",
+      "estimated_frequency",
+      "missing_intervals",
+      "long_gap_count",
+      "coverage_days",
+      "percentage_missing",
+      "error"
+    ],
+    "row_widths": [
+      22,
+      22,
+      22,
+      22,
+      22,
+      22,
+      7,
+      7,
+      7,
+      7
+    ]
+  },
+  "csv_arg_data_quality": {
+    "kind": "csv",
+    "columns": [
+      "station_id",
+      "tile_count",
+      "unreadable_files",
+      "raw_day_rows",
+      "unique_source_dates",
+      "duplicate_source_dates",
+      "duplicate_extra_rows",
+      "repeated_dates_across_tiles",
+      "conflicting_dates",
+      "first_source_date",
+      "last_source_date",
+      "span_days",
+      "missing_calendar_days",
+      "largest_missing_gap_days",
+      "hourly_field_count",
+      "null_hourly_values",
+      "non_null_hourly_values",
+      "non_numeric_hourly_values",
+      "source_daily_totals_count",
+      "suspicious_rows",
+      "malformed_records",
+      "rows_missing_hour_fields",
+      "rows_with_unexpected_fields",
+      "unexpected_field_names",
+      "rows_argid_differs_from_dir",
+      "info_rows_daily_differs_from_hourly_sum",
+      "window_start",
+      "window_end",
+      "window_observed_days",
+      "window_missing_days",
+      "window_largest_gap_days"
+    ]
+  },
+  "csv_arg_issues": {
+    "kind": "csv",
+    "columns": [
+      "station_id",
+      "source_file",
+      "source_record_index",
+      "issue_type",
+      "detail"
+    ]
+  },
+  "csv_arg_manifest": {
+    "kind": "csv",
+    "columns": [
+      "argid",
+      "sdate",
+      "edate",
+      "rows",
+      "bytes",
+      "fetched_at"
+    ]
+  },
+  "csv_arg_station_catalog_20261006_195821": {
+    "kind": "csv",
+    "columns": [
+      "argid",
+      "station_id",
+      "station_name",
+      "district",
+      "agency",
+      "latitude",
+      "longitude",
+      "establishment_date",
+      "distance_from_reference_km"
+    ]
+  },
+  "csv_canonical_build_report": {
+    "kind": "csv",
+    "columns": [
+      "dataset",
+      "input_day_records",
+      "output_day_records",
+      "exact_duplicates_dropped",
+      "conflicting_records_retained",
+      "input_rows",
+      "output_rows"
+    ]
+  },
+  "csv_canonical_rainfall": {
+    "kind": "csv",
+    "columns": [
+      "station_id",
+      "observation_date",
+      "observation_time",
+      "timestamp_status",
+      "source_date",
+      "source_hour_label",
+      "source_hour_index",
+      "rainfall_value",
+      "source_daily_rainfall",
+      "record_status",
+      "source_file",
+      "source_record_index",
+      "source_tile_start",
+      "source_tile_end"
+    ]
+  },
+  "csv_canonical_reservoir": {
+    "kind": "csv",
+    "columns": [
+      "reservoir_id",
+      "observation_date",
+      "observation_time",
+      "timestamp_status",
+      "waterlevel",
+      "storage",
+      "inflow_total",
+      "outflow_total",
+      "record_status",
+      "source_file",
+      "source_record_index",
+      "source_tile_start",
+      "source_tile_end"
+    ]
+  },
+  "csv_coverage_3": {
+    "kind": "csv",
+    "columns": [
+      "month",
+      "rows_in_first_page",
+      "first_date_val"
+    ]
+  },
+  "csv_coverage_4": {
+    "kind": "csv",
+    "columns": [
+      "month",
+      "rows_in_first_page",
+      "first_date_val",
+      "unique_days"
+    ]
+  },
+  "csv_data_sources": {
+    "kind": "csv",
+    "columns": [
+      "source_name",
+      "source_type",
+      "original_location",
+      "local_path",
+      "acquisition_date",
+      "coverage_start",
+      "coverage_end",
+      "processing_status",
+      "notes"
+    ]
+  },
+  "csv_historical": {
+    "kind": "csv",
+    "columns": [
+      "District",
+      "Station",
+      "Rainfall",
+      "Date"
+    ]
+  },
+  "csv_model_features": {
+    "kind": "csv",
+    "columns": [
+      "date",
+      "rainfall_today",
+      "rainfall_lag_1",
+      "rainfall_lag_2",
+      "rainfall_lag_3",
+      "rainfall_lag_7",
+      "rolling_rainfall_3d",
+      "rolling_rainfall_7d",
+      "rolling_rainfall_14d",
+      "rainy_days_last_7d",
+      "rainy_days_last_14d",
+      "rainfall_change_1d",
+      "rainfall_change_3d",
+      "local_rainfall_max",
+      "local_rainfall_min",
+      "station_count_available",
+      "rainfall_missing_today",
+      "observed_fraction_7d",
+      "month_sin",
+      "month_cos",
+      "is_ne_monsoon",
+      "is_sw_monsoon",
+      "target_date",
+      "stress_quantity_next",
+      "eligible",
+      "split",
+      "high_rainfall_stress"
+    ]
+  },
+  "csv_model_predictions": {
+    "kind": "csv",
+    "columns": [
+      "date",
+      "target_date",
+      "split",
+      "y_true",
+      "rainfall_today",
+      "stress_quantity_next",
+      "p_dummy",
+      "p_logreg",
+      "p_xgboost"
+    ]
+  },
+  "csv_rainfall_csv_conflicts": {
+    "kind": "csv",
+    "columns": [
+      "station",
+      "parsed_date",
+      "version_count",
+      "distinct_versions",
+      "rainfall_raw_versions",
+      "source_data_rows",
+      "rainfall_min",
+      "rainfall_max",
+      "abs_rainfall_difference",
+      "resolution"
+    ]
+  },
+  "csv_rainfall_csv_duplicate_report": {
+    "kind": "csv",
+    "columns": [
+      "category",
+      "key_count",
+      "rows_in_keys",
+      "extra_rows",
+      "definition"
+    ]
+  },
+  "csv_rainfall_csv_quality": {
+    "kind": "csv",
+    "columns": [
+      "section",
+      "metric",
+      "value",
+      "note"
+    ]
+  },
+  "csv_rainfall_csv_schema": {
+    "kind": "csv",
+    "columns": [
+      "source_file",
+      "encoding_used",
+      "rows",
+      "column_count",
+      "columns",
+      "null_counts",
+      "read_error"
+    ]
+  },
+  "csv_rainfall_csv_source_rows": {
+    "kind": "csv",
+    "columns": [
+      "source_file",
+      "source_data_row",
+      "district",
+      "station",
+      "rainfall_raw",
+      "rainfall_value",
+      "rainfall_status",
+      "date_raw",
+      "parsed_date",
+      "date_status",
+      "date_format_conformant_ddmmyyyy",
+      "record_signature",
+      "record_status",
+      "exact_duplicate_later_copy",
+      "full_row_duplicate_later_copy"
+    ]
+  },
+  "csv_rainfall_csv_station_coverage": {
+    "kind": "csv",
+    "columns": [
+      "station",
+      "first_date",
+      "last_date",
+      "row_count",
+      "unique_dates",
+      "span_days",
+      "missing_calendar_days",
+      "largest_missing_gap_days",
+      "duplicate_station_date_count",
+      "duplicate_station_date_keys",
+      "conflicting_station_date_keys",
+      "null_rainfall_rows",
+      "non_numeric_rainfall_rows",
+      "unparseable_date_rows",
+      "rainfall_min",
+      "rainfall_max",
+      "station_name_normalized",
+      "study_area_name_hint_match",
+      "hint_basis",
+      "overlap_window_start",
+      "overlap_window_end",
+      "overlap_window_observed_days",
+      "overlap_window_missing_days"
+    ]
+  },
+  "csv_rainfall_csv_station_year": {
+    "kind": "csv",
+    "columns": [
+      "station",
+      "year",
+      "row_count",
+      "unique_dates"
+    ]
+  },
+  "csv_rainfall_csv_yearly": {
+    "kind": "csv",
+    "columns": [
+      "year",
+      "row_count",
+      "unique_station_dates",
+      "station_count",
+      "duplicate_extra_rows",
+      "conflicting_keys",
+      "unique_dates_per_station_min",
+      "unique_dates_per_station_median",
+      "unique_dates_per_station_max"
+    ]
+  },
+  "csv_replay": {
+    "kind": "csv",
+    "columns": [
+      "date",
+      "prediction_for_date",
+      "risk_score",
+      "severity",
+      "trigger_candidate",
+      "station_count_available",
+      "split",
+      "observed_high_rainfall_stress",
+      "trigger_severity",
+      "consecutive_high_count",
+      "trigger_active",
+      "trigger_reason"
+    ]
+  },
+  "csv_reservoir_data_quality": {
+    "kind": "csv",
+    "columns": [
+      "reservoir_id",
+      "tile_count",
+      "unreadable_files",
+      "record_count",
+      "first_date",
+      "last_date",
+      "unique_dates",
+      "duplicate_dates",
+      "duplicate_extra_rows",
+      "duplicate_date_time_keys",
+      "conflicting_date_time_keys",
+      "span_days",
+      "missing_calendar_dates",
+      "largest_gap_days",
+      "rows_unparsable_date",
+      "distinct_time_labels",
+      "tankid_mismatch_rows",
+      "malformed_records",
+      "rows_with_unexpected_fields",
+      "suspicious_rows",
+      "null_waterlevel",
+      "non_numeric_waterlevel",
+      "waterlevel_min",
+      "waterlevel_max",
+      "null_storage",
+      "non_numeric_storage",
+      "storage_min",
+      "storage_max",
+      "null_inflow_total",
+      "non_numeric_inflow_total",
+      "inflow_total_min",
+      "inflow_total_max",
+      "null_outflow_total",
+      "non_numeric_outflow_total",
+      "outflow_total_min",
+      "outflow_total_max",
+      "null_values_total",
+      "non_numeric_values_total",
+      "window_start",
+      "window_end",
+      "window_observed_days",
+      "window_missing_days",
+      "window_largest_gap_days"
+    ]
+  },
+  "csv_reservoir_issues": {
+    "kind": "csv",
+    "columns": [
+      "reservoir_id",
+      "source_file",
+      "source_record_index",
+      "issue_type",
+      "detail"
+    ]
+  },
+  "csv_reservoir_manifest": {
+    "kind": "csv",
+    "columns": [
+      "tankid",
+      "sdate",
+      "edate",
+      "rows",
+      "bytes",
+      "fetched_at"
+    ]
+  },
+  "csv_risk_trigger_history": {
+    "kind": "csv",
+    "columns": [
+      "date",
+      "target_date",
+      "risk_score",
+      "severity",
+      "consecutive_high_count",
+      "trigger_active",
+      "trigger_reason"
+    ]
+  },
+  "csv_rtff_arg_day_records": {
+    "kind": "csv",
+    "columns": [
+      "station_id",
+      "source_file",
+      "source_record_index",
+      "source_argid",
+      "source_date",
+      "parsed_date",
+      "source_daily_rainfall_raw",
+      "daily_status",
+      "hour_fields_present",
+      "hour_null",
+      "hour_nonnull",
+      "hour_non_numeric",
+      "hour_negative",
+      "missing_hour_fields",
+      "unexpected_fields",
+      "daily_minus_hourly_sum",
+      "suspicious_reasons",
+      "source_record_signature",
+      "source_tile_start",
+      "source_tile_end",
+      "source_tile_range_origin"
+    ]
+  },
+  "csv_rtff_arg_hourly_source": {
+    "kind": "csv",
+    "columns": [
+      "station_id",
+      "source_date",
+      "source_hour_label",
+      "rainfall_value",
+      "source_daily_rainfall",
+      "source_file",
+      "source_tile_start",
+      "source_tile_end",
+      "source_hour_index",
+      "source_record_index"
+    ]
+  },
+  "csv_rtff_reservoir_daily": {
+    "kind": "csv",
+    "columns": [
+      "reservoir_id",
+      "date",
+      "time",
+      "waterlevel",
+      "storage",
+      "inflow_total",
+      "outflow_total",
+      "source_file",
+      "source_tile_start",
+      "source_tile_end",
+      "source_record_index",
+      "source_tankid",
+      "date_source",
+      "source_tile_range_origin",
+      "non_numeric_fields",
+      "unexpected_fields",
+      "suspicious_reasons",
+      "source_record_signature"
+    ]
+  },
+  "csv_station_manifest": {
+    "kind": "csv",
+    "columns": [
+      "station_id",
+      "station_name",
+      "station_type",
+      "matched_option_text",
+      "matched_option_value",
+      "status",
+      "tiles_requested",
+      "tiles_with_candidate_json",
+      "raw_records",
+      "flattened_rows",
+      "first_timestamp",
+      "last_timestamp",
+      "unique_timestamps",
+      "duplicate_timestamps",
+      "null_values",
+      "estimated_frequency",
+      "missing_intervals",
+      "long_gap_count",
+      "coverage_days",
+      "percentage_missing",
+      "error"
+    ]
+  },
+  "csv_stations": {
+    "kind": "csv",
+    "columns": [
+      "station_id",
+      "source_category",
+      "station_code",
+      "rtff_internal_id",
+      "station_name",
+      "station_type",
+      "district",
+      "agency",
+      "latitude",
+      "longitude",
+      "established_date",
+      "metadata_sources",
+      "raw_meta_fields_json"
+    ]
+  },
+  "html": {
+    "kind": "html"
+  },
+  "joblib": {
+    "kind": "joblib"
+  },
+  "json_arg_day": {
+    "kind": "json",
+    "shape": "array",
+    "fields": [
+      "argid",
+      "dailyrainfall",
+      "date_val",
+      "h00_30",
+      "h01_30",
+      "h02_30",
+      "h03_30",
+      "h04_30",
+      "h05_30",
+      "h06_30",
+      "h07_30",
+      "h08_30",
+      "h09_30",
+      "h10_30",
+      "h11_30",
+      "h12_30",
+      "h13_30",
+      "h14_30",
+      "h15_30",
+      "h16_30",
+      "h17_30",
+      "h18_30",
+      "h19_30",
+      "h20_30",
+      "h21_30",
+      "h22_30",
+      "h23_30"
+    ]
+  },
+  "json_arg_layer": {
+    "kind": "json",
+    "shape": "object",
+    "fields": [
+      "crs",
+      "features",
+      "numberMatched",
+      "numberReturned",
+      "timeStamp",
+      "totalFeatures",
+      "type"
+    ]
+  },
+  "json_empty": {
+    "kind": "json",
+    "shape": "array",
+    "fields": []
+  },
+  "json_feature_columns": {
+    "kind": "json",
+    "shape": "strings"
+  },
+  "json_gcc_context": {
+    "kind": "json",
+    "shape": "object",
+    "fields": [
+      "displayFieldName",
+      "features",
+      "fieldAliases",
+      "fields",
+      "geometryType",
+      "spatialReference"
+    ]
+  },
+  "json_gcc_item": {
+    "kind": "json",
+    "shape": "object",
+    "fields": [
+      "accessInformation",
+      "catalogPath",
+      "culture",
+      "description",
+      "guid",
+      "licenseInfo",
+      "maxScale",
+      "minScale",
+      "name",
+      "portalUrl",
+      "snippet",
+      "spatialReference",
+      "summary",
+      "tags",
+      "thumbnail",
+      "title",
+      "type",
+      "typeKeywords",
+      "url"
+    ]
+  },
+  "json_gcc_layer": {
+    "kind": "json",
+    "shape": "object",
+    "fields": [
+      "advancedQueryAnalyticCapabilities",
+      "advancedQueryCapabilities",
+      "archivingInfo",
+      "canModifyLayer",
+      "canScaleSymbols",
+      "capabilities",
+      "cimVersion",
+      "copyrightText",
+      "currentVersion",
+      "dateFieldsTimeReference",
+      "datesInUnknownTimezone",
+      "defaultSubtypeCode",
+      "defaultVisibility",
+      "description",
+      "displayField",
+      "drawingInfo",
+      "extent",
+      "fields",
+      "geometryField",
+      "geometryProperties",
+      "geometryType",
+      "hasAttachments",
+      "hasGeometryProperties",
+      "hasLabels",
+      "hasM",
+      "hasMetadata",
+      "hasZ",
+      "htmlPopupType",
+      "id",
+      "indexes",
+      "isDataArchived",
+      "isDataVersioned",
+      "maxRecordCount",
+      "maxScale",
+      "maxSelectionCount",
+      "minScale",
+      "name",
+      "ownershipBasedAccessControlForFeatures",
+      "parentLayer",
+      "preferredTimeReference",
+      "referenceScale",
+      "relationships",
+      "serviceItemId",
+      "sourceSpatialReference",
+      "spatialReference",
+      "subLayers",
+      "subtypeField",
+      "subtypeFieldName",
+      "subtypes",
+      "supportedQueryFormats",
+      "supportedSpatialRelationships",
+      "supportsAdvancedQueries",
+      "supportsCoordinatesQuantization",
+      "supportsDatumTransformation",
+      "supportsDynamicLegends",
+      "supportsExceedsLimitStatistics",
+      "supportsStatistics",
+      "type",
+      "typeIdField",
+      "useStandardizedQueries"
+    ]
+  },
+  "json_gcc_portal": {
+    "kind": "json",
+    "shape": "object",
+    "fields": [
+      "access",
+      "accessInformation",
+      "advancedSettings",
+      "apiToken1ExpirationDate",
+      "apiToken2ExpirationDate",
+      "appCategories",
+      "avgRating",
+      "banner",
+      "categories",
+      "classification",
+      "commentsEnabled",
+      "created",
+      "culture",
+      "description",
+      "documentation",
+      "extent",
+      "groupDesignations",
+      "guid",
+      "id",
+      "industries",
+      "languages",
+      "largeThumbnail",
+      "lastViewed",
+      "licenseInfo",
+      "listed",
+      "modified",
+      "name",
+      "numComments",
+      "numRatings",
+      "numViews",
+      "orgId",
+      "owner",
+      "privateUrl",
+      "properties",
+      "proxyFilter",
+      "scoreCompleteness",
+      "screenshots",
+      "size",
+      "snippet",
+      "spatialReference",
+      "subInfo",
+      "tags",
+      "thumbnail",
+      "title",
+      "type",
+      "typeKeywords",
+      "url"
+    ]
+  },
+  "json_latest_rainfall_ALL": {
+    "kind": "json",
+    "encoded": true,
+    "shape": "array",
+    "fields": [
+      "aws_id",
+      "date_time",
+      "datetimestring",
+      "hour_rain",
+      "predate_rain",
+      "progressive_rain",
+      "since",
+      "stationname",
+      "timestring"
+    ]
+  },
+  "json_model_evaluation": {
+    "kind": "json",
+    "shape": "object",
+    "fields": [
+      "metric_scope",
+      "models",
+      "target",
+      "warnings",
+      "xgboost"
+    ]
+  },
+  "json_model_metadata": {
+    "kind": "json",
+    "shape": "object",
+    "fields": [
+      "created_utc",
+      "data_loader_settings",
+      "feature_columns",
+      "feature_importance_gain_order",
+      "library_versions",
+      "min_obs_fraction",
+      "observation_window",
+      "observed_days_per_station",
+      "purpose",
+      "rainfall_unit_note",
+      "rainy_day_threshold",
+      "rainy_day_threshold_note",
+      "random_seed",
+      "reservoir_features",
+      "severity_thresholds",
+      "source_file",
+      "split_info",
+      "stations_found",
+      "stations_missing",
+      "target_definition",
+      "thresholds_note",
+      "trigger_candidate_threshold",
+      "used_hourly_sum_UNVERIFIED",
+      "xgboost_best_iteration",
+      "xgboost_decision_threshold",
+      "xgboost_params"
+    ]
+  },
+  "json_probe_arg_5a5d99": {
+    "kind": "json",
+    "encoded": true,
+    "shape": "array",
+    "fields": [
+      "00_30",
+      "01_30",
+      "02_30",
+      "03_30",
+      "04_30",
+      "05_30",
+      "06_30",
+      "07_30",
+      "08_30",
+      "09_30",
+      "10_30",
+      "11_30",
+      "12_30",
+      "13_30",
+      "14_30",
+      "15_30",
+      "16_30",
+      "17_30",
+      "18_30",
+      "19_30",
+      "20_30",
+      "21_30",
+      "22_30",
+      "23_30",
+      "argid",
+      "date_val",
+      "max_temp",
+      "mean_temp",
+      "min_temp"
+    ]
+  },
+  "json_probe_arg_aa7708": {
+    "kind": "json",
+    "encoded": true,
+    "shape": "array",
+    "fields": [
+      "00_30",
+      "01_30",
+      "02_30",
+      "03_30",
+      "04_30",
+      "05_30",
+      "06_30",
+      "07_30",
+      "08_30",
+      "09_30",
+      "10_30",
+      "11_30",
+      "12_30",
+      "13_30",
+      "14_30",
+      "15_30",
+      "16_30",
+      "17_30",
+      "18_30",
+      "19_30",
+      "20_30",
+      "21_30",
+      "22_30",
+      "23_30",
+      "argid",
+      "dailyrainfall",
+      "date_val"
+    ]
+  },
+  "json_probe_aws_5ad147": {
+    "kind": "json",
+    "encoded": true,
+    "shape": "array",
+    "fields": [
+      "00_30",
+      "01_30",
+      "02_30",
+      "03_30",
+      "04_30",
+      "05_30",
+      "06_30",
+      "07_30",
+      "08_30",
+      "09_30",
+      "10_30",
+      "11_30",
+      "12_30",
+      "13_30",
+      "14_30",
+      "15_30",
+      "16_30",
+      "17_30",
+      "18_30",
+      "19_30",
+      "20_30",
+      "21_30",
+      "22_30",
+      "23_30",
+      "awsid",
+      "date_val",
+      "max_humidity",
+      "mean_humidity",
+      "min_humidity"
+    ]
+  },
+  "json_reservoir": {
+    "kind": "json",
+    "encoded": true,
+    "shape": "array",
+    "fields": [
+      "date",
+      "inflow_total",
+      "outflow_total",
+      "storage",
+      "tankid",
+      "time",
+      "waterlevel"
+    ]
+  },
+  "json_run_stats": {
+    "kind": "json",
+    "shape": "object",
+    "fields": [
+      "coverage_days",
+      "duplicate_timestamps",
+      "error",
+      "estimated_frequency",
+      "first_timestamp",
+      "flattened_rows",
+      "last_timestamp",
+      "long_gap_count",
+      "matched_option_text",
+      "matched_option_value",
+      "missing_intervals",
+      "null_values",
+      "percentage_missing",
+      "raw_records",
+      "station_id",
+      "station_name",
+      "station_type",
+      "status",
+      "tiles_requested",
+      "tiles_with_candidate_json",
+      "unique_timestamps"
+    ]
+  },
+  "json_station_metadata": {
+    "kind": "json",
+    "shape": "object",
+    "fields": [
+      "captured_at",
+      "rtff_option_text",
+      "rtff_option_value",
+      "source_url",
+      "target_code",
+      "target_latitude",
+      "target_longitude",
+      "target_name"
+    ]
+  },
+  "json_stations": {
+    "kind": "json",
+    "encoded": true,
+    "shape": "array",
+    "fields": [
+      "argid",
+      "datestring24",
+      "datestringlasthour",
+      "datetime_val",
+      "deviceid",
+      "previousdayrain",
+      "progresiverain",
+      "rainfall",
+      "stationid",
+      "stationname"
+    ]
+  },
+  "json_storage_levels_20261006_203831": {
+    "kind": "json",
+    "encoded": true,
+    "shape": "array",
+    "fields": [
+      "capacity",
+      "capacitygross",
+      "capacitypercentage",
+      "tankid",
+      "tankname"
+    ]
+  },
+  "json_tank_latest_20261006_203831": {
+    "kind": "json",
+    "encoded": true,
+    "shape": "array",
+    "fields": [
+      "date",
+      "ftl",
+      "id",
+      "inflow_canal",
+      "inflow_catchment",
+      "inflow_total",
+      "livestoragedepth",
+      "outflow_canal",
+      "outflow_drinking",
+      "outflow_industrial",
+      "outflow_irrigation",
+      "outflow_spillway",
+      "outflow_total",
+      "rainfall",
+      "sluice_level",
+      "storage",
+      "storage_capacity_gross",
+      "tankid",
+      "tankname",
+      "time",
+      "water_depth_gross_ftl_deepest_s",
+      "waterlevel"
+    ]
+  },
+  "json_trigger_config": {
+    "kind": "json",
+    "shape": "object",
+    "fields": [
+      "critical_threshold",
+      "high_threshold",
+      "max_gap_days",
+      "notice",
+      "persistence_days",
+      "persistence_rule",
+      "score_column",
+      "severity_labels",
+      "trigger_threshold"
+    ]
+  },
+  "json_validation": {
+    "kind": "json",
+    "shape": "object",
+    "fields": [
+      "duplicate_count",
+      "estimated_frequency",
+      "first_timestamp",
+      "last_timestamp",
+      "long_gap_count",
+      "long_gap_max",
+      "missing_interval_count",
+      "null_value_count",
+      "percentage_missing",
+      "record_count",
+      "timestamp_count",
+      "unique_timestamp_count"
+    ]
+  },
+  "json_xgboost_model": {
+    "kind": "json",
+    "shape": "object",
+    "fields": [
+      "learner",
+      "version"
+    ]
+  },
+  "kml": {
+    "kind": "kml"
+  },
+  "log": {
+    "kind": "log"
+  },
+  "md": {
+    "kind": "md"
+  },
+  "pdf": {
+    "kind": "pdf"
+  },
+  "png": {
+    "kind": "png"
+  },
+  "txt": {
+    "kind": "txt"
+  }
+}

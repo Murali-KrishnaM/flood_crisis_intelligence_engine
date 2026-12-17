@@ -44,3 +44,9 @@ The supplemental [register](p0c/sources.json) records bytes obtained from public
 - `measurements.json` references the immutable P0-B daily and canonical slot tables and hashes the local mismatch list. `protocol.json` records model and data hashes, model settings, station evidence and the aggregate and local prediction-table hashes. `evaluation.json` is the detailed local completion record. Reports carry aggregate results only in `docs/p0c/`. Individual source observations, daily forecasts and the full exception lists stay local.
 
 [Local verification commands](reproducibility.md) use fresh output directories. A newly computed hash establishes local equality only. Preserve the earlier register if a later authorized capture changes.
+
+## P0-D preservation inventory · 17 December 2026
+
+The [file manifest](../manifests/assets.csv) covers 1,835 files across eight collections. These local hashes were calculated after acquisition. The verifier reconciles all 39 P0-A artifact entries and the 20 registered P0-C captures. The P0-B provenance output remains the source of acquisition links, unlisted tile status and per-record lineage. The preservation inventory also includes processed archives, policy PDF names, plots and the opaque Joblib archive.
+
+A `restricted` entry requires an authorized local copy. This access label expresses the project's handling rule while redistribution rights remain unresolved. A checksum match supplies no evidence of rights, publication timing, original accuracy or policy authority. A `repository` entry already exists in Git. No acquisition timestamps are inferred from the local filesystem. Follow [restoration and recovery](reproducibility.md) for unexpected or changed files.

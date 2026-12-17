@@ -38,19 +38,25 @@ def test_dashboard_profiles(monkeypatch):
     errors = []
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.launch()
-            page = browser.new_page()
+            browser = pw.chromium.launch(args=[
+                "--disable-background-networking", "--no-proxy-server",
+                "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+            ])
+            context = browser.new_context(service_workers="block")
+            page = context.new_page()
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
 
             def local_only(route):
-                if urlparse(route.request.url).netloc == urlparse(base).netloc:
+                request = urlparse(route.request.url)
+                if request.scheme == "http" and request.netloc == urlparse(base).netloc:
                     route.continue_()
                 else:
                     errors.append("External request")
                     route.abort()
 
-            page.route("**/*", local_only)
+            context.route("**/*", local_only)
+            page.on("websocket", lambda _: errors.append("Unexpected WebSocket"))
             for query, profile, labels, state in [
                 ("", "phase1_demo_v1", ["HIGH 0.10", "TRIGGER 0.15", "CRITICAL 0.18"], "ACTIVE"),
                 ("?profile=legacy_trigger_v1", "legacy_trigger_v1",

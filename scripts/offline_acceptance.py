@@ -1,0 +1,74 @@
+"""Run the dashboard checks or full regression under a process-local Python socket guard."""
+
+from __future__ import annotations
+
+import argparse
+import ipaddress
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class NetworkGuard:
+    """Keep failed attempts visible even if the application handles a connection error."""
+
+    def __init__(self):
+        self.blocked: list[str] = []
+
+    def __call__(self, event: str, args: tuple) -> None:
+        if event in {
+            "socket.getaddrinfo",
+            "socket.gethostbyname",
+            "socket.gethostbyaddr",
+            "socket.getnameinfo",
+        }:
+            address = args[0]
+        elif event in {"socket.bind", "socket.connect", "socket.sendto", "socket.sendmsg"}:
+            address = args[1]
+        else:
+            return
+        host = address[0] if isinstance(address, tuple) else address
+        if host in {"localhost", b"localhost"}:
+            return
+        try:
+            local = ipaddress.ip_address(host).is_loopback
+        except ValueError:
+            local = False
+        if not local:
+            self.blocked.append(event)
+            raise PermissionError("Only loopback sockets are allowed during offline acceptance")
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scope", choices=["dashboard", "full"], default="dashboard")
+    args = parser.parse_args(argv)
+    guard = NetworkGuard()
+    sys.addaudithook(guard)
+    sys.path.insert(0, str(ROOT))
+    os.environ.pop("CIE_TRIGGER_PROFILE", None)
+    os.environ.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PROJ_NETWORK="OFF", PIP_NO_INDEX="1")
+    from scripts import assets
+
+    status = assets.main(["verify", "--scope", args.scope])
+    if status:
+        return status
+    import pytest
+
+    targets = (
+        ["tests"]
+        if args.scope == "full"
+        else ["tests/test_dashboard.py", "tests/test_dashboard_profiles.py", "tests/test_offline.py"]
+    )
+    result = pytest.main(["-q", "-W", "error", "--tb=short", *(str(ROOT / t) for t in targets)])
+    print(f"Blocked non-loopback Python socket attempts: {len(guard.blocked)}")
+    if guard.blocked:
+        print("Disallowed events: " + ", ".join(sorted(set(guard.blocked))), file=sys.stderr)
+        return 1
+    return int(result)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

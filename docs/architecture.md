@@ -39,3 +39,11 @@ The three batch entry points write only to newly created directories. The workst
 | `reassessment.py` | Preserved daily station records and model metadata, archived scores after fitting | `chronological.py` fits temporary models, `station_sensitivity.py` masks inputs, `stress_metrics.py` evaluates classification and persistence separately and `reassessment_tables.py` writes review tables. |
 
 `research_evidence.py` checks cached inputs and writes final JSON records with table hashes. The existing trigger, feature, threshold-selection and XGBoost fitting functions are shared. No Flask route consumes these research outputs. The [setup guide](setup_and_deployment.md) identifies the GIS dependencies. No network request is part of these batch commands.
+
+## Offline restoration and comparison
+
+`scripts/assets.py` and `scripts/asset_schema.py` read [reviewed manifests](../manifests/baseline.json) with the standard library. They run separately from Flask. The dashboard scope checks the four external and two tracked files needed to serve its core data. The full scope also checks historical raw files, policy PDFs, supplementary evidence and the rest of the archived bundle. `scripts/verify_setup.py` independently checks Git history, installation media and the Python runtime.
+
+`scripts/regenerate.py` reuses the original feature pipeline, frozen XGBoost bundle, replay and trigger commands, integrity audit and P0-C experiments. It compares fresh copies with prior records and writes the input and output digests in a private completion record. Neither the application nor the baseline readers are redirected to those outputs.
+
+`scripts/offline_acceptance.py` verifies the requested scope, installs a process-local network guard before importing Flask, and invokes pytest. Chromium uses a local loopback origin. The [runbook](offline_acceptance.md) describes exactly what is covered. The browser's system-status panel remains an availability indicator. Use the standalone verifier for file integrity.

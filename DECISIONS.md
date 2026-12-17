@@ -55,3 +55,23 @@ The 2015 label and a current service identifier cannot define the same historica
 ## C06 · 2026-12-17 · Score persistence as episodes
 
 Classifier decisions and profile activations answer different questions. `scripts/stress_metrics.py` aligns triggers with target days, counts calendar runs and distinguishes false active days from wholly false episodes. Full history precedes slicing so a quarter boundary cannot erase an existing streak. Fold counts can include carried segments. Use the continuous pooled count for overall detection. A different matching tolerance or operational lead-time definition requires independently established issue times and a reviewed event definition.
+
+## D01 · 2026-12-17 · Preserve Git and historical checkout bytes separately
+
+The Windows snapshot contains byte differences from committed source. `manifests/baseline.json` enumerates all 56 original Git blobs. `scripts/verify_setup.py` also verifies the 32 workstation source records, applying the recorded line-ending interpretation. Hashing the current source as an old baseline would invalidate approved edits. A single global line-ending rule would change evidence. `.gitattributes` instead pins the model and replay checkout bytes, P0-C source register, comparison tables and P0-D records individually. Revisit only with reviewed before-and-after hashes and working-copy tests.
+
+## D02 · 2026-12-17 · Restore approved local files with explicit scope
+
+Runtime data and policy permissions remain unresolved. `manifests/assets.csv` and `schemas.json` list the reviewed snapshot and its contracts. `scripts/assets.py` uses an authorized local folder, with full and dashboard scopes. Automatic downloads could return revised evidence, while broad directory synchronization could copy unrelated private material. The chosen preflight checks all needed files, copies missing restricted inputs only and publishes each from a verified private copy. This costs a second read and requires a filesystem supporting local hard links. An interrupted operation may leave a verified subset. Consider other publication mechanisms only if they preserve the same refusal to replace existing files. Any public distribution requires separate rights evidence.
+
+## D03 · 2026-12-17 · Use a platform-specific offline reference environment
+
+Dependency ranges alone permitted installation drift. `requirements-win-py310.lock` and `manifests/environment.json` pin the exact 42 Windows wheels and headless Chromium files. The original compatible ranges remain in `requirements.txt`. Vendoring executables would embed large platform-dependent binaries in Git. The selected approach needs separately provisioned media. A changed Python version, operating system or package revision requires its own reviewed lock and full acceptance run.
+
+## D04 · 2026-12-17 · Rebuild comparisons in a separate directory
+
+Using the original training or acquisition writers to repair a missing result could overwrite the evidence being checked. `scripts/regenerate.py` verifies inputs before and after a run, reconstructs features and frozen-model scores, and reuses existing P0-A through P0-C comparisons. It preserves the stored multi-model prediction file as a required input and leaves the Joblib archive opaque. It compares float32 predictions at native precision and accounts for the timestamped P0-B records. Production model retraining or substituting derived inputs requires a separately authorized study.
+
+## D05 · 2026-12-17 · Bound the offline acceptance claim
+
+The server can work locally while a frontend resource or optional dependency attempts a remote request. `scripts/offline_acceptance.py` records Python socket attempts and runs the tests with local settings. `tests/test_dashboard_profiles.py` restricts browser requests to the loopback test origin. These checks are scoped to the process and browser context. Native traffic and other processes require separate instrumentation for a stronger isolation claim. Repeat acceptance on any new deployment platform.

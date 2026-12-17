@@ -1,0 +1,9 @@
+# Original P0-A working-copy hashes and replay exports were captured on Windows.
+/artifacts/replay/*.csv text eol=crlf
+/models/*.json text eol=crlf
+/docs/p0c/sources.json text eol=crlf
+# Reproducibility records have a fixed byte representation on checkout.
+/.gitattributes text eol=lf
+/docs/p0c/*.csv text eol=lf
+/manifests/* text eol=lf
+/requirements-win-py310.lock text eol=lf
