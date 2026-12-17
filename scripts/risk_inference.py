@@ -19,7 +19,7 @@ def _validate_thresholds(thresholds) -> list:
     for name, v in items:
         if name in RESERVED:
             raise ValueError(f"'{name}' is reserved and cannot be a threshold level")
-        if not (0 < v <= 1):
+        if isinstance(v, bool) or not (0 < v <= 1):
             raise ValueError(f"threshold for {name} must be in (0, 1], got {v}")
         if v in seen:
             raise ValueError("threshold values must be distinct")
@@ -68,7 +68,10 @@ def predict_risk_frame(df: pd.DataFrame, bundle: dict, severity_thresholds=None)
     absent = [c for c in cols if c not in df.columns]
     if absent:
         raise ValueError(f"Missing feature columns: {absent}")
-    th = severity_thresholds or bundle["metadata"].get("severity_thresholds") or SEVERITY_THRESHOLDS
+    th = bundle["metadata"].get("severity_thresholds") if severity_thresholds is None else severity_thresholds
+    if not isinstance(th, dict) or not th:
+        raise ValueError("Missing or invalid inference severity thresholds")
+    _validate_thresholds(th)
     X = df[cols].astype(float)
     usable = df["rainfall_today"].notna() & (df["station_count_available"] > 0)
     scores = pd.Series(np.nan, index=df.index, dtype=float)

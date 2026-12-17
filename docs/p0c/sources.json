@@ -1,0 +1,208 @@
+{
+  "checked_on": "2026-12-17",
+  "hash_scope": "SHA-256 of locally retrieved bytes, not publisher signatures",
+  "license": "UNKNOWN",
+  "redistribution": "Not established. Local authorized use only.",
+  "sources": [
+    {
+      "id": "G1",
+      "filename": "gcc_draft.pdf",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/delimitation_draft/pdf/DELIMITATION_OF_WARDS_DRAFT_PROPOSAL_ENGLISH.pdf",
+      "location": "Draft only, p. 16 and division 177 proposal",
+      "bytes": 3832089,
+      "sha256": "534a902840e3caadee3bc2448daf7f53b46f1065eed4ee7965cd2816c9772621",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "G2",
+      "filename": "gcc_gazette.pdf",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/gcc/delimited_ward/pdf/2018_delimitation.pdf",
+      "location": "Gazette 408 of 14 December 2018, pp. 183-184",
+      "bytes": 780255,
+      "sha256": "f47ddeb106f28c4372dbc705d42fc632fabffa711a059eb292dadc02d0fdb2cd",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "G3",
+      "filename": "gcc_index.html",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/gcc/delimited_ward/",
+      "location": "Ward maps and notification index",
+      "bytes": 44375,
+      "sha256": "69ee94bc913ed7175e003faa42c6eb5f808fa6fbe04807f9ea904fb5ccb6a694",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "G4",
+      "filename": "gcc_map_link.html",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/gcc/delimited_ward/view_map.jsp?ward='177'",
+      "location": "Division 177 map link",
+      "bytes": 816,
+      "sha256": "09fee3cc4763d1ffb85f6cdbe28e9dc0f6d0b5392e043cbbb873a1cc7e8810b4",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "G5",
+      "filename": "gcc_map178_link.html",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/gcc/delimited_ward/view_map.jsp?ward='178'",
+      "location": "Division 178 map link",
+      "bytes": 816,
+      "sha256": "9332676030871d193b57476e0fe99fdad6ec583eef20b199c81a1eef575fd271",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "G6",
+      "filename": "gcc_map.pdf",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/gcc/delimited_ward/DELIMITED_WARD_MAPS_OF_GCC/FINAL_Z13_WARD_177_2018.pdf",
+      "location": "Single page, old/new division table and geographic viewport",
+      "bytes": 598662,
+      "sha256": "45f62aaff8187559e599e5b41a69a99e9e8621a3dbc02bd371531a9b85ee00e0",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "G7",
+      "filename": "gcc_map178.pdf",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/gcc/delimited_ward/DELIMITED_WARD_MAPS_OF_GCC/FINAL_Z13_WARD_178_2018.pdf",
+      "location": "Single page, old/new division table and geographic viewport",
+      "bytes": 547572,
+      "sha256": "2e445181016ecf80a364ab74771ccfdb2371c8b85730d908d40dae1f19c7786f",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "G8",
+      "filename": "gcc_layer.json",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://gisgcc.chennaicorporation.gov.in/server/rest/services/GCCPublic/GCC_AdminBoundary/MapServer/4?f=json",
+      "location": "GCC_AdminBoundary layer 4 metadata including CRS and extent",
+      "bytes": 5186,
+      "sha256": "166dc71d764ad9ff3b1976929c3068fc0f17dd0bea4859fc2e8d0ccd34e52781",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "G9",
+      "filename": "gcc_item.json",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://gisgcc.chennaicorporation.gov.in/server/rest/services/GCCPublic/GCC_AdminBoundary/MapServer/4/iteminfo?f=json",
+      "location": "Layer item information, licenseInfo empty",
+      "bytes": 312,
+      "sha256": "e1eeb6616828422b8a31a7bcf06e764b776707cdba4db9a92ed61fb8bbd17b11",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "G10",
+      "filename": "gcc_portal.json",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://gisgcc.chennaicorporation.gov.in/portal/sharing/rest/content/items/53cd1b287dad455da78c8c2b0cbb4abe?f=json",
+      "location": "Map service item, creation and update times only",
+      "bytes": 1311,
+      "sha256": "bd3afbf2a9cf116a8d16ff855dd5e027b338e8f3f36749db212b7520935d4c73",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "G11",
+      "filename": "gcc_wards.json",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://gisgcc.chennaicorporation.gov.in/server/rest/services/GCCPublic/GCC_AdminBoundary/MapServer/4/query?where=ward%20IN%20%28%27177%27%2C%27178%27%29&outFields=ward%2Cobjectid&returnGeometry=true&outSR=32644&f=json",
+      "location": "Two features, Ward_Boundary layer 4 native CRS, XY only",
+      "bytes": 42218,
+      "sha256": "ca6772b72c9feed260caf2141356ec073d2b7741937c0f8b8953275d08360b3a",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "R1",
+      "filename": "rtff.html",
+      "publisher": "Tamil Nadu Chennai Flood Monitor",
+      "url": "https://chennaifloodmonitor.tn.gov.in/HomePage/Index",
+      "location": "Live rainfall and lake display context",
+      "bytes": 334117,
+      "sha256": "d5edffedcdbd7a02a0180b8da629d74df7f9f09f0157192bea78c0ba2a60ba70",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "R2",
+      "filename": "rtff_dashboard.html",
+      "publisher": "Tamil Nadu Chennai Flood Monitor",
+      "url": "https://chennaifloodmonitor.tn.gov.in/HomePage/Dashboard",
+      "location": "ARG history and five reservoir history handlers, field labels and display toggles",
+      "bytes": 2175280,
+      "sha256": "deb4cdfab4274ca26b557ee1f58b86359521e19922dc01f5c5538c8e4b940ede",
+      "retrieved_on": "2026-12-16"
+    },
+    {
+      "id": "G12",
+      "filename": "gcc_context.json",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://gisgcc.chennaicorporation.gov.in/server/rest/services/GCCPublic/GCC_AdminBoundary/MapServer/4/query?geometry=413900%2C1434100%2C420900%2C1436700&geometryType=esriGeometryEnvelope&inSR=32644&spatialRel=esriSpatialRelIntersects&outFields=ward%2Cobjectid&returnGeometry=true&outSR=32644&f=json",
+      "location": "Context query covering the historical 177 and 178 point envelope",
+      "bytes": 269102,
+      "sha256": "6821288b415fa0830881f88f25c6936bef5ace5044caace1d8ddf9d27b3f6349",
+      "retrieved_on": "2026-12-17"
+    },
+    {
+      "id": "G13",
+      "filename": "gcc_map175_link.html",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/gcc/delimited_ward/view_map.jsp?ward='175'",
+      "location": "GCC map selection link",
+      "bytes": 816,
+      "sha256": "e77ebdb2536a942d768ceb898eedd48e93dc039fafa702ac6b8318a0201e66f0",
+      "retrieved_on": "2026-12-17"
+    },
+    {
+      "id": "G14",
+      "filename": "gcc_map176_link.html",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/gcc/delimited_ward/view_map.jsp?ward='176'",
+      "location": "GCC map selection link",
+      "bytes": 816,
+      "sha256": "fcc7dd839f782fc2382f40d06eef5586c984895c67d7e93c6f13f352895ffc04",
+      "retrieved_on": "2026-12-17"
+    },
+    {
+      "id": "G15",
+      "filename": "gcc_map179_link.html",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/gcc/delimited_ward/view_map.jsp?ward='179'",
+      "location": "GCC map selection link",
+      "bytes": 816,
+      "sha256": "39d7e7a9bccbf268270d0dc571e9353a629173f3d7552fce572fa836cf00c6bc",
+      "retrieved_on": "2026-12-17"
+    },
+    {
+      "id": "G16",
+      "filename": "gcc_map175.pdf",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/gcc/delimited_ward/DELIMITED_WARD_MAPS_OF_GCC/FINAL_Z13_WARD_175_2018.pdf",
+      "location": "Old/new division table and geographic viewport",
+      "bytes": 665917,
+      "sha256": "ed12986bd6c6c9058d16d3f83ce4d50a7279e52f385b4dee74bfa7fd26c7b675",
+      "retrieved_on": "2026-12-17"
+    },
+    {
+      "id": "G17",
+      "filename": "gcc_map176.pdf",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/gcc/delimited_ward/DELIMITED_WARD_MAPS_OF_GCC/FINAL_Z13_WARD_176_2018.pdf",
+      "location": "Old/new division table and geographic viewport",
+      "bytes": 530754,
+      "sha256": "dbe5cf33b6193d04ef16395870289bec6e6068964cfee0f93a5d7d8f567f40ce",
+      "retrieved_on": "2026-12-17"
+    },
+    {
+      "id": "G18",
+      "filename": "gcc_map179.pdf",
+      "publisher": "Greater Chennai Corporation",
+      "url": "https://www.chennaicorporation.gov.in/gcc/delimited_ward/DELIMITED_WARD_MAPS_OF_GCC/FINAL_Z13_WARD_179_2018.pdf",
+      "location": "Old/new division table and geographic viewport",
+      "bytes": 421811,
+      "sha256": "d8b28467a5c4569134c22514684548a15e48c32bbeab479dfa0a79d1cee71536",
+      "retrieved_on": "2026-12-17"
+    }
+  ]
+}

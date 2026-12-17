@@ -1,0 +1,418 @@
+{
+  "baseline_commit": "03515bdae98842764012ba810300c23eb3a3c426",
+  "benchmark": {
+    "decision_cutoffs": {
+      "dummy_prior": 0.05,
+      "logistic_regression": 0.2,
+      "xgboost": 0.1
+    },
+    "first_target": "2024-11-21",
+    "last_target": "2025-05-10",
+    "original_feature_station_counts": {
+      "test": {
+        "1": 2,
+        "4": 169
+      },
+      "train": {
+        "1": 17,
+        "2": 123,
+        "3": 314,
+        "4": 340
+      },
+      "val": {
+        "3": 2,
+        "4": 168
+      }
+    },
+    "stress_cutoff": 9.080000000000004
+  },
+  "folds": [
+    {
+      "best_iteration": 7,
+      "decision_cutoffs": {
+        "dummy_prior": 0.05,
+        "logistic_regression": 0.05,
+        "xgboost": 0.05
+      },
+      "first_target": "2023-04-01",
+      "fit": {
+        "eligible": 246,
+        "positives": 25
+      },
+      "fit_first_target": "2022-04-02",
+      "fit_last_target": "2022-12-03",
+      "fold": "2023Q2",
+      "last_target": "2023-06-30",
+      "stress_cutoff": 9.946666666666667,
+      "stress_reference_days": 247,
+      "validation": {
+        "eligible": 90,
+        "positives": 1
+      },
+      "validation_first_target": "2022-12-18",
+      "validation_last_target": "2023-03-17",
+      "xgboost_params": {
+        "colsample_bytree": 0.8,
+        "early_stopping_rounds": 40,
+        "eval_metric": "aucpr",
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 2,
+        "n_estimators": 400,
+        "n_jobs": 1,
+        "random_state": 42,
+        "reg_lambda": 1.0,
+        "subsample": 0.8,
+        "tree_method": "hist"
+      }
+    },
+    {
+      "best_iteration": 12,
+      "decision_cutoffs": {
+        "dummy_prior": 0.05,
+        "logistic_regression": 0.5,
+        "xgboost": 0.15
+      },
+      "first_target": "2023-07-01",
+      "fit": {
+        "eligible": 337,
+        "positives": 34
+      },
+      "fit_first_target": "2022-04-02",
+      "fit_last_target": "2023-03-04",
+      "fold": "2023Q3",
+      "last_target": "2023-09-30",
+      "stress_cutoff": 8.760000000000007,
+      "stress_reference_days": 338,
+      "validation": {
+        "eligible": 90,
+        "positives": 2
+      },
+      "validation_first_target": "2023-03-19",
+      "validation_last_target": "2023-06-16",
+      "xgboost_params": {
+        "colsample_bytree": 0.8,
+        "early_stopping_rounds": 40,
+        "eval_metric": "aucpr",
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 2,
+        "n_estimators": 400,
+        "n_jobs": 1,
+        "random_state": 42,
+        "reg_lambda": 1.0,
+        "subsample": 0.8,
+        "tree_method": "hist"
+      }
+    },
+    {
+      "best_iteration": 7,
+      "decision_cutoffs": {
+        "dummy_prior": 0.05,
+        "logistic_regression": 0.05,
+        "xgboost": 0.15
+      },
+      "first_target": "2023-10-01",
+      "fit": {
+        "eligible": 429,
+        "positives": 43
+      },
+      "fit_first_target": "2022-04-02",
+      "fit_last_target": "2023-06-04",
+      "fold": "2023Q4",
+      "last_target": "2023-12-31",
+      "stress_cutoff": 5.480000000000017,
+      "stress_reference_days": 430,
+      "validation": {
+        "eligible": 90,
+        "positives": 20
+      },
+      "validation_first_target": "2023-06-19",
+      "validation_last_target": "2023-09-16",
+      "xgboost_params": {
+        "colsample_bytree": 0.8,
+        "early_stopping_rounds": 40,
+        "eval_metric": "aucpr",
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 2,
+        "n_estimators": 400,
+        "n_jobs": 1,
+        "random_state": 42,
+        "reg_lambda": 1.0,
+        "subsample": 0.8,
+        "tree_method": "hist"
+      }
+    },
+    {
+      "best_iteration": 3,
+      "decision_cutoffs": {
+        "dummy_prior": 0.05,
+        "logistic_regression": 0.1,
+        "xgboost": 0.1
+      },
+      "first_target": "2024-01-01",
+      "fit": {
+        "eligible": 521,
+        "positives": 53
+      },
+      "fit_first_target": "2022-04-02",
+      "fit_last_target": "2023-09-04",
+      "fold": "2024Q1",
+      "last_target": "2024-03-31",
+      "stress_cutoff": 7.953333333333338,
+      "stress_reference_days": 522,
+      "validation": {
+        "eligible": 90,
+        "positives": 28
+      },
+      "validation_first_target": "2023-09-19",
+      "validation_last_target": "2023-12-17",
+      "xgboost_params": {
+        "colsample_bytree": 0.8,
+        "early_stopping_rounds": 40,
+        "eval_metric": "aucpr",
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 2,
+        "n_estimators": 400,
+        "n_jobs": 1,
+        "random_state": 42,
+        "reg_lambda": 1.0,
+        "subsample": 0.8,
+        "tree_method": "hist"
+      }
+    },
+    {
+      "best_iteration": 18,
+      "decision_cutoffs": {
+        "dummy_prior": 0.05,
+        "logistic_regression": 0.5,
+        "xgboost": 0.05
+      },
+      "first_target": "2024-04-01",
+      "fit": {
+        "eligible": 612,
+        "positives": 62
+      },
+      "fit_first_target": "2022-04-02",
+      "fit_last_target": "2023-12-04",
+      "fold": "2024Q2",
+      "last_target": "2024-06-30",
+      "stress_cutoff": 14.363333333333436,
+      "stress_reference_days": 613,
+      "validation": {
+        "eligible": 90,
+        "positives": 1
+      },
+      "validation_first_target": "2023-12-19",
+      "validation_last_target": "2024-03-17",
+      "xgboost_params": {
+        "colsample_bytree": 0.8,
+        "early_stopping_rounds": 40,
+        "eval_metric": "aucpr",
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 2,
+        "n_estimators": 400,
+        "n_jobs": 1,
+        "random_state": 42,
+        "reg_lambda": 1.0,
+        "subsample": 0.8,
+        "tree_method": "hist"
+      }
+    },
+    {
+      "best_iteration": 0,
+      "decision_cutoffs": {
+        "dummy_prior": 0.05,
+        "logistic_regression": 0.05,
+        "xgboost": 0.1
+      },
+      "first_target": "2024-07-01",
+      "fit": {
+        "eligible": 703,
+        "positives": 71
+      },
+      "fit_first_target": "2022-04-02",
+      "fit_last_target": "2024-03-04",
+      "fold": "2024Q3",
+      "last_target": "2024-09-30",
+      "stress_cutoff": 10.53475000000002,
+      "stress_reference_days": 704,
+      "validation": {
+        "eligible": 90,
+        "positives": 1
+      },
+      "validation_first_target": "2024-03-19",
+      "validation_last_target": "2024-06-16",
+      "xgboost_params": {
+        "colsample_bytree": 0.8,
+        "early_stopping_rounds": 40,
+        "eval_metric": "aucpr",
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 2,
+        "n_estimators": 400,
+        "n_jobs": 1,
+        "random_state": 42,
+        "reg_lambda": 1.0,
+        "subsample": 0.8,
+        "tree_method": "hist"
+      }
+    },
+    {
+      "best_iteration": 0,
+      "decision_cutoffs": {
+        "dummy_prior": 0.05,
+        "logistic_regression": 0.15,
+        "xgboost": 0.1
+      },
+      "first_target": "2024-10-01",
+      "fit": {
+        "eligible": 795,
+        "positives": 80
+      },
+      "fit_first_target": "2022-04-02",
+      "fit_last_target": "2024-06-04",
+      "fold": "2024Q4",
+      "last_target": "2024-11-20",
+      "stress_cutoff": 9.066666666666666,
+      "stress_reference_days": 796,
+      "validation": {
+        "eligible": 90,
+        "positives": 7
+      },
+      "validation_first_target": "2024-06-19",
+      "validation_last_target": "2024-09-16",
+      "xgboost_params": {
+        "colsample_bytree": 0.8,
+        "early_stopping_rounds": 40,
+        "eval_metric": "aucpr",
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_child_weight": 2,
+        "n_estimators": 400,
+        "n_jobs": 1,
+        "random_state": 42,
+        "reg_lambda": 1.0,
+        "subsample": 0.8,
+        "tree_method": "hist"
+      }
+    }
+  ],
+  "geography": {
+    "centroid_distance_m": {
+      "leave_nearest_out": "omit:CHN13Z178WG",
+      "ordered": [
+        "CHN13Z178WG",
+        "CHN_TARAMANI",
+        "ARG_NIOT_Pallikaranai",
+        "Anna_University"
+      ],
+      "pair": "only:CHN_TARAMANI+CHN13Z178WG",
+      "single": "only:CHN13Z178WG"
+    },
+    "source_registry_sha256": "60e6c29ff3c5b3407646f774e468b667136ab2f464b12cf6c63f6329f0a0306b",
+    "station_sources": {
+      "Datasets/metadata/stations.csv": "7a2ab0c3a31e3abec52efa631c1235748bb9e6fc954133a3fd33c38f1d98853c",
+      "Datasets/raw/rtff/arg/_meta/arg_layer_20261002_094219.json": "ab14d414f7e0c280d02e0f760489b3f308067f9546f1e5c65368c2cdcd8908d4",
+      "Datasets/raw/rtff/arg/_meta/arg_layer_20261002_095136.json": "723c2a28a4d1c140c6d7d305e8102c8b54cc6478ca2ef9e17d3c1f4825569df2",
+      "Datasets/raw/rtff/arg/_meta/arg_layer_20261002_174300.json": "e186fe9417f18278b9b3b03798f49fd1d2538fa916ea43ec18ccc207b82f17f9",
+      "Datasets/raw/rtff/arg/_meta/arg_layer_20261006_202252.json": "d67d9d4636c47b0c8a0db82b70c9a60bf97ed9c28007eef3fedcaf4388966f67"
+    },
+    "status": "checked",
+    "ward_distance_m": {
+      "leave_nearest_out": "omit:CHN13Z178WG",
+      "ordered": [
+        "CHN13Z178WG",
+        "CHN_TARAMANI",
+        "ARG_NIOT_Pallikaranai",
+        "Anna_University"
+      ],
+      "pair": "only:CHN_TARAMANI+CHN13Z178WG",
+      "single": "only:CHN13Z178WG"
+    }
+  },
+  "inputs": {
+    "Datasets/metadata/model_evaluation.json": "af4c3c6723d47a6127438c5b3cfe964972725c0f43db28e475c5ee8a437d4ac3",
+    "Datasets/processed/model_predictions.csv": "c7df3b4b48435628f4211873c8e4e29bcf37dc9d141b676a0bd090d4f0d015f2",
+    "Datasets/processed/rtff_arg_day_records.csv": "f967999426b66d978964bb6ceea3a3cafc5d982844b9ed7292422d6b10f7b30a",
+    "models/model_metadata.json": "3f24e60628c227acb1c1cefc8c77d9b81a981f8283fa54bd64d9c3a987b61c74",
+    "models/xgboost_model.json": "803b7b419da8292f6175369377233259d43a825553b7c193417d4c6205c437b5"
+  },
+  "outputs": {
+    "calibration.csv": "cf4ad5b253fcf6a30485fb63723178ef1757e75008ab4eb9fa5a4011eda27136",
+    "classifier.csv": "c99a5357870f39a04b55e5a66907ffe22da23bded17140e084d9c94528a87014",
+    "persistence.csv": "3879ef04809b8a5de00fd3db611e585ef351754f44a311ef5bc304a151316d89",
+    "predictions.csv": "c20946585dc22274b1eb9ebf6a888ebe6626aaab1d029372ece9a842fd9b8ed0",
+    "station_scores.csv": "85215585aa7eefdcfc4b1a23460e060e4e1a76862ba812444e87054b578a1037",
+    "station_sensitivity.csv": "9558e84b2090b7d823fbe344c7ecb9bd7427efe68a0d7eef6696e4d07e948987"
+  },
+  "protocol": {
+    "analysis": "p0c-expanding-v1",
+    "dummy_prior": "training prevalence",
+    "features": [
+      "rainfall_today",
+      "rainfall_lag_1",
+      "rainfall_lag_2",
+      "rainfall_lag_3",
+      "rainfall_lag_7",
+      "rolling_rainfall_3d",
+      "rolling_rainfall_7d",
+      "rolling_rainfall_14d",
+      "rainy_days_last_7d",
+      "rainy_days_last_14d",
+      "rainfall_change_1d",
+      "rainfall_change_3d",
+      "local_rainfall_max",
+      "local_rainfall_min",
+      "station_count_available",
+      "rainfall_missing_today",
+      "observed_fraction_7d",
+      "month_sin",
+      "month_cos",
+      "is_ne_monsoon",
+      "is_sw_monsoon"
+    ],
+    "fit_start_observation": "2022-04-01",
+    "gap_days": 14,
+    "libraries": {
+      "numpy": "2.2.6",
+      "pandas": "2.3.3",
+      "python": "3.10.10",
+      "scikit_learn": "1.7.2",
+      "xgboost": "3.2.0"
+    },
+    "logistic_regression": "median feature imputer, standardized, lbfgs, C=1, max_iter=2000",
+    "model_scope": "next-day high_rainfall_stress",
+    "outage_days": 14,
+    "profiles": {
+      "legacy_trigger_v1": {
+        "critical_threshold": 0.85,
+        "high_threshold": 0.7,
+        "max_gap_days": 1,
+        "persistence_days": 3,
+        "trigger_threshold": 0.7
+      },
+      "phase1_demo_v1": {
+        "critical_threshold": 0.18,
+        "high_threshold": 0.1,
+        "max_gap_days": 1,
+        "persistence_days": 3,
+        "trigger_threshold": 0.15
+      }
+    },
+    "rainy_day_source_cutoff": 2.5,
+    "rolling_min_fraction": 0.6,
+    "seed": 42,
+    "stations": [
+      "Anna_University",
+      "CHN_TARAMANI",
+      "CHN13Z178WG",
+      "ARG_NIOT_Pallikaranai"
+    ],
+    "stress_percentile": 0.9,
+    "validation_days": 90
+  }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Historical replay: one risk prediction per day (feeds the later dashboard).
+"""Historical replay: recompute daily rainfall-stress scores from the local model bundle.
 
     python scripts/replay_risk.py --start 2024-10-01 --end 2024-12-31
     python scripts/replay_risk.py --start 2024-10-01 --end 2024-12-31 --with-trigger
@@ -15,20 +15,21 @@ Rainfall units are unverified; the observed-stress flag uses the stored threshol
 from __future__ import annotations
 
 import argparse
-import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import risk_profiles as profiles  # noqa: E402
 import risk_config as cfg  # noqa: E402
 from risk_data import load_daily_station_rainfall  # noqa: E402
 from risk_features import build_daily_panel, build_features  # noqa: E402
 from risk_inference import load_model_bundle, predict_risk_frame  # noqa: E402
 from risk_trigger import (  # noqa: E402
-    DEFAULT_CONFIG_OUT, TRIGGER_REPLAY_COLUMNS, load_trigger_config, trigger_columns_for_window,
+    TRIGGER_REPLAY_COLUMNS, trigger_columns_for_window,
 )
 
 
@@ -39,14 +40,10 @@ def parse_args(argv=None):
     p.add_argument("--model-dir", default=str(cfg.MODELS_DIR))
     p.add_argument("--source", default=None)
     p.add_argument("--output", default=None)
-    p.add_argument("--trigger-threshold", type=float, default=None)
-    p.add_argument("--severity-thresholds", default=None,
-                   help='JSON, e.g. \'{"MODERATE":0.3,"HIGH":0.6}\'')
+    p.add_argument("--profile", choices=profiles.PROFILES)
     p.add_argument("--with-trigger", action="store_true",
-                   help="add Phase 3 persistence-trigger columns (internal research proxy)")
-    p.add_argument("--trigger-config", default=None,
-                   help="trigger_config.json; default Datasets/metadata/trigger_config.json if it "
-                        "exists, else built-in defaults")
+                   help="add persistence-trigger columns (internal research proxy)")
+    p.add_argument("--trigger-config", type=Path, help="complete named trigger settings")
     return p.parse_args(argv)
 
 
@@ -60,17 +57,28 @@ def _split_for(date, split_info):
 
 def main(argv=None):
     a = parse_args(argv)
-    start, end = pd.Timestamp(a.start), pd.Timestamp(a.end)
+    try:
+        return run(a)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"DEGRADED: {exc}", file=sys.stderr)
+        return 1
+
+
+def run(a):
+    start, end = pd.Timestamp(date.fromisoformat(a.start)), pd.Timestamp(date.fromisoformat(a.end))
     if start > end:
         print("ERROR: --start is after --end", file=sys.stderr)
         return 1
 
-    trigger_cfg = None
+    model_dir = Path(a.model_dir)
     if a.with_trigger:
-        cfg_path = Path(a.trigger_config) if a.trigger_config else (
-            DEFAULT_CONFIG_OUT if DEFAULT_CONFIG_OUT.exists() else None)
-        trigger_cfg = load_trigger_config(cfg_path)
-        print(f"trigger config: {cfg_path if cfg_path else 'built-in defaults'}")
+        selection = profiles.select(a.profile, config_path=a.trigger_config, model_dir=model_dir)
+        effective = selection.describe()
+        print(f"Trigger profile: {selection.profile_id} ({selection.source})")
+    else:
+        if a.profile is not None or a.trigger_config is not None:
+            raise ValueError("Trigger selection requires --with-trigger")
+        effective = {"inference": profiles.inference_profile(model_dir)}
 
     bundle = load_model_bundle(a.model_dir)
     meta = bundle["metadata"]
@@ -87,10 +95,11 @@ def main(argv=None):
               f"{feats.index.min().date()}..{feats.index.max().date()}", file=sys.stderr)
         return 1
 
-    th = json.loads(a.severity_thresholds) if a.severity_thresholds else meta["severity_thresholds"]
-    trig = a.trigger_threshold if a.trigger_threshold is not None else meta["trigger_candidate_threshold"]
+    th = effective["inference"]["severity_thresholds"]
+    trig = effective["inference"]["trigger_candidate_threshold"]
     sub = feats.loc[start:end]
-    res = predict_risk_frame(sub, bundle, th)
+    res_full = predict_risk_frame(feats, bundle, th)
+    res = res_full.loc[sub.index]
 
     h = meta["target_definition"]["horizon_days"]
     stress_threshold = meta["target_definition"]["stress_threshold_source_units"]
@@ -108,14 +117,18 @@ def main(argv=None):
 
     if a.with_trigger:
         # Score the whole history so streaks that began before --start are counted.
-        res_full = predict_risk_frame(feats, bundle, th)
-        tcols = trigger_columns_for_window(feats.index, res_full["risk_score"].to_numpy(), sub.index, trigger_cfg)
+        tcols = trigger_columns_for_window(feats.index, res_full["risk_score"].to_numpy(), sub.index, selection.config)
         for c in TRIGGER_REPLAY_COLUMNS:
             out[c] = tcols[c].to_numpy()
 
-    cfg.REPLAY_DIR.mkdir(parents=True, exist_ok=True)
-    path = Path(a.output) if a.output else cfg.REPLAY_DIR / f"risk_replay_{a.start}_{a.end}.csv"
-    out.to_csv(path, index=False)
+    label = effective.get("profile_id", effective["inference"]["profile_id"])
+    filename = f"risk_replay_{start.date()}_{end.date()}_{label}.csv"
+    path = Path(a.output) if a.output else cfg.REPLAY_DIR / "generated" / filename
+    metadata = {"effective_config": effective, "dataset_sha256": profiles.sha256(src),
+                "feature_columns_sha256": profiles.sha256(model_dir / "feature_columns.json"),
+                "start": str(start.date()), "end": str(end.date()), "score_decimals": 4}
+    sidecar = profiles.write_export(out, path, metadata)
+    print(f"Metadata: {sidecar}")
     if a.with_trigger:
         show = ["date", "risk_score", "severity", "trigger_severity", "consecutive_high_count", "trigger_active"]
         print(out[show].head(10).to_string(index=False))

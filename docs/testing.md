@@ -1,0 +1,71 @@
+# Local verification
+
+## P0-A verification · 16 December 2026
+
+Commands ran from the repository root using the installed virtual environment. No dependencies were added.
+
+| Command using `venv/Scripts/python -m pytest` | Result |
+|---|---|
+| `tests -q --disable-warnings` before implementation | 75 passed in 1.61 seconds |
+| `tests/test_profiles.py -q --tb=no` before fixes | 7 failed, 1 passed. Configuration, degradation and overwrite regressions reproduced |
+| `tests/test_risk_trigger.py tests/test_risk_model.py -q` during implementation | 36 passed, 1 failed on a fixed count of eight source files |
+| `tests/test_dashboard_profiles.py -q --tb=short` | Chromium acceptance passed |
+| `tests/test_profiles.py tests/test_risk_trigger.py -q --tb=short` | 55 passed after the sidecar consistency fix |
+| `tests -q --tb=short` | 111 passed |
+
+The original 75 cases cover pipeline (15), historical rainfall CSV (18), risk model (17), trigger (20) and dashboard (5). The source unit check now requires the original files plus the profile module by name and still scans every matching file. A later regression check caught an inconsistent nested classifier threshold in a reused sidecar. The loader now checks the entire recorded effective configuration.
+
+The 35 profile cases include the two full golden CSV comparisons, exact metadata, boundary precision, cross-window persistence, malformed settings, precedence, CLI and API agreement, and artifact hashes. The additional Chromium test starts a temporary loopback Flask server and blocks external browser requests. It exercises the slider, first active date, demo and legacy labels, degraded state, rainfall availability and browser errors.
+
+Standalone CLI runs compared all 1,135 shared feature dates under each profile. Four-decimal scores, trigger severities, streaks, activations and reasons all matched. The two archive windows matched byte for byte. See [recorded hashes](replay-interpretations.json). The [dashboard guide](dashboard.md) gives manual checks.
+
+These integration checks require the restored [local baseline](reproducibility.md) and installed Chromium. No fresh-clone, machine-wide network isolation, scientific validity or deployment certification is implied.
+
+## P0-B verification · 16 December 2026
+
+Commands ran from the repository root with `venv/Scripts/python`. Data sources and measurement limits are documented in the [quality review](data_quality.md).
+
+| Arguments | Observed result |
+|---|---|
+| `-m pytest tests -q` before P0-B | 111 passed |
+| `-m pytest tests/test_data_integrity.py -q --tb=no` before implementation | Six failures reproduced the missing dispositions, unsafe aggregation, clock ordering, version choice and missing analytical view |
+| `scripts/data_audit.py --integrity --run-id p0b` | Complete, 19 CSVs and one JSON report |
+| `-m pytest tests/test_provenance.py -q --tb=short` | 17 passed, including raw-to-canonical rebuild in a temporary directory |
+| `-m pytest tests/test_dashboard.py -q -W error --tb=short` | Five passed after closing streamed static responses |
+| `-m pytest tests -q -W error --tb=short` | 173 passed, zero skipped |
+
+The 62 new tests comprise 45 data-integrity cases and 17 provenance cases. The existing Chromium case now exercises the negative-day notice, water-level review, noon conflicts and day-end reset. The original static response test now closes files and asserts content.
+
+Intermediate failures exposed disagreement between time aliases, extra quoting on string readings, incomplete record fingerprints and an incomplete manifest row. Each received a regression test and correction. The first warnings-as-errors run passed 172 cases and exposed unclosed CSS and JavaScript responses in one pre-existing test. No warnings were suppressed to make the final run pass.
+
+Independent checks recomputed all 1,779 input and 19 output file hashes, verified 14,997 decoded record fingerprints, compared all 21,416 historical tuples to their source fields, and checked 8,913 source times with a second parser. Rebuilt raw pointers and measurements match 125,856 original canonical rainfall rows and 8,913 original non-metadata reservoir rows. The browser check used loopback and blocked external requests. No acquisition, training or external verification was run.
+
+## P0-C verification · 16–17 December 2026
+
+All tests ran with the existing `venv` on `main` at `03515bd` plus the local stage changes. Use repository-root PowerShell. The [batch commands](reproducibility.md) require authorized data. They never download missing evidence.
+
+```powershell
+.\venv\Scripts\python.exe -m pytest tests/test_chronological.py tests/test_measurement_audit.py tests/test_reassessment.py tests/test_spatial_audit.py tests/test_station_sensitivity.py tests/test_stress_metrics.py tests/test_ward_boundary.py -q -W error --tb=short
+.\venv\Scripts\python.exe -m pytest tests -q -W error --tb=short
+.\venv\Scripts\python.exe -m pip check
+```
+
+| Check | Observed result |
+|---|---|
+| Baseline suite after P0-B approval | 173 passed in 15.58 s |
+| P0-C tests | 54 passed in 6.39 s |
+| Full regression | 227 passed in 27.72 s with warnings as errors, zero skipped |
+| Existing dashboard and replay integration | Included in the full suite. Chromium used loopback only. Flask status, profiles, cutoffs and both archived replay comparisons passed. |
+| Dependency and syntax checks | `pip check` found no broken requirements. `python -m compileall -q scripts tests` succeeded. |
+| Ruff 0.17.6 on the 17 new Python files | Check and format verification passed, Python 3.10 target, 105-column formatting |
+| Three complete CLI runs | Measurement, spatial and evaluation commands each exited 0. All 13 files matched byte for byte across the three runs. |
+| In-process batch rerun | A Python audit hook would have rejected socket address lookups and outbound connections. The three entry points returned 0 and reproduced the same 13 files. |
+| Baseline and source integrity | 39 baseline artifact digests and all 20 supplementary captures matched. Raw, processed, metadata, models, archived replay and policy trees matched the preceding stage. |
+
+The new cases cover 17 boundary and projection tests, six spatial workflow cases, four measurement cases, 11 chronological checks, three station sensitivity cases, 11 metric and persistence cases and two end-to-end evaluation checks. Synthetic maps exercise known geometry, wrong projection and open clips. Station tests reject a changed location or missing CRS. Complete-day checks reject repeated or absent slots. Temporal perturbation verifies fit and first-score independence from later rainfall. Failure cases also exercise immutable destinations, changed inputs, missing scores, gaps, one-class metrics and inherited streaks.
+
+Initial test collections failed while the new modules were absent. An export test subsequently reproduced the missing classifier table before review exports were implemented. Early lint checks flagged imports and formatting. The training inspection banner was initially truncated through a closed PowerShell pipeline, causing an output error. Capturing the full `scripts/train_risk_model.py --inspect` run returned 0. The import-time banner was separately removed to avoid reporting training during analysis. No test was skipped or weakened to obtain the final result.
+
+Manual verification included rendering all five GCC maps, inspecting their old/new tables and Gazette pages 1, 183 and 184, checking the ARG loop order and all five reservoir history branches in R2, and reviewing the 86 geometry exceptions. Poppler reported missing display fonts on the gazette cover. The English notification and ward pages were legible and were cross-checked with the published text. Public catalogue access limits and unresolved semantics are recorded in [sources](data_sources.md).
+
+Independent checks rebuilt all seven reference quantiles and the 600 development and 171 historical labels from retained P0-B observations. For each classifier, pairwise positive/negative ranking with half credit for ties reproduced ROC-AUC. Mean precision at each positive score reproduced AP. Mean squared errors reproduced Brier. A separate three-day rolling predicate and run counts reproduced both profiles' pooled episode results. All 220 difference pointers matched the complete-record P0-B diagnostic. A separate ray-crossing implementation matched all 327 hotspot overlays and all four station results. Direct equality of every XY pair confirmed the 753-point repeated sequence independently of its digest. These checks describe the current workstation and files only.

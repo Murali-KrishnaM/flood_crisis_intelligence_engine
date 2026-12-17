@@ -1,160 +1,100 @@
+"""Serve historical XGBoost scores under a single explicit trigger interpretation."""
 from __future__ import annotations
 
-import json
+from datetime import date as calendar_date
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
-from data_service import ACTIVE_STATIONS
+from scripts import risk_profiles as profiles
+from scripts.risk_trigger import load_prediction_history, process_prediction_history
+
+
+@lru_cache(maxsize=4)
+def _history(path: Path, digest: str, config: profiles.TriggerConfig) -> pd.DataFrame:
+    """Cache by file content and immutable thresholds. Never mix profiles."""
+    predictions = load_prediction_history(path)
+    if predictions.empty:
+        raise ValueError("Empty prediction history")
+    return process_prediction_history(predictions, config)
+
+
+def _row(row: pd.Series) -> dict[str, Any]:
+    return {
+        "date": row["date"].strftime("%Y-%m-%d"),
+        "risk_score": None if pd.isna(row["risk_score"]) else float(row["risk_score"]),
+        "severity": row["severity"],
+        "trigger_active": bool(row["trigger_active"]),
+        "consecutive_high_count": int(row["consecutive_high_count"]),
+        "trigger_reason": row["trigger_reason"],
+        "source": "model_predictions.csv",
+        "model_mode": "XGBoost",
+    }
 
 
 class RiskEngine:
     def __init__(self, data_service):
         self.ds = data_service
-        self.processed = data_service.processed
-        self.metadata = data_service.metadata
-        self._pred = None
-        self._trigger = None
-        self._cfg = None
+        self.predictions = data_service.processed / "model_predictions.csv"
+        self.project_config = data_service.metadata / "trigger_config.json"
 
-    def _load_predictions(self) -> pd.DataFrame:
-        if self._pred is None:
-            path = self.processed / "model_predictions.csv"
-            if path.exists():
-                try:
-                    df = pd.read_csv(path)
-                except Exception:
-                    df = pd.DataFrame()
-            else:
-                df = pd.DataFrame()
-            if not df.empty and "date" in df.columns:
-                df["date"] = pd.to_datetime(df["date"], errors="coerce")
-                df = df.dropna(subset=["date"]).sort_values("date")
-            self._pred = df
-        return self._pred.copy()
+    def _snapshot(self, profile: str | None):
+        config = None
+        try:
+            selection = profiles.select(profile, project_config=self.project_config)
+            config = selection.describe()
+            digest = profiles.sha256(self.predictions)
+            frame = _history(self.predictions, digest, selection.config)
+            return {"status": "ok", "config": config, "dataset_sha256": digest}, frame
+        except OSError as exc:
+            error = f"Cannot read {Path(exc.filename).name if exc.filename else 'risk input'}"
+        except (ValueError, TypeError) as exc:
+            error = str(exc)
+        return {"status": "degraded", "config": config, "error": error}, None
 
-    def _load_trigger(self) -> pd.DataFrame:
-        if self._trigger is None:
-            path = self.processed / "risk_trigger_history.csv"
-            if path.exists():
-                try:
-                    df = pd.read_csv(path)
-                except Exception:
-                    df = pd.DataFrame()
-            else:
-                df = pd.DataFrame()
-            if not df.empty and "date" in df.columns:
-                df["date"] = pd.to_datetime(df["date"], errors="coerce")
-                df = df.dropna(subset=["date"]).sort_values("date")
-            self._trigger = df
-        return self._trigger.copy()
+    def configuration(self, profile=None):
+        return self._snapshot(profile)[0]
 
-    def _config(self) -> dict[str, Any]:
-        if self._cfg is None:
-            path = self.metadata / "trigger_config.json"
-            try:
-                self._cfg = json.loads(path.read_text(encoding="utf-8"))
-            except Exception:
-                self._cfg = {"high_threshold": 0.10, "critical_threshold": 0.18, "trigger_threshold": 0.15, "persistence_days": 3}
-        return self._cfg
-
-    def _severity(self, score: float | None) -> str:
-        if score is None:
-            return "NO DATA"
-        c = self._config()
-        high = float(c.get("high_threshold", 0.10))
-        critical = float(c.get("critical_threshold", 0.18))
-        if score >= critical:
-            return "CRITICAL"
-        if score >= high:
-            return "HIGH"
-        return "LOW"
-
-    def _row(self, row: pd.Series) -> dict[str, Any]:
-        score = row.get("p_xgboost")
-        score = None if pd.isna(score) else max(0.0, min(1.0, float(score)))
+    def history(self, days: int = 90, profile=None) -> dict[str, Any]:
+        info, full = self._snapshot(profile)
+        if full is None:
+            return {**info, "dates": [], "scores": [], "severities": [], "trigger_active": None}
+        df = full.tail(days)
         return {
-            "date": row["date"].strftime("%Y-%m-%d"),
-            "risk_score": score,
-            "severity": self._severity(score),
-        }
-
-    def history(self, days: int = 90) -> dict[str, Any]:
-        trig = self._load_trigger()
-        pred = self._load_predictions()
-        if not trig.empty and "risk_score" in trig.columns:
-            df = trig.copy()
-            df["risk_score"] = pd.to_numeric(df["risk_score"], errors="coerce")
-            df = df.tail(days)
-        elif not pred.empty and "p_xgboost" in pred.columns:
-            df = pred[["date", "p_xgboost"]].rename(columns={"p_xgboost": "risk_score"}).tail(days)
-        else:
-            return {"dates": [], "scores": [], "severities": [], "trigger_active": []}
-        return {
-            "dates": [d.strftime("%Y-%m-%d") for d in df["date"]],
+            **info,
+            "dates": df["date"].dt.strftime("%Y-%m-%d").tolist(),
             "scores": [None if pd.isna(v) else float(v) for v in df["risk_score"]],
-            "severities": [self._severity(None if pd.isna(v) else float(v)) for v in df["risk_score"]],
-            "trigger_active": [bool(v) if not pd.isna(v) else False for v in df.get("trigger_active", pd.Series(False, index=df.index))],
+            "severities": df["severity"].tolist(),
+            "trigger_active": df["trigger_active"].tolist(),
         }
 
-    def current_risk(self) -> dict[str, Any]:
-        trig = self._load_trigger()
-        pred = self._load_predictions()
-        if not trig.empty and "risk_score" in trig.columns:
-            row = trig.iloc[-1]
-            score = None if pd.isna(row["risk_score"]) else float(row["risk_score"])
-            active = bool(row.get("trigger_active", False))
-            count = int(row.get("consecutive_high_count", 0) or 0)
-            reason = str(row.get("trigger_reason", ""))
-            date = row["date"].strftime("%Y-%m-%d")
-            source = "risk_trigger_history.csv"
-        elif not pred.empty and "p_xgboost" in pred.columns:
-            row = pred.iloc[-1]
-            score = None if pd.isna(row["p_xgboost"]) else float(row["p_xgboost"])
-            active = False
-            count = 0
-            reason = "Trigger history unavailable"
-            date = row["date"].strftime("%Y-%m-%d")
-            source = "model_predictions.csv"
-        else:
-            return {"risk_score": None, "severity": "NO DATA", "date": None, "trigger_active": False, "consecutive_high_count": 0, "trigger_reason": "No prediction data", "source": "unavailable", "model_mode": "unavailable"}
-        return {"risk_score": score, "severity": self._severity(score), "date": date, "trigger_active": active, "consecutive_high_count": count, "trigger_reason": reason, "source": source, "model_mode": "XGBoost prediction"}
+    def current_risk(self, profile=None) -> dict[str, Any]:
+        info, full = self._snapshot(profile)
+        if full is None:
+            return {**info, "risk_score": None, "severity": "NO_DATA", "date": None,
+                    "trigger_active": None, "consecutive_high_count": None,
+                    "trigger_reason": info["error"], "source": "unavailable", "model_mode": "unavailable"}
+        return {**info, **_row(full.iloc[-1])}
 
-    def replay(self, date: str | None = None) -> dict[str, Any]:
-        trig = self._load_trigger()
-        if trig.empty:
-            dates: list[str] = []
-            step = {"date": date, "risk_score": None, "severity": "NO DATA", "trigger_active": False, "consecutive_high_count": 0, "stations": self.ds.station_rows_for_date(date), "reservoirs": self.ds.reservoirs(date=date)}
-            return {"dates": dates, "trigger_active_days": 0, **step} if date else {"dates": dates, "trigger_active_days": 0}
-        dates = [d.strftime("%Y-%m-%d") for d in trig["date"]]
-        active = int(trig.get("trigger_active", pd.Series(False, index=trig.index)).fillna(False).astype(bool).sum())
+    def replay(self, date: str | None = None, profile=None, *, cutoff: str | None = None) -> dict[str, Any]:
+        info, full = self._snapshot(profile)
+        if full is None:
+            return {**info, "dates": [], "trigger_active_days": None, "trigger_active": None}
+        info.update(dates=full["date"].dt.strftime("%Y-%m-%d").tolist(),
+                    trigger_active_days=int(full["trigger_active"].sum()))
         if date is None:
-            return {"dates": dates, "trigger_active_days": active}
-        target = pd.to_datetime(date, errors="coerce")
-        if pd.isna(target):
-            return {"dates": dates, "trigger_active_days": active, "date": date, "error": "invalid date"}
-        exact = trig[trig["date"] == target]
-        if exact.empty:
-            prior = trig[trig["date"] <= target]
-            if prior.empty:
-                row = None
-            else:
-                row = prior.iloc[-1]
-        else:
-            row = exact.iloc[-1]
-        if row is None:
-            return {"dates": dates, "trigger_active_days": active, "date": date, "risk_score": None, "severity": "NO DATA", "trigger_active": False, "consecutive_high_count": 0, "stations": self.ds.station_rows_for_date(date), "reservoirs": self.ds.reservoirs(date=date)}
-        score = None if pd.isna(row.get("risk_score")) else float(row["risk_score"])
-        return {
-            "dates": dates,
-            "trigger_active_days": active,
-            "date": row["date"].strftime("%Y-%m-%d"),
-            "risk_score": score,
-            "severity": self._severity(score),
-            "trigger_active": bool(row.get("trigger_active", False)),
-            "consecutive_high_count": int(row.get("consecutive_high_count", 0) or 0),
-            "trigger_reason": str(row.get("trigger_reason", "")),
-            "stations": self.ds.station_rows_for_date(row["date"].strftime("%Y-%m-%d")),
-            "reservoirs": self.ds.reservoirs(date=row["date"].strftime("%Y-%m-%d")),
-        }
+            return info
+        try:
+            target = calendar_date.fromisoformat(date)
+        except ValueError:
+            return {**info, "date": date, "error": "invalid date"}
+        prior = full[full["date"].dt.date <= target]
+        if prior.empty:
+            return {**info, "date": date, "risk_score": None, "severity": "NO_DATA",
+                    "trigger_active": None, "consecutive_high_count": None,
+                    "stations": [], "reservoirs": []}
+        step = _row(prior.iloc[-1])
+        return {**info, **step, "stations": self.ds.station_rows_for_date(step["date"]),
+                "reservoirs": self.ds.reservoirs(date=step["date"], cutoff=cutoff)}

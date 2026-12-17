@@ -1,0 +1,619 @@
+{
+  "boundary": {
+    "analysis_crs": "EPSG:32644",
+    "comparison": "computed",
+    "context_features": 17,
+    "legal_effective_version": "BLOCKED",
+    "shared_boundary_m": 1407.6100954047347,
+    "source_integrity": {
+      "G1": "matched",
+      "G10": "matched",
+      "G11": "matched",
+      "G12": "matched",
+      "G13": "matched",
+      "G14": "matched",
+      "G15": "matched",
+      "G16": "matched",
+      "G17": "matched",
+      "G18": "matched",
+      "G2": "matched",
+      "G3": "matched",
+      "G4": "matched",
+      "G5": "matched",
+      "G6": "matched",
+      "G7": "matched",
+      "G8": "matched",
+      "G9": "matched",
+      "R1": "matched",
+      "R2": "matched"
+    },
+    "wards": {
+      "175": {
+        "area_m2": 1436557.8125019742,
+        "bounds_m": [
+          413587.0979000004,
+          1435219.6637999993,
+          415214.70270000026,
+          1436921.3599999994
+        ],
+        "control_fit_max_residual_m": 0.3552193519666294,
+        "discrete_hausdorff_m": 19.690482906015898,
+        "intersection_over_union": 0.9959052904650716,
+        "listed_old_parts": [
+          "177"
+        ],
+        "map_area_m2": 1430799.5087294478,
+        "symmetric_difference_m2": 5882.541330683259
+      },
+      "176": {
+        "area_m2": 1786223.75378006,
+        "bounds_m": [
+          413941.92080000043,
+          1433696.3191999998,
+          415474.50019999966,
+          1435867.6360999998
+        ],
+        "control_fit_max_residual_m": 0.2902891929210387,
+        "discrete_hausdorff_m": 1.2239724847060784,
+        "intersection_over_union": 0.9986283196596306,
+        "listed_old_parts": [
+          "177",
+          "178"
+        ],
+        "map_area_m2": 1787136.3356584464,
+        "symmetric_difference_m2": 2452.435870907088
+      },
+      "177": {
+        "area_m2": 2780309.0420508147,
+        "bounds_m": [
+          414872.7241000002,
+          1433641.3531,
+          416814.02699999977,
+          1436044.7335
+        ],
+        "control_fit_max_residual_m": 0.08943230026403985,
+        "discrete_hausdorff_m": 1.1639009500081527,
+        "intersection_over_union": 0.9994730659765536,
+        "listed_old_parts": [
+          "177",
+          "178",
+          "179"
+        ],
+        "map_area_m2": 2779788.4763186215,
+        "symmetric_difference_m2": 1465.288333193314
+      },
+      "178": {
+        "area_m2": 2702199.805034666,
+        "bounds_m": [
+          416407.0201000003,
+          1434469.5117000006,
+          419027.7485999996,
+          1436795.2726000007
+        ],
+        "control_fit_max_residual_m": 0.2841464478300912,
+        "discrete_hausdorff_m": 1.582934223634137,
+        "intersection_over_union": 0.9995443050297849,
+        "listed_old_parts": [
+          "179",
+          "180"
+        ],
+        "map_area_m2": 2702181.1950453147,
+        "symmetric_difference_m2": 1231.6552489843707
+      },
+      "179": {
+        "area_m2": 1872656.0859582655,
+        "bounds_m": [
+          419302.66000000015,
+          1435392.9726999998,
+          421060.0083999997,
+          1436970.9776000008
+        ],
+        "control_fit_max_residual_m": 0.3630122310196666,
+        "discrete_hausdorff_m": 0.7311259130758461,
+        "intersection_over_union": 0.9997138483624236,
+        "listed_old_parts": [
+          "176",
+          "181"
+        ],
+        "map_area_m2": 1872664.5511858147,
+        "symmetric_difference_m2": 535.9414970493177
+      }
+    }
+  },
+  "inventory": {
+    "after_layer_deduplication": 23722,
+    "files": 13,
+    "focus_cross_tab": [
+      {
+        "count": 1,
+        "overlay": "177",
+        "source_ward": "177"
+      },
+      {
+        "count": 25,
+        "overlay": "outside_both",
+        "source_ward": "177"
+      },
+      {
+        "count": 1,
+        "overlay": "177",
+        "source_ward": "178"
+      },
+      {
+        "count": 2,
+        "overlay": "outside_both",
+        "source_ward": "178"
+      },
+      {
+        "count": 14,
+        "overlay": "177",
+        "source_ward": "179"
+      },
+      {
+        "count": 2,
+        "overlay": "178",
+        "source_ward": "179"
+      },
+      {
+        "count": 1,
+        "overlay": "177",
+        "source_ward": "180"
+      },
+      {
+        "count": 1,
+        "overlay": "178",
+        "source_ward": "180"
+      }
+    ],
+    "geometry_exceptions": 86,
+    "hotspots": 327,
+    "kml_horizontal_crs": "OGC:CRS84",
+    "overlay_counts": {
+      "177": 17,
+      "178": 3,
+      "outside_both": 307
+    },
+    "placemarks": 24475,
+    "status": "checked",
+    "usable_geometry": 24389,
+    "version_check": [
+      {
+        "count": 9,
+        "listed_old_part": "yes",
+        "map_2018": "175",
+        "service_ward": "175",
+        "source_ward": "177"
+      },
+      {
+        "count": 14,
+        "listed_old_part": "yes",
+        "map_2018": "176",
+        "service_ward": "176",
+        "source_ward": "177"
+      },
+      {
+        "count": 1,
+        "listed_old_part": "yes",
+        "map_2018": "177",
+        "service_ward": "177",
+        "source_ward": "177"
+      },
+      {
+        "count": 2,
+        "listed_old_part": "no",
+        "map_2018": "179",
+        "service_ward": "179",
+        "source_ward": "177"
+      },
+      {
+        "count": 2,
+        "listed_old_part": "yes",
+        "map_2018": "176",
+        "service_ward": "176",
+        "source_ward": "178"
+      },
+      {
+        "count": 1,
+        "listed_old_part": "yes",
+        "map_2018": "177",
+        "service_ward": "177",
+        "source_ward": "178"
+      },
+      {
+        "count": 14,
+        "listed_old_part": "yes",
+        "map_2018": "177",
+        "service_ward": "177",
+        "source_ward": "179"
+      },
+      {
+        "count": 2,
+        "listed_old_part": "yes",
+        "map_2018": "178",
+        "service_ward": "178",
+        "source_ward": "179"
+      },
+      {
+        "count": 1,
+        "listed_old_part": "no",
+        "map_2018": "177",
+        "service_ward": "177",
+        "source_ward": "180"
+      },
+      {
+        "count": 1,
+        "listed_old_part": "yes",
+        "map_2018": "178",
+        "service_ward": "178",
+        "source_ward": "180"
+      }
+    ]
+  },
+  "layers": [
+    {
+      "placemarks": 7894,
+      "point_sequence_sha256": null,
+      "quality": {
+        "empty": 0,
+        "invalid": 0,
+        "missing": 0,
+        "valid": 7894
+      },
+      "representative": "Datasets/raw/flood/chennai_2015/Chennai 2015 Crowd-sourced Flooding Locations.kml",
+      "sha256": "eb396c38f243ae4f54fd8dde40c6c5daabface91fb3e17b0975aa3964c9f167f",
+      "source_file": "Datasets/raw/flood/chennai_2015/Chennai 2015 Crowd-sourced Flooding Locations.kml",
+      "unique_layer_rows": 7894,
+      "valid_bounds_lonlat": [
+        79.606761,
+        12.657064,
+        80.32955,
+        13.304562
+      ],
+      "valid_geometry_types": {
+        "LineString": 7856,
+        "MultiLineString": 38
+      }
+    },
+    {
+      "placemarks": 4001,
+      "point_sequence_sha256": null,
+      "quality": {
+        "empty": 0,
+        "invalid": 0,
+        "missing": 0,
+        "valid": 4001
+      },
+      "representative": "Datasets/raw/flood/chennai_2015/Chennai 2015 Floods Inundation Zone.kml",
+      "sha256": "fa6943b2916d625dbc4de3b43cbe4d768a956b2f584fa3c73244fae32cee7a2a",
+      "source_file": "Datasets/raw/flood/chennai_2015/Chennai 2015 Floods Inundation Zone.kml",
+      "unique_layer_rows": 4001,
+      "valid_bounds_lonlat": [
+        79.3466337952075,
+        12.5189872481577,
+        80.3191437258226,
+        13.3297221042727
+      ],
+      "valid_geometry_types": {
+        "MultiPolygon": 4001
+      }
+    },
+    {
+      "placemarks": 327,
+      "point_sequence_sha256": "48cf1f87f3ce5e276c7d4d35ac90f57d4869c0958cc04b695125ad86a69ce06f",
+      "quality": {
+        "empty": 0,
+        "invalid": 0,
+        "missing": 0,
+        "valid": 327
+      },
+      "representative": "Datasets/raw/flood/chennai_2015/Chennai 2015 GCC Area Flood Hotspots.kml",
+      "sha256": "19d579591cd74785ba9a40b1e36464a89dfabf129057c87589784bc25a86d2d0",
+      "source_file": "Datasets/raw/flood/chennai_2015/Chennai 2015 GCC Area Flood Hotspots.kml",
+      "unique_layer_rows": 327,
+      "valid_bounds_lonlat": [
+        80.147103458249,
+        12.9065341808379,
+        80.3265634393952,
+        13.2262730340807
+      ],
+      "valid_geometry_types": {
+        "Point": 327
+      }
+    },
+    {
+      "placemarks": 753,
+      "point_sequence_sha256": "17b8c9e8e7fb35dd9dabfe4ae637d7f214ab414a20ea1b048db501e0e39dc756",
+      "quality": {
+        "empty": 0,
+        "invalid": 0,
+        "missing": 0,
+        "valid": 753
+      },
+      "representative": "Datasets/raw/flood/chennai_2015/GCC Stagnation Locations in 2015.kml",
+      "sha256": "5b7d79bc3ba0b59ef5b14b79d8eba65caa905eaf0f5f468b33a6177ffb16704e",
+      "source_file": "Datasets/raw/flood/chennai_2015/GCC Stagnation Locations in 2015.kml",
+      "unique_layer_rows": 753,
+      "valid_bounds_lonlat": [
+        80.1425033,
+        12.8729893,
+        80.324751,
+        13.225626
+      ],
+      "valid_geometry_types": {
+        "Point": 753
+      }
+    },
+    {
+      "placemarks": 7453,
+      "point_sequence_sha256": null,
+      "quality": {
+        "empty": 0,
+        "invalid": 65,
+        "missing": 0,
+        "valid": 7388
+      },
+      "representative": "Datasets/raw/flood/chennai_flooding/Chennai Flood Hazard Zones Map.kml",
+      "sha256": "edfc46d45b49e5850d4e37d785d9560c0df81e40e280730cb7df7de7ce527a59",
+      "source_file": "Datasets/raw/flood/chennai_flooding/Chennai Flood Hazard Zones Map.kml",
+      "unique_layer_rows": 7453,
+      "valid_bounds_lonlat": [
+        80.1263622,
+        12.783119,
+        80.333468,
+        13.2352647
+      ],
+      "valid_geometry_types": {
+        "MultiPolygon": 2576,
+        "Polygon": 4812
+      }
+    },
+    {
+      "placemarks": 753,
+      "point_sequence_sha256": "17b8c9e8e7fb35dd9dabfe4ae637d7f214ab414a20ea1b048db501e0e39dc756",
+      "quality": {
+        "empty": 0,
+        "invalid": 0,
+        "missing": 0,
+        "valid": 753
+      },
+      "representative": "Datasets/raw/flood/chennai_2015/GCC Stagnation Locations in 2015.kml",
+      "sha256": "5b7d79bc3ba0b59ef5b14b79d8eba65caa905eaf0f5f468b33a6177ffb16704e",
+      "source_file": "Datasets/raw/flood/chennai_flooding/Chennai Flooding Points in 2015.kml",
+      "unique_layer_rows": 0,
+      "valid_bounds_lonlat": [
+        80.1425033,
+        12.8729893,
+        80.324751,
+        13.225626
+      ],
+      "valid_geometry_types": {
+        "Point": 753
+      }
+    },
+    {
+      "placemarks": 678,
+      "point_sequence_sha256": null,
+      "quality": {
+        "empty": 0,
+        "invalid": 5,
+        "missing": 0,
+        "valid": 673
+      },
+      "representative": "Datasets/raw/flood/chennai_flooding/Chennai Flows 10 Years Return Period.kml",
+      "sha256": "f4b42db7f8bbc456cae7a0aff3730138ad26916ff5c6dd2c0594a72ecec09b29",
+      "source_file": "Datasets/raw/flood/chennai_flooding/Chennai Flows 10 Years Return Period.kml",
+      "unique_layer_rows": 678,
+      "valid_bounds_lonlat": [
+        80.139293,
+        12.9008707,
+        80.3207345,
+        13.22748
+      ],
+      "valid_geometry_types": {
+        "MultiPolygon": 26,
+        "Polygon": 647
+      }
+    },
+    {
+      "placemarks": 422,
+      "point_sequence_sha256": null,
+      "quality": {
+        "empty": 0,
+        "invalid": 2,
+        "missing": 0,
+        "valid": 420
+      },
+      "representative": "Datasets/raw/flood/chennai_flooding/Chennai Flows 100 Years Return Period.kml",
+      "sha256": "10bda9adfc8b093d5f1be34640d5114e81e34fe34795f8b757030cdc82fffe3e",
+      "source_file": "Datasets/raw/flood/chennai_flooding/Chennai Flows 100 Years Return Period.kml",
+      "unique_layer_rows": 422,
+      "valid_bounds_lonlat": [
+        80.1389468,
+        12.9004205,
+        80.3232536,
+        13.2276132
+      ],
+      "valid_geometry_types": {
+        "MultiPolygon": 21,
+        "Polygon": 399
+      }
+    },
+    {
+      "placemarks": 383,
+      "point_sequence_sha256": null,
+      "quality": {
+        "empty": 0,
+        "invalid": 4,
+        "missing": 0,
+        "valid": 379
+      },
+      "representative": "Datasets/raw/flood/chennai_flooding/Chennai Flows 200 Years Return Period.kml",
+      "sha256": "5bc4ebbe7e1f4c0a0be402817e4c839776a05b7f9856142484f3f7d47301bd57",
+      "source_file": "Datasets/raw/flood/chennai_flooding/Chennai Flows 200 Years Return Period.kml",
+      "unique_layer_rows": 383,
+      "valid_bounds_lonlat": [
+        80.1394844,
+        12.9004285,
+        80.3234225,
+        13.2275529
+      ],
+      "valid_geometry_types": {
+        "MultiPolygon": 22,
+        "Polygon": 357
+      }
+    },
+    {
+      "placemarks": 549,
+      "point_sequence_sha256": null,
+      "quality": {
+        "empty": 0,
+        "invalid": 1,
+        "missing": 0,
+        "valid": 548
+      },
+      "representative": "Datasets/raw/flood/chennai_flooding/Chennai Flows 25 Year Return Period.kml",
+      "sha256": "c880ad9e050c8399d5a41db8f5f50714d6cd83a86bcfb1fefc15ba81b5dc2313",
+      "source_file": "Datasets/raw/flood/chennai_flooding/Chennai Flows 25 Year Return Period.kml",
+      "unique_layer_rows": 549,
+      "valid_bounds_lonlat": [
+        80.1390717,
+        12.9004394,
+        80.3209852,
+        13.2270073
+      ],
+      "valid_geometry_types": {
+        "MultiPolygon": 24,
+        "Polygon": 524
+      }
+    },
+    {
+      "placemarks": 579,
+      "point_sequence_sha256": null,
+      "quality": {
+        "empty": 0,
+        "invalid": 6,
+        "missing": 0,
+        "valid": 573
+      },
+      "representative": "Datasets/raw/flood/chennai_flooding/Chennai Flows 5 Year Return Period.kml",
+      "sha256": "9c4dbe3185d579fa7b5ddc62c5a264dd12f7f83f54361d1df9d5541c6804a8bd",
+      "source_file": "Datasets/raw/flood/chennai_flooding/Chennai Flows 5 Year Return Period.kml",
+      "unique_layer_rows": 579,
+      "valid_bounds_lonlat": [
+        80.1393401,
+        12.9003112,
+        80.3207345,
+        13.2267568
+      ],
+      "valid_geometry_types": {
+        "MultiPolygon": 32,
+        "Polygon": 541
+      }
+    },
+    {
+      "placemarks": 491,
+      "point_sequence_sha256": null,
+      "quality": {
+        "empty": 0,
+        "invalid": 3,
+        "missing": 0,
+        "valid": 488
+      },
+      "representative": "Datasets/raw/flood/chennai_flooding/Chennai Flows 50 Years Return Period.kml",
+      "sha256": "a83a25201f2e49890385da51a6dd17ff29a6c3f8ec44f1630014c8096632f2f8",
+      "source_file": "Datasets/raw/flood/chennai_flooding/Chennai Flows 50 Years Return Period.kml",
+      "unique_layer_rows": 491,
+      "valid_bounds_lonlat": [
+        80.139012,
+        12.9006178,
+        80.3222988,
+        13.2276008
+      ],
+      "valid_geometry_types": {
+        "MultiPolygon": 20,
+        "Polygon": 468
+      }
+    },
+    {
+      "placemarks": 192,
+      "point_sequence_sha256": "668fb1b8dd2f6bd4b3d34b7b5293639afd6aa6e258eb96786ee8864945a4df36",
+      "quality": {
+        "empty": 0,
+        "invalid": 0,
+        "missing": 0,
+        "valid": 192
+      },
+      "representative": "Datasets/raw/flood/chennai_flooding/Chennai Inundation Points with Depth of Inundation.kml",
+      "sha256": "b4bbbdaeb62c78151cee81d33d993dac51f2af9595bbcd275d75440ea1e6215b",
+      "source_file": "Datasets/raw/flood/chennai_flooding/Chennai Inundation Points with Depth of Inundation.kml",
+      "unique_layer_rows": 192,
+      "valid_bounds_lonlat": [
+        80.1674375,
+        12.911374,
+        80.261058,
+        13.1646096
+      ],
+      "valid_geometry_types": {
+        "Point": 192
+      }
+    }
+  ],
+  "libraries": {
+    "geos": "3.13.1",
+    "proj": "9.5.1",
+    "pyproj": "3.7.1",
+    "shapely": "2.1.2"
+  },
+  "outputs": {
+    "geometry_issues.csv": "cdbaca5ff516b097f2a8cc9235222a61a105b3bd1993a9560f28e911762a29d6",
+    "hotspots.csv": "75ab350262b97801d7a0ecd3df560809c6106014e26e17b5530c4409b87650a6"
+  },
+  "stations": {
+    "locations": {
+      "ARG_NIOT_Pallikaranai": {
+        "boundary_distance_m": 2572.9365165396507,
+        "centroid_distance_m": 3940.9894162541846,
+        "map_overlay": "outside_both",
+        "overlay": "outside_both",
+        "ward_178_distance_m": 3881.9481252118217,
+        "ward_distance_m": 2572.9365165396507
+      },
+      "Anna_University": {
+        "boundary_distance_m": 2966.6418014544815,
+        "centroid_distance_m": 4117.947671760766,
+        "map_overlay": "outside_both",
+        "overlay": "outside_both",
+        "ward_178_distance_m": 1891.8689645479405,
+        "ward_distance_m": 2966.6418014544815
+      },
+      "CHN13Z178WG": {
+        "boundary_distance_m": 208.60557188040963,
+        "centroid_distance_m": 717.1922190219311,
+        "map_overlay": "177",
+        "overlay": "177",
+        "ward_178_distance_m": 825.7004817198723,
+        "ward_distance_m": 0.0
+      },
+      "CHN_TARAMANI": {
+        "boundary_distance_m": 1348.6385787009356,
+        "centroid_distance_m": 2434.0851252261755,
+        "map_overlay": "178",
+        "overlay": "178",
+        "ward_178_distance_m": 0.0,
+        "ward_distance_m": 1348.6385787009356
+      }
+    },
+    "snapshot_count": 4,
+    "source_crs": "EPSG:3857",
+    "sources": {
+      "Datasets/metadata/stations.csv": "7a2ab0c3a31e3abec52efa631c1235748bb9e6fc954133a3fd33c38f1d98853c",
+      "Datasets/raw/rtff/arg/_meta/arg_layer_20261002_094219.json": "ab14d414f7e0c280d02e0f760489b3f308067f9546f1e5c65368c2cdcd8908d4",
+      "Datasets/raw/rtff/arg/_meta/arg_layer_20261002_095136.json": "723c2a28a4d1c140c6d7d305e8102c8b54cc6478ca2ef9e17d3c1f4825569df2",
+      "Datasets/raw/rtff/arg/_meta/arg_layer_20261002_174300.json": "e186fe9417f18278b9b3b03798f49fd1d2538fa916ea43ec18ccc207b82f17f9",
+      "Datasets/raw/rtff/arg/_meta/arg_layer_20261006_202252.json": "d67d9d4636c47b0c8a0db82b70c9a60bf97ed9c28007eef3fedcaf4388966f67"
+    },
+    "station_count": 4,
+    "status": "checked"
+  },
+  "version": "p0c-spatial-v1"
+}

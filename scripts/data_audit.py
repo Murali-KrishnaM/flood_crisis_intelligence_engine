@@ -1,6 +1,7 @@
 """Data audit CLI.  Run from the project root:
 
-    python scripts/data_audit.py              # everything
+    python scripts/data_audit.py --integrity --run-id p0b   # isolated P0-B audit
+    python scripts/data_audit.py              # legacy writers, fresh destinations only
     python scripts/data_audit.py --summary    # discovery + existing reports
     python scripts/data_audit.py --arg
     python scripts/data_audit.py --reservoir
@@ -261,17 +262,40 @@ def main(argv=None):
     for flag in ("arg", "reservoir", "rainfall", "canonical", "stations",
                  "provenance", "summary"):
         ap.add_argument(f"--{flag}", action="store_true")
+    ap.add_argument("--integrity", action="store_true", help="isolated provenance and quality reports")
+    ap.add_argument("--run-id", help="fresh directory name under Datasets/audits")
     ap.add_argument("--rainfall-file", default=None,
                     help="rainfall CSV path (relative to project root or absolute)")
     ap.add_argument("--root", default=None, help="override project root (testing)")
     a = ap.parse_args(argv)
     root = Path(a.root) if a.root else project_root()
+    if a.run_id is not None and not a.integrity:
+        ap.error("--run-id requires --integrity")
+    if a.integrity:
+        from integrity_audit import run_integrity
+        if any([a.arg, a.reservoir, a.rainfall, a.canonical, a.stations,
+                a.provenance, a.summary, a.rainfall_file]):
+            ap.error("--integrity cannot be combined with legacy writers or --summary")
+        run_id = "p0b" if a.run_id is None else a.run_id
+        try:
+            report = run_integrity(root, run_id)
+        except (ValueError, OSError) as exc:
+            ap.error(str(exc))
+        print(f"Audit {report['status']}: Datasets/audits/{run_id}/quality.json")
+        return 0 if report["status"] == "complete" else 1
     (root / "Datasets" / "processed").mkdir(parents=True, exist_ok=True)
     (root / "Datasets" / "metadata").mkdir(parents=True, exist_ok=True)
 
     if a.summary:
         print_summary(root)
         return 0
+    try:
+        return _legacy(a, root)
+    except FileExistsError as exc:
+        ap.error(str(exc))
+
+
+def _legacy(a, root):
     run_all = not any([a.arg, a.reservoir, a.rainfall, a.canonical, a.stations,
                        a.provenance])
     table, counts, groups, arg_dirs, res_dirs = discover(root)

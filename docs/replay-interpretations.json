@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-16",
+  "scope": "Exact CSV field matches under the specified settings. Original commands and original effective configurations unknown. Hashes calculated locally.",
+  "exports": {
+    "artifacts/replay/risk_replay_2022-11-01_2022-11-20.csv": {
+      "original_sha256": "1704bdccd77cf7be2ffe22d1130b15891a8a3e35b376c5b4f6f2c8a7dbe56736",
+      "rows": 20,
+      "reproduction": {
+        "effective_config": {
+          "profile_id": "phase1_demo_v1",
+          "version": 1,
+          "source": "explicit",
+          "score_column": "p_xgboost",
+          "high_threshold": 0.1,
+          "critical_threshold": 0.18,
+          "trigger_threshold": 0.15,
+          "persistence_days": 3,
+          "max_gap_days": 1,
+          "gap_policy": "Reset on missing score or gap greater than max_gap_days.",
+          "justification": "Reproduces Phase I trigger history and November 2022 demo. Unvalidated.",
+          "inference": {
+            "profile_id": "model_inference_v1",
+            "version": 1,
+            "classification_threshold": 0.1,
+            "severity_thresholds": {
+              "MODERATE": 0.3,
+              "HIGH": 0.6
+            },
+            "trigger_candidate_threshold": 0.6,
+            "justification": "Recorded XGBoost decision, severity and single-day candidate settings.",
+            "model": "XGBoost",
+            "model_sha256": "803b7b419da8292f6175369377233259d43a825553b7c193417d4c6205c437b5",
+            "metadata_sha256": "3f24e60628c227acb1c1cefc8c77d9b81a981f8283fa54bd64d9c3a987b61c74"
+          }
+        },
+        "dataset_sha256": "f967999426b66d978964bb6ceea3a3cafc5d982844b9ed7292422d6b10f7b30a",
+        "feature_columns_sha256": "66a97dc114d2536aba712395ec74801db0220d82e5e42112873b1b0d5fc092f4",
+        "start": "2022-11-01",
+        "end": "2022-11-20",
+        "score_decimals": 4,
+        "history_sha256": "1704bdccd77cf7be2ffe22d1130b15891a8a3e35b376c5b4f6f2c8a7dbe56736"
+      }
+    },
+    "artifacts/replay/risk_replay_2024-10-01_2024-12-31.csv": {
+      "original_sha256": "368c1389f1bca9f595c6bb926f5f8bb069bcec85fd4978b6daa6bddbe07974c3",
+      "rows": 92,
+      "reproduction": {
+        "effective_config": {
+          "profile_id": "legacy_trigger_v1",
+          "version": 1,
+          "source": "explicit",
+          "score_column": "p_xgboost",
+          "high_threshold": 0.7,
+          "critical_threshold": 0.85,
+          "trigger_threshold": 0.7,
+          "persistence_days": 3,
+          "max_gap_days": 1,
+          "gap_policy": "Reset on missing score or gap greater than max_gap_days.",
+          "justification": "Original trigger defaults reproduce the October\u2013December 2024 export. Unvalidated.",
+          "inference": {
+            "profile_id": "model_inference_v1",
+            "version": 1,
+            "classification_threshold": 0.1,
+            "severity_thresholds": {
+              "MODERATE": 0.3,
+              "HIGH": 0.6
+            },
+            "trigger_candidate_threshold": 0.6,
+            "justification": "Recorded XGBoost decision, severity and single-day candidate settings.",
+            "model": "XGBoost",
+            "model_sha256": "803b7b419da8292f6175369377233259d43a825553b7c193417d4c6205c437b5",
+            "metadata_sha256": "3f24e60628c227acb1c1cefc8c77d9b81a981f8283fa54bd64d9c3a987b61c74"
+          }
+        },
+        "dataset_sha256": "f967999426b66d978964bb6ceea3a3cafc5d982844b9ed7292422d6b10f7b30a",
+        "feature_columns_sha256": "66a97dc114d2536aba712395ec74801db0220d82e5e42112873b1b0d5fc092f4",
+        "start": "2024-10-01",
+        "end": "2024-12-31",
+        "score_decimals": 4,
+        "history_sha256": "368c1389f1bca9f595c6bb926f5f8bb069bcec85fd4978b6daa6bddbe07974c3"
+      }
+    }
+  }
+}

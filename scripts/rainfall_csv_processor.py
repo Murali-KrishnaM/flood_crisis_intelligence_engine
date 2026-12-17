@@ -7,7 +7,8 @@ Rules
   * conflicting Station+Date versions are ALL retained; no value is chosen
   * rainfall unit is UNVERIFIED: no unit is implied in any column or note
   * no interpolation, no gap filling, no geographic claims
-Outputs
+Legacy output paths (fresh destinations only)
+  Datasets/processed/rainfall_csv_analytical.csv    (eligible keys with source rows)
   Datasets/processed/rainfall_csv_source_rows.csv   (one row per source row)
   Datasets/metadata/rainfall_csv_quality.csv        (section,metric,value,note)
   Datasets/metadata/rainfall_csv_duplicate_report.csv
@@ -30,6 +31,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from rainfall_quality import historical_analysis
 from pipeline_common import (COMMON_WINDOW, classify_duplicates, gap_stats,
                              project_root, rel_posix, to_float, write_csv)
 
@@ -160,8 +162,8 @@ def audit_rainfall(df_raw, source_rel, provenance=None, hints=STUDY_AREA_NAME_HI
     rows = classify_duplicates(rows, ["station", "parsed_date"], "record_signature")
     rows["exact_duplicate_later_copy"] = ~rows["keep"]   # flag only; nothing dropped
     rows = rows.drop(columns=["keep"])
-    # byte-level full-row duplicate flag (all 4 raw columns identical to an earlier row)
-    rows["full_row_duplicate_later_copy"] = df.duplicated(RAW_COLUMNS).to_numpy()
+    # Compare all decoded source fields, including any additional columns.
+    rows["full_row_duplicate_later_copy"] = df.duplicated().to_numpy()
 
     valid = rows[rows["parsed_date"].notna()].copy()
     total, n_parsed = len(rows), len(valid)
@@ -181,7 +183,7 @@ def audit_rainfall(df_raw, source_rel, provenance=None, hints=STUDY_AREA_NAME_HI
 
     fd = rows["full_row_duplicate_later_copy"]
     full_row_dups = int(fd.sum())
-    sizes = df.groupby(RAW_COLUMNS).size()
+    sizes = df.groupby(list(df.columns), dropna=False).size()
     full_groups = sizes[sizes > 1]
     status = rows["record_status"]
     fd_conf = int((fd & (status == "conflicting_source_versions")).sum())
@@ -222,7 +224,7 @@ def audit_rainfall(df_raw, source_rel, provenance=None, hints=STUDY_AREA_NAME_HI
          "exact + conflicting; extra_rows = pandas duplicated(keep='first') on parsed rows"),
         ("exact_duplicate_full_rows", int(len(full_groups)), int(full_groups.sum()),
          full_row_dups,
-         "all 4 raw columns byte-identical to an earlier row (all rows, incl. unparsed dates)"),
+         "all decoded raw fields identical to an earlier row (all rows, incl. unparsed dates)"),
         ("rows_involved_in_conflicting_keys", len(conf), int(conf["n"].sum()), conf_extra,
          "every row belonging to a conflicting key; see rainfall_csv_conflicts.csv"),
         ("full_row_duplicates_inside_exact_keys", None, None, fd_exact,
@@ -339,7 +341,7 @@ def audit_rainfall(df_raw, source_rel, provenance=None, hints=STUDY_AREA_NAME_HI
 
     note_dup = "parsed-date rows only; key = raw Station string + parsed date"
     add("duplicates", "duplicate_full_rows", full_row_dups,
-        "all 4 raw columns identical to an earlier row")
+        "all decoded raw fields identical to an earlier row")
     add("duplicates", "duplicate_station_date_keys", len(dup),
         "distinct Station+Date keys that occur more than once")
     add("duplicates", "rows_in_duplicated_keys", int(dup["n"].sum()), note_dup)
@@ -405,7 +407,12 @@ def audit_rainfall(df_raw, source_rel, provenance=None, hints=STUDY_AREA_NAME_HI
             f"computed={computed.get(k)} pin={ref}; pin came from a real pipeline "
             "run, so this is NOT independent verification")
 
-    return dict(rows=rows, quality=pd.DataFrame(q), stations=stations,
+    analytical = historical_analysis(rows)
+    add("analytical", "eligible_station_dates", len(analytical))
+    add("analytical", "excluded_source_rows", len(rows) - len(analytical))
+    for reason, count in rows.loc[~rows.analytical_eligible, "exclusion_reason"].value_counts().items():
+        add("analytical", "excluded_" + reason, int(count))
+    return dict(rows=rows, analytical=analytical, quality=pd.DataFrame(q), stations=stations,
                 yearly=yearly, station_year=station_year,
                 duplicate_report=dup_report, conflicts=conflicts)
 
@@ -430,6 +437,7 @@ def run_rainfall(root=None, csv_path=None, verbose=True):
     res = audit_rainfall(df, rel_posix(path, root), prov)
     proc, meta = root / "Datasets" / "processed", root / "Datasets" / "metadata"
     write_csv(res["rows"], proc / "rainfall_csv_source_rows.csv")
+    write_csv(res["analytical"], proc / "rainfall_csv_analytical.csv")
     write_csv(res["quality"], meta / "rainfall_csv_quality.csv")
     write_csv(res["duplicate_report"], meta / "rainfall_csv_duplicate_report.csv")
     write_csv(res["conflicts"], meta / "rainfall_csv_conflicts.csv")

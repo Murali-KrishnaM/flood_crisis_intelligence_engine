@@ -6,6 +6,7 @@ from flask import Flask, jsonify, render_template, request
 from data_service import DataService
 from policy_service import PolicyService
 from risk_engine import RiskEngine
+from scripts.reservoir_quality import parse_cutoff
 
 ROOT = Path(__file__).resolve().parent
 app = Flask(__name__, template_folder=str(ROOT / "templates"), static_folder=str(ROOT / "static"))
@@ -25,9 +26,14 @@ def summary():
     return jsonify(service.summary())
 
 
+@app.get("/api/risk-config")
+def risk_config():
+    return jsonify(risk.configuration(request.args.get("profile")))
+
+
 @app.get("/api/current-risk")
 def current_risk():
-    return jsonify(risk.current_risk())
+    return jsonify(risk.current_risk(request.args.get("profile")))
 
 
 @app.get("/api/rainfall")
@@ -41,19 +47,30 @@ def rainfall():
 def risk_history():
     days = request.args.get("days", default=90, type=int)
     days = max(1, min(days, 2000))
-    return jsonify(risk.history(days))
+    return jsonify(risk.history(days, request.args.get("profile")))
 
 
 @app.get("/api/reservoirs")
 def reservoirs():
     date = request.args.get("date")
-    return jsonify(service.reservoirs(date=date))
+    try:
+        return jsonify(service.reservoirs(date=date, cutoff=request.args.get("cutoff")))
+    except (ValueError, OverflowError):
+        return jsonify(error="Invalid reservoir date or cutoff. Use YYYY-MM-DD or YYYY-MM-DDTHH:MM[:SS]"), 400
 
 
 @app.get("/api/replay")
 def replay():
     date = request.args.get("date")
-    return jsonify(risk.replay(date=date))
+    cutoff = request.args.get("cutoff")
+    if cutoff is not None:
+        try:
+            parse_cutoff(cutoff)
+        except ValueError:
+            return jsonify(error="Invalid source-clock cutoff"), 400
+        if date is None:
+            return jsonify(error="Reservoir cutoff requires a replay date"), 400
+    return jsonify(risk.replay(date=date, profile=request.args.get("profile"), cutoff=cutoff))
 
 
 @app.get("/api/policy-status")
@@ -63,7 +80,8 @@ def policy_status():
 
 @app.get("/api/system-status")
 def system_status():
-    return jsonify(service.system_status())
+    status = risk.configuration(request.args.get("profile"))
+    return jsonify(service.system_status(trigger_available=status["status"] == "ok"))
 
 
 if __name__ == "__main__":

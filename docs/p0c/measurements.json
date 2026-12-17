@@ -1,0 +1,27 @@
+{
+  "absolute_tolerance": 1e-06,
+  "comparable": 3629,
+  "different": 220,
+  "different_by_station": {
+    "ARG_NIOT_Pallikaranai": 53,
+    "Anna_University": 52,
+    "CHN13Z178WG": 66,
+    "CHN_TARAMANI": 49
+  },
+  "excluded": 1615,
+  "inputs": {
+    "arg_days.csv": "c8fe67d84d6e2821ffbd71f08ec2a4b5cc20ae1822d2b2f4592008fd1bf7e250",
+    "canonical_rainfall.csv": "3d4a6d6de6558edc4e575997111acf99bf95d0476526741881194ce62eb9ce55"
+  },
+  "interval": "unknown",
+  "outputs": {
+    "arithmetic_differences.csv": "bb0b5438605dd617e38a3944d85e6bd84d5e74138fd46599536717a3ed101b9f"
+  },
+  "retained": 5244,
+  "source_integrity": {
+    "R1": "matched",
+    "R2": "matched"
+  },
+  "unit": "unknown",
+  "version": "p0c-measurement-v1"
+}

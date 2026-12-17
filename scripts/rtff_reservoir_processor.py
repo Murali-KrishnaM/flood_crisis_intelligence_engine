@@ -7,11 +7,12 @@ from pathlib import Path
 
 import pandas as pd
 
+from reservoir_quality import MEASUREMENTS, parse_clock
 from pipeline_common import (COMMON_WINDOW, dates_from_filename, gap_stats,
                              load_json_file, parse_iso_date, project_root,
                              rel_posix, signature, to_float, write_csv)
 
-RES_NUMERIC_FIELDS = ["waterlevel", "storage", "inflow_total", "outflow_total"]
+RES_NUMERIC_FIELDS = list(MEASUREMENTS)
 RES_EXPECTED_FIELDS = set(RES_NUMERIC_FIELDS) | {"date", "time", "tankid"}
 
 RES_COLUMNS = [
@@ -20,6 +21,7 @@ RES_COLUMNS = [
     "source_record_index", "source_tankid", "date_source",
     "source_tile_range_origin", "non_numeric_fields", "unexpected_fields",
     "suspicious_reasons", "source_record_signature",
+    *[field + "_raw" for field in MEASUREMENTS],
 ]
 ISSUE_COLUMNS = ["reservoir_id", "source_file", "source_record_index",
                  "issue_type", "detail"]
@@ -47,6 +49,8 @@ def process_reservoir_object(obj, reservoir_id, source_file, filename_range=None
         d = parse_iso_date(d_raw) if isinstance(d_raw, str) else None
         if d is None:
             reasons.append("missing_date" if d_raw is None else "unparsable_date")
+        if parse_clock(rec.get("time")) is None:
+            reasons.append("missing_or_invalid_time")
         tankid = rec.get("tankid")
         if tankid is not None and tankid != reservoir_id:
             reasons.append("tankid_differs_from_directory")
@@ -65,13 +69,12 @@ def process_reservoir_object(obj, reservoir_id, source_file, filename_range=None
         rows.append(dict(
             reservoir_id=reservoir_id, date=d.isoformat() if d else None,
             time=rec.get("time"), **vals, source_file=source_file,
+            **{field + "_raw": rec.get(field) for field in MEASUREMENTS},
             source_record_index=idx, source_tankid=tankid, date_source=d_raw,
             non_numeric_fields=";".join(nonnum),
             unexpected_fields=";".join(unexpected),
             suspicious_reasons=";".join(reasons),
-            source_record_signature=signature(
-                [rec.get("date"), rec.get("time")]
-                + [rec.get(f) for f in RES_NUMERIC_FIELDS])))
+            source_record_signature=signature(rec)))
 
     if filename_range:
         start, end, origin = filename_range[0], filename_range[1], "filename"
@@ -85,13 +88,17 @@ def process_reservoir_object(obj, reservoir_id, source_file, filename_range=None
     return rows, issues
 
 
-def process_reservoir_directory(res_root: Path, root: Path):
+def process_reservoir_directory(res_root: Path, root: Path, *, tile_paths: set[str] | None = None):
     """Returns (df, issues_df, tile_counts). Handles double-encoded JSON."""
     rows_all, iss_all, tile_counts = [], [], {}
     res_root = Path(res_root)
     if res_root.is_dir():
         for rdir in sorted(p for p in res_root.iterdir() if p.is_dir()):
             files = sorted(rdir.rglob("*.json"))
+            if tile_paths is not None:
+                files = [f for f in files if rel_posix(f, root) in tile_paths]
+                if not files:
+                    continue
             tile_counts[rdir.name] = len(files)
             for f in files:
                 src = rel_posix(f, root)

@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "audit_utc": "2026-12-16T10:24:57+00:00",
+  "measurement_units": "unverified",
+  "source_timezone": "unknown",
+  "provenance": {
+    "sources": 31,
+    "file_references": 1779,
+    "manifest_entries": 1678,
+    "unlisted_tile_rows": 7,
+    "statuses": {
+      "matched": 1678,
+      "inventory_only": 97,
+      "unlisted_tile": 4
+    },
+    "matched_by_source": {
+      "rtff_arg": 968,
+      "rtff_reservoir": 710
+    }
+  },
+  "historical": {
+    "total_rows": 21416,
+    "duplicate_full_rows": 1361,
+    "duplicate_station_date_keys": 1397,
+    "exact_duplicate_keys": 1311,
+    "exact_duplicate_extra_rows": 1358,
+    "conflicting_keys": 86,
+    "rows_in_conflicting_keys": 175,
+    "full_row_duplicates_inside_conflicting_keys": 3,
+    "eligible_station_dates": 19883,
+    "excluded_source_rows": 1533
+  },
+  "rainfall": {
+    "dataset": "canonical_rainfall",
+    "input_day_records": 6067,
+    "output_day_records": 5244,
+    "exact_duplicates_dropped": 823,
+    "conflicting_records_retained": 0,
+    "input_rows": 145608,
+    "output_rows": 125856,
+    "distinct_negative_station_dates": 51,
+    "null_hourly_values": 8802,
+    "eligible_daily_measurements": 5243,
+    "negative_hours": 69,
+    "negative_hours_by_station": {
+      "ARG_NIOT_Pallikaranai": 37,
+      "Anna_University": 26,
+      "CHN_TARAMANI": 6
+    },
+    "days_with_negative_hours": 55,
+    "negative_daily_values": 1,
+    "canonical_negative_hours": 62,
+    "source_issues": 0
+  },
+  "reservoir": {
+    "dataset": "canonical_reservoir",
+    "input_day_records": 8930,
+    "invalid_timestamps": 0,
+    "normalized_conflict_rows": 16,
+    "waterlevel_reviews": 1,
+    "output_day_records": 8913,
+    "exact_duplicates_dropped": 17,
+    "conflicting_records_retained": 16,
+    "input_rows": 8930,
+    "output_rows": 8913,
+    "conflict_groups": 8,
+    "distinct_observation_times": 8905,
+    "source_issues": 0
+  },
+  "output_sha256": {
+    "arg_days.csv": "c8fe67d84d6e2821ffbd71f08ec2a4b5cc20ae1822d2b2f4592008fd1bf7e250",
+    "arg_hours.csv": "b82047c3df5331d8d2c92bf3a7c68db7f8909d2f1632d72db51db2270a1236df",
+    "arg_issues.csv": "3b8dbc23bc42d6c3c7ea3a02ba729e8ffa19b50fd27123a5e1390e22ff652f48",
+    "arg_quality.csv": "2eabb7d6c481eafcc8be547d973f562a0055abaffcf9b71ccd5bd77c1bbff3b5",
+    "canonical_rainfall.csv": "3d4a6d6de6558edc4e575997111acf99bf95d0476526741881194ce62eb9ce55",
+    "canonical_reservoir.csv": "cbe08a95d846fcbc1df18411b3eb99580145a80ce63f7ca78ce13ab1d5dbbb0e",
+    "files.csv": "c0262c0ace81deb8dbdea9827fae95dad803a960f26410185d7fa196bbd9ddf1",
+    "historical_analytical.csv": "43b16358b7e5bd63dacea04acdd0cf7b8e857fcb6eb4a2c53c4999f793d46af2",
+    "historical_conflicts.csv": "040f9c59fe80884ea906cbd760500bbf80b2d37767685d0996576cf164c9717d",
+    "historical_duplicate_report.csv": "e101980cb4cbc9cc7138ff2ae9b651de1662a99cafb59c89791471e2536e9dc1",
+    "historical_quality.csv": "62c7192bd884f93daea17d3ab2bbdf70c3a579c02a7f775a404366c887952192",
+    "historical_rows.csv": "4bf2390bb4192572ae69d6394e0d6fce89db0de014bdd590deb08fd6272b8943",
+    "negative_hours.csv": "9ab89f94807c751d2180d687894487ba1ef04c5f1975c7743130d5ca9319aef7",
+    "reservoir_conflicts.csv": "4f2b1c02b6ca0c2094c9d86b1edefded510dc70b382bf8c6fc1dcaec3d9637b9",
+    "reservoir_issues.csv": "84f99fc07c06b5b3b577b05eecb391ebc5f1c6088dca1c3944cf7a3b6b753100",
+    "reservoir_quality.csv": "0be1df3a0c85ceb227fa00390f3e3728ea3e909437eb672b8e4a89ec1c228213",
+    "reservoir_review.csv": "e78b92c0894262888f6e8de2026c17f9ff7f335c0795c413acbf67638b47dcfd",
+    "reservoir_source.csv": "cb4c10b75931394d55ae52220f156c5f09c1f57dd57a950722a6ce4560ea9295",
+    "sources.csv": "d40c8afe6c787c5d0dca4cf76c0d66c549154ac04629f0a8e46c10b9a14f8ac9"
+  }
+}

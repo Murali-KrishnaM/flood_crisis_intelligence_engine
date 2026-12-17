@@ -1,0 +1,41 @@
+# Phase I architecture
+
+```text
+RTFF day records -> daily station panel -> features -> saved XGBoost bundle
+                                                              |
+                                    +-------------------------+------------------+
+                                    |                                            |
+                         stored model_predictions.csv              replay_risk.py rescoring
+                                    |                                            |
+                     Flask RiskEngine and risk_trigger.py                   --with-trigger
+                                    |                                            |
+                                    +-------- full-history persistence ----------+
+                                                        |
+                                      date selection and presentation
+```
+
+Training remains a separate batch job. The model replay CLI reads `rtff_arg_day_records.csv` and the model bundle. Flask reads `model_predictions.csv` and checks model identity and thresholds without running XGBoost. Both consult `scripts/risk_profiles.py`. The archived trigger CSV remains evidence. A missing score resets the count. No date is invented to bridge a gap.
+
+Flask joins historical station and reservoir displays through `DataService`. Those observations do not set the trigger. Reservoir source times are parsed without timezone assumptions. `PolicyService` only lists PDFs. No remote model or document service is required.
+
+See [inference](model_inference.md), [profile selection](trigger_and_replay.md) and [API contracts](flask_api.md).
+
+## P0-B audit and runtime boundary
+
+`scripts/data_audit.py --integrity` reads the two manifests and inventories original files. `source_provenance.py` links files and source IDs. `integrity_audit.py` invokes existing RTFF processors and the historical CSV audit, then writes a new local directory. Source, canonical and analytical tables remain distinct.
+
+`rainfall_quality.py` is shared by the processors, model loader, feature panel and service. `reservoir_quality.py` parses source-clock labels and marks conflicts for the canonical builder and service. The service reads the preserved Phase I files and applies the new rules in memory. It caches transformed inputs by modification time and file size. New audit runs never replace live files or retrain the model.
+
+See [data sources](data_sources.md), [lineage](data_provenance.md), [rainfall processing](rainfall_processing.md) and [quality findings](data_quality.md).
+
+## P0-C offline analysis
+
+The three batch entry points write only to newly created directories. The workstation serves the same Phase I data after an analysis run.
+
+| Entry point | Reads | Responsibilities |
+|---|---|---|
+| `measurement_audit.py` | Hash-checked P0-B daily and canonical gauge records | Reconcile only complete eligible slot sets. Preserve a separate difference list. |
+| `spatial_audit.py` | KML, station catalogue and snapshots, reviewed GCC captures | `ward_boundary.py` validates the service and compares five map outlines. `kml_audit.py` checks topology, layer identity and label overlays. Projected station comparisons are descriptive. |
+| `reassessment.py` | Preserved daily station records and model metadata, archived scores after fitting | `chronological.py` fits temporary models, `station_sensitivity.py` masks inputs, `stress_metrics.py` evaluates classification and persistence separately and `reassessment_tables.py` writes review tables. |
+
+`research_evidence.py` checks cached inputs and writes final JSON records with table hashes. The existing trigger, feature, threshold-selection and XGBoost fitting functions are shared. No Flask route consumes these research outputs. The [setup guide](setup_and_deployment.md) identifies the GIS dependencies. No network request is part of these batch commands.

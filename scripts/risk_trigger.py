@@ -28,20 +28,27 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import numbers
 import sys
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
+if __package__:
+    from . import risk_profiles as profiles
+else:
+    import risk_profiles as profiles
+
+TriggerConfig = profiles.TriggerConfig
+load_trigger_config = profiles.load_trigger_config
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PREDICTIONS = PROJECT_ROOT / "Datasets" / "processed" / "model_predictions.csv"
-DEFAULT_HISTORY_OUT = PROJECT_ROOT / "Datasets" / "processed" / "risk_trigger_history.csv"
-DEFAULT_CONFIG_OUT = PROJECT_ROOT / "Datasets" / "metadata" / "trigger_config.json"
+DEFAULT_HISTORY_OUT = PROJECT_ROOT / "artifacts" / "generated" / "risk_trigger_history.csv"
+DEFAULT_CONFIG_OUT = DEFAULT_HISTORY_OUT.with_suffix(".csv.json")
 
-SCORE_COLUMN = "p_xgboost"
+SCORE_COLUMN = profiles.SCORE_COLUMN
 
 OUTPUT_COLUMNS = [
     "date",
@@ -81,33 +88,6 @@ NOTICE = (
 )
 
 
-def _is_number(x: Any) -> bool:
-    return isinstance(x, numbers.Real) and not isinstance(x, bool)
-
-
-@dataclass(frozen=True)
-class TriggerConfig:
-    """Internal, configurable thresholds. Scores are model probabilities in [0, 1]."""
-
-    high_threshold: float = 0.70
-    critical_threshold: float = 0.85
-    trigger_threshold: float = 0.70
-    persistence_days: int = 3
-    max_gap_days: int = 1
-
-    def __post_init__(self) -> None:
-        for name in ("high_threshold", "critical_threshold", "trigger_threshold"):
-            v = getattr(self, name)
-            if not _is_number(v) or math.isnan(float(v)) or not 0.0 <= float(v) <= 1.0:
-                raise ValueError(f"{name} must be a number in [0, 1], got {v!r}")
-        if self.high_threshold > self.critical_threshold:
-            raise ValueError("high_threshold must not exceed critical_threshold")
-        for name in ("persistence_days", "max_gap_days"):
-            v = getattr(self, name)
-            if isinstance(v, bool) or not isinstance(v, int) or v < 1:
-                raise ValueError(f"{name} must be an integer >= 1, got {v!r}")
-
-
 def _clean_score(value: Any) -> float | None:
     """Return a float in [0, 1], or None when there is no score. Reject anything else."""
     if value is None or value is pd.NA:
@@ -127,7 +107,7 @@ def _clean_score(value: Any) -> float | None:
 
 def severity_from_score(risk_score: Any, config: TriggerConfig | None = None) -> str:
     """CRITICAL / HIGH / BELOW_HIGH / NO_DATA. Internal labels only."""
-    config = config or TriggerConfig()
+    config = profiles.PROFILES[profiles.LEGACY] if config is None else config
     score = _clean_score(risk_score)
     if score is None:
         return SEVERITY_NO_DATA
@@ -149,7 +129,7 @@ def evaluate_trigger(
     ``gap_before=True`` means calendar days are missing between the previous
     observation and this one, so the earlier streak cannot continue.
     """
-    config = config or TriggerConfig()
+    config = profiles.PROFILES[profiles.LEGACY] if config is None else config
     if isinstance(previous_count, bool) or not isinstance(previous_count, int) or previous_count < 0:
         raise ValueError(f"previous_count must be an integer >= 0, got {previous_count!r}")
 
@@ -210,7 +190,7 @@ def process_prediction_history(
     duplicated dates, unparseable dates, or scores outside [0, 1]. Returns one
     output row per input row (no rows are added or dropped).
     """
-    config = config or TriggerConfig()
+    config = profiles.PROFILES[profiles.LEGACY] if config is None else config
     if not isinstance(history, pd.DataFrame):
         raise TypeError("history must be a pandas DataFrame")
     missing = [c for c in ("date", score_column) if c not in history.columns]
@@ -256,7 +236,7 @@ def load_prediction_history(path: Path | str, score_column: str = SCORE_COLUMN) 
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(f"Prediction file does not exist: {path}")
-    df = pd.read_csv(path)
+    df = pd.read_csv(path, float_precision="round_trip", keep_default_na=False, na_values=["", "NaN", "nan"])
     missing = [c for c in ("date", score_column) if c not in df.columns]
     if missing:
         raise ValueError(f"{path.name} is missing required columns {missing}; found {list(df.columns)}")
@@ -279,9 +259,12 @@ def replay_with_trigger(
     The trigger runs over the FULL history first and is sliced afterwards, so a
     streak that began before ``start`` is counted correctly.
     """
+    if config is None:
+        external = Path(predictions_path).resolve() != DEFAULT_PREDICTIONS.resolve()
+        config = profiles.select(external_predictions=external).config
     full = process_prediction_history(load_prediction_history(predictions_path, score_column), config, score_column)
-    start_ts = pd.Timestamp(start).normalize() if start else None
-    end_ts = pd.Timestamp(end).normalize() if end else None
+    start_ts = pd.Timestamp(date.fromisoformat(start)) if start is not None else None
+    end_ts = pd.Timestamp(date.fromisoformat(end)) if end is not None else None
     if start_ts is not None and end_ts is not None and start_ts > end_ts:
         raise ValueError(f"start {start_ts.date()} is after end {end_ts.date()}")
     mask = pd.Series(True, index=full.index)
@@ -290,18 +273,6 @@ def replay_with_trigger(
     if end_ts is not None:
         mask &= full["date"] <= end_ts
     return full.loc[mask, REPLAY_COLUMNS].reset_index(drop=True)
-
-
-def load_trigger_config(path: Path | str | None = None) -> TriggerConfig:
-    """Load thresholds from trigger_config.json; ``None`` gives the built-in defaults."""
-    if path is None:
-        return TriggerConfig()
-    path = Path(path)
-    if not path.exists():
-        raise FileNotFoundError(f"Trigger config does not exist: {path}")
-    data = json.loads(path.read_text(encoding="utf-8"))
-    allowed = {f.name for f in fields(TriggerConfig)}
-    return TriggerConfig(**{k: v for k, v in data.items() if k in allowed})
 
 
 def trigger_columns_for_window(
@@ -332,18 +303,12 @@ def trigger_columns_for_window(
 def write_history(history: pd.DataFrame, path: Path | str = DEFAULT_HISTORY_OUT) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    history.to_csv(path, index=False, date_format="%Y-%m-%d")
+    history.to_csv(path, mode="x", index=False, date_format="%Y-%m-%d")
     return path
 
 
-def write_trigger_config(
-    config: TriggerConfig,
-    path: Path | str = DEFAULT_CONFIG_OUT,
-    score_column: str = SCORE_COLUMN,
-) -> Path:
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {
+def config_payload(config: TriggerConfig, score_column: str) -> dict:
+    return {
         **asdict(config),
         "score_column": score_column,
         "severity_labels": list(SEVERITY_LABELS),
@@ -354,7 +319,15 @@ def write_trigger_config(
         ),
         "notice": NOTICE,
     }
-    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+def write_trigger_config(config: TriggerConfig, path: Path | str = DEFAULT_CONFIG_OUT,
+                         score_column: str = SCORE_COLUMN) -> Path:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as stream:
+        json.dump(config_payload(config, score_column), stream, indent=2)
+        stream.write("\n")
     return path
 
 
@@ -367,15 +340,12 @@ def _format_table(df: pd.DataFrame) -> str:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Phase 3 persistence trigger (internal research proxy).")
-    p.add_argument("--predictions", default=str(DEFAULT_PREDICTIONS))
-    p.add_argument("--history-out", default=str(DEFAULT_HISTORY_OUT))
-    p.add_argument("--config-out", default=str(DEFAULT_CONFIG_OUT))
-    p.add_argument("--score-column", default=SCORE_COLUMN)
-    p.add_argument("--high-threshold", type=float, default=0.70)
-    p.add_argument("--critical-threshold", type=float, default=0.85)
-    p.add_argument("--trigger-threshold", type=float, default=0.70)
-    p.add_argument("--persistence-days", type=int, default=3)
-    p.add_argument("--max-gap-days", type=int, default=1)
+    p.add_argument("--predictions", default=str(DEFAULT_PREDICTIONS),
+                   help="External files default to legacy_trigger_v1 unless a selection is supplied")
+    p.add_argument("--history-out", type=Path, default=DEFAULT_HISTORY_OUT)
+    p.add_argument("--config-out", type=Path)
+    p.add_argument("--profile", choices=profiles.PROFILES)
+    p.add_argument("--trigger-config", type=Path)
     p.add_argument("--replay", action="store_true", help="print a date window; write no files")
     p.add_argument("--start", default=None)
     p.add_argument("--end", default=None)
@@ -384,26 +354,36 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
-    config = TriggerConfig(
-        high_threshold=args.high_threshold,
-        critical_threshold=args.critical_threshold,
-        trigger_threshold=args.trigger_threshold,
-        persistence_days=args.persistence_days,
-        max_gap_days=args.max_gap_days,
-    )
+    try:
+        return run(args)
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"DEGRADED: {exc}", file=sys.stderr)
+        return 1
 
+
+def run(args) -> int:
+    path = Path(args.predictions)
+    external = path.resolve() != DEFAULT_PREDICTIONS.resolve()
+    selection = profiles.select(args.profile, config_path=args.trigger_config, external_predictions=external)
+    config = selection.config
+    print(f"Trigger profile: {selection.profile_id} ({selection.source})")
+    if not args.replay and (args.start is not None or args.end is not None):
+        raise ValueError("--start and --end require --replay")
     if args.replay:
-        window = replay_with_trigger(args.predictions, args.start, args.end, config, args.score_column)
+        window = replay_with_trigger(path, args.start, args.end, config)
         print(_format_table(window))
         print(f"\n{len(window)} rows | trigger_active days: {int(window['trigger_active'].sum())}")
         print(NOTICE)
         return 0
 
-    history = process_prediction_history(
-        load_prediction_history(args.predictions, args.score_column), config, args.score_column
-    )
-    hist_path = write_history(history, args.history_out)
-    cfg_path = write_trigger_config(config, args.config_out, args.score_column)
+    history = process_prediction_history(load_prediction_history(path), config)
+    if history.empty:
+        raise ValueError("Empty prediction history")
+    hist_path = args.history_out
+    metadata = {**config_payload(config, SCORE_COLUMN), "effective_config": selection.describe(),
+                "prediction_source": "external, model origin unverified" if external else "project predictions",
+                "dataset_sha256": profiles.sha256(path)}
+    cfg_path = profiles.write_export(history, hist_path, metadata, args.config_out)
 
     active = history[history["trigger_active"]]
     print(f"rows processed:        {len(history)}")

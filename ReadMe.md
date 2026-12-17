@@ -1,296 +1,54 @@
-# Crisis Intelligence Engine (CIE)
+# Crisis Intelligence Engine
 
-A research prototype for **Ward 177, Velachery, Chennai** that combines rainfall data processing, a machine-learning risk score, a persistence trigger, and a local web dashboard.
+CIE is an offline-first research prototype for the Velachery study area in Chennai. It displays historical rainfall, reservoir observations and XGBoost estimates of **next-day high local rainfall stress**. The model has no flood-occurrence target. The display has no official warning status. A separate audit compares the published Ward 177 polygon with the 2018 map. Rainfall representativeness, hydrological connections and physical measurement units remain unverified.
 
-> **Important:** The current system is a research prototype. The risk score represents **next-day high local rainfall stress**, not flood occurrence, not a flood probability, and not an official warning.
+## Run the local demonstration
 
----
-
-## 1. What is completed?
-
-### ✅ Data processing
-- Rainfall source data is parsed and audited.
-- Missing values are preserved instead of being silently changed to zero.
-- Duplicate/conflicting records are checked.
-- Dates and source provenance are validated.
-- Reservoir source records are also parsed and checked.
-
-### ✅ ML risk engine
-- Daily station rainfall data is converted into a modelling panel.
-- Features include recent rainfall behaviour such as:
-  - current/recent rainfall
-  - calendar-day lag values
-  - rolling rainfall statistics
-  - rainy-day counts
-  - missing-data indicators
-  - station coverage information
-- The target is a **future high-rainfall-stress condition**.
-- Models include a dummy baseline, logistic regression, and **XGBoost**.
-- XGBoost is the selected main model.
-- Model predictions are stored in:
-  `Datasets/processed/model_predictions.csv`
-
-### ✅ Persistence trigger
-The trigger checks whether the model score stays above the configured threshold for consecutive observed days.
-
-Current demo configuration:
-- High threshold: `0.10`
-- Critical threshold: `0.18`
-- Trigger threshold: `0.15`
-- Persistence: `3` consecutive observed days
-
-Outputs:
-- `Datasets/processed/risk_trigger_history.csv`
-- `Datasets/metadata/trigger_config.json`
-
-### ✅ Dashboard + Flask backend
-The current visible prototype provides:
-- Current research risk score
-- Risk history chart
-- Rainfall history chart
-- Station observations
-- Reservoir observations
-- Persistence-trigger state
-- Historical replay
-- Policy corpus/status section
-- System health
-- Model evidence/summary
-
-Run it locally with Flask and open:
-`http://127.0.0.1:5000`
-
----
-
-## 2. What is NOT finished yet?
-
-### 🚧 RAG / policy intelligence
-The dashboard has a **Policy Intelligence** section, but the full Retrieval-Augmented Generation pipeline is not yet implemented.
-
-Planned flow:
-`Government documents → text extraction → chunks → embeddings → vector search → relevant policy context → answer generation`
-
-### 🚧 Production deployment
-The current Flask server is a development/demo server. It is not a production deployment.
-
-### 🚧 Real-time/live operation
-The current dashboard primarily demonstrates the processed historical dataset and replay workflow. It is not yet connected to a live rainfall feed or official emergency-warning system.
-
----
-
-# 3. Commands for the demonstration
-
-Run these from the project root while the virtual environment is active.
-
-## A. Run the main risk-model tests
+Use Python 3.10 and PowerShell from the project root. With the existing virtual environment and restored local files, run these commands without network access.
 
 ```powershell
-python -m pytest tests/test_risk_model.py -v
+.\venv\Scripts\python.exe -m pytest tests -q
+.\venv\Scripts\python.exe app.py
 ```
 
-### What this proves
-The ML/data-processing logic passes its dedicated tests.
+Open [the dashboard](http://127.0.0.1:5000/) or [the legacy interpretation](http://127.0.0.1:5000/?profile=legacy_trigger_v1). Stop Flask with Ctrl+C. The initial date is the latest stored prediction. Under the original project configuration, **Jump to first recorded trigger** selects 4 November 2022. This is a historical training-period example.
 
-### What it says
-> "These tests verify that our feature engineering, missing-data handling, chronological split, target generation, leakage checks, and inference schema behave as intended."
+For a new environment, follow [setup and deployment](docs/setup_and_deployment.md). Restore the authorized `Datasets/` tree from the project custodian, including `processed/model_predictions.csv` and `metadata/trigger_config.json`, before running the demonstration. Git excludes these inputs. Confirm hashes using [the baseline instructions](docs/reproducibility.md). A clone alone cannot reproduce the project. The browser test requires Playwright Chromium installed locally.
 
-Expected ending:
+## What runs
 
-```text
-17 passed
-```
+The batch pipeline builds a daily station panel and features with pandas and NumPy. The saved models include logistic regression and XGBoost. Flask reads stored XGBoost scores, evaluates persistence over the full history and serves a local HTML, CSS and JavaScript dashboard. The policy panel inventories local PDFs. The dashboard remains schematic. Live ingestion, geographic overlays in Flask, retrieval, generated explanations and claim verification remain outside this implementation.
 
----
-
-## B. Run the complete existing test suite
+The project file currently selects `phase1_demo_v1`. A score of at least 0.15 for three consecutive observed days activates its research trigger. The `legacy_trigger_v1` profile uses 0.70. Neither profile has operational validation. Inference severity and classifier decisions have their own settings.
 
 ```powershell
-python -m unittest discover -s tests -v
+.\venv\Scripts\python.exe scripts/risk_trigger.py --replay --profile phase1_demo_v1 --start 2024-10-13 --end 2024-10-13
 ```
 
-### What this proves
-The earlier ingestion, rainfall-audit, reservoir, and pipeline tests are passing.
+## P0-B data integrity
 
-Expected ending:
+The [P0-B review](docs/P0-B-report.md) covers measurement eligibility, conflicting observations, reservoir cutoffs and acquisition lineage. The service applies the new rules to the preserved local files. A negative reading appears as excluded. In the reservoir panel, set 12:00 on 5 December 2023 to inspect conflicting records, then select **Day end**. This control applies to reservoirs only.
 
-```text
-Ran 33 tests
-OK
-```
-
-### What it says
-> "This is our broader regression test suite covering the data-ingestion and audit modules."
-
----
-
-## C. Run the dashboard tests
+The expanded tests require the original RTFF tiles and manifests and historical CSV. With those inputs restored, create a separate local quality report under `Datasets/audits/` using an unused name.
 
 ```powershell
-python -m pytest tests/test_dashboard.py -v
+.\venv\Scripts\python.exe scripts/data_audit.py --integrity --run-id p0b_review
 ```
 
-### What this proves
-The Flask page, API responses, static files, reservoir filtering, and dashboard safety checks work.
+See [data sources](docs/data_sources.md), [provenance and run IDs](docs/data_provenance.md), [rainfall processing](docs/rainfall_processing.md) and [verified quality findings](docs/data_quality.md). The earlier audit writers refuse to replace existing files.
 
-Expected ending:
+## P0-C measurement, geography and model evaluation
 
-```text
-5 passed
-```
+The [P0-C report](docs/P0-C-report.md) covers three offline research commands. Install the [GIS requirements](docs/setup_and_deployment.md) in the existing environment before disconnecting. Use the [input list and commands](docs/reproducibility.md) to reproduce the analysis in fresh directories. No command replaces the deployed model or reads an external service at runtime.
 
-### What it says
-> "These tests make sure the dashboard can load its backend data and that the frontend is connected to the expected Flask APIs."
+- The [measurement dictionary](docs/measurement_dictionary.md) evaluates source labels and compares complete gauge records.
+- The [GIS audit](docs/gis_and_hydrology.md) checks five published maps, historical labels, station locations, all 13 local KML layers and a repeated 753-point sequence.
+- The [feature contract](docs/feature_engineering.md) and [evaluation](docs/model_training_evaluation.md) cover seven expanding windows, 21 station scenarios and separate persistence results. The examined 171-day test remains a historical benchmark.
 
----
+## Engineering references
 
-## D. Start the dashboard
+- [Current status](status.md), [P0-A report](docs/P0-A-report.md), [changelog](CHANGELOG.md) and [decisions](DECISIONS.md)
+- [Architecture](docs/architecture.md), [model inference](docs/model_inference.md) and [trigger and replay](docs/trigger_and_replay.md)
+- [Flask API](docs/flask_api.md), [dashboard](docs/dashboard.md) and [testing](docs/testing.md)
 
-```powershell
-python app.py
-```
-
-Expected:
-
-```text
-Running on http://127.0.0.1:5000
-```
-
-Open:
-
-```text
-http://127.0.0.1:5000
-```
-
-### What to demonstrate
-
-1. **Research Risk Index**
-   - Shows the XGBoost model's current research score.
-   - Explain that it represents next-day high local rainfall stress.
-
-2. **Persistence Trigger**
-   - Shows whether the score has remained above the configured trigger threshold for 3 consecutive observed days.
-   - Click **"Jump to first recorded trigger"** to demonstrate a historical event.
-
-3. **Risk History**
-   - Shows how the model score changes over time.
-
-4. **Station Observations**
-   - Shows rainfall values from the processed station data.
-
-5. **Reservoir State**
-   - Shows recorded reservoir observations without inventing physical units or official thresholds.
-
-6. **Historical Replay**
-   - Use Play / Next / slider to move through historical dates.
-   - This is useful for demonstrating how the system would have behaved over time.
-
-7. **System Health / Model Evidence**
-   - Shows the state and basic evidence behind the dashboard.
-
----
-
-# 4. Simple architecture to explain
-
-```text
-Source Data
-    ↓
-Data Processing & Audit
-    ↓
-Daily Rainfall Panel
-    ↓
-Feature Engineering
-    ↓
-XGBoost Risk Model
-    ↓
-Risk Score
-    ↓
-Persistence Trigger
-    ↓
-Flask Backend
-    ↓
-HTML / CSS / JavaScript Dashboard
-```
-
-The planned extension is:
-
-```text
-Government Policy Documents
-    ↓
-RAG Pipeline
-    ↓
-Policy-aware explanations / recommendations
-    ↓
-Dashboard
-```
-
----
-
-# 5. One-minute explanation for a non-technical reviewer
-
-> "The system takes historical rainfall observations from multiple stations, cleans and validates them, and converts them into daily features. An XGBoost model then produces a research risk score for next-day high local rainfall stress. Instead of reacting to one high score, a persistence rule checks whether the condition continues for three observed days. Flask provides the backend and the dashboard presents the result in a simple visual interface. The current prototype demonstrates the data, ML, trigger, and dashboard layers. The next major module is the RAG-based policy intelligence layer, which will connect government documents to the system so that the risk signal can be accompanied by relevant policy information."
-
----
-
-## 6. the current limitations
-
- the current score is not:
-- "probability of flood"
-- "flood prediction"
-- "official warning"
-- "government alert"
-
-Use:
-
-**"research risk score for next-day high local rainfall stress."**
-
-This distinction matters because the model currently learns a rainfall-stress target, not actual flood occurrence.
-
----
-
-## 7. Main files
-
-```text
-app.py
-    Flask backend
-
-templates/index.html
-    Dashboard page
-
-static/css/dashboard.css
-    Dashboard styling
-
-static/js/dashboard.js
-    Dashboard behaviour and API calls
-
-scripts/
-    Data processing, model training, replay and trigger scripts
-
-Datasets/processed/
-    Cleaned/processed datasets and model outputs
-
-Datasets/metadata/
-    Model and trigger configuration/metadata
-
-tests/
-    Automated tests
-```
-
----
-
-## 8. Current project status
-
-| Module | Status |
-|---|---|
-| Data ingestion & validation | ✅ Done |
-| Rainfall processing/audit | ✅ Done |
-| Reservoir processing | ✅ Done |
-| Feature engineering | ✅ Done |
-| ML risk model | ✅ Done |
-| Risk prediction output | ✅ Done |
-| Persistence trigger | ✅ Done |
-| Flask backend | ✅ Done |
-| Dashboard | ✅ Demo-ready |
-| RAG policy intelligence | 🚧 Next |
-| Live data integration | 🚧 Future |
-| Production deployment | 🚧 Future |
-
-**Current goal:** demonstrate the working research pipeline and dashboard, then complete the RAG/policy intelligence layer.
+The earlier demonstration guide and historical status notes remain available in Git at `03515bd`.

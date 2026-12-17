@@ -151,8 +151,9 @@ def to_float(v):
 
 
 def signature(obj) -> str:
-    raw = json.dumps(obj, sort_keys=True, default=str)
-    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
+    """Fingerprint all decoded JSON fields, including explicit nulls and annotations."""
+    raw = json.dumps(obj, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
 # ------------------------------------------------------------ duplicates ----
@@ -191,5 +192,10 @@ def classify_duplicates(df: pd.DataFrame, key_cols, sig_col) -> pd.DataFrame:
 def write_csv(df: pd.DataFrame, path: Path) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(path, index=False)
+    try:
+        df.to_csv(path, index=False, mode="x")
+    except FileExistsError as exc:
+        raise FileExistsError(
+            f"Preserving {path}. Use data_audit.py --integrity --run-id <fresh-name>."
+        ) from exc
     return path

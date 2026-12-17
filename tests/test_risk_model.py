@@ -156,7 +156,10 @@ def test_threshold_naming_is_unit_neutral():
 def test_phase2_code_has_no_hardcoded_unit_claims():
     files = sorted(SCRIPTS_DIR.glob("risk_*.py")) + [SCRIPTS_DIR / "train_risk_model.py",
                                                      SCRIPTS_DIR / "replay_risk.py"]
-    assert len(files) == 8, [f.name for f in files]      # 6 risk_*.py (incl. risk_trigger, Phase 3) + train_risk_model + replay_risk
+    assert {f.name for f in files} >= {
+        "risk_config.py", "risk_data.py", "risk_features.py", "risk_inference.py",
+        "risk_plots.py", "risk_trigger.py", "risk_profiles.py", "train_risk_model.py", "replay_risk.py",
+    }
     assert all(f.exists() for f in files)
     unit_re = re.compile(r"(?<![A-Za-z0-9_])mm(?![A-Za-z0-9_])|(?i:millimet)")
     name_re = re.compile(r"stress_threshold_mm|rainy_day_mm|RAINY_DAY_MM|threshold_mm|thr_mm")

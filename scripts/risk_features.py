@@ -15,6 +15,7 @@ import math
 import numpy as np
 import pandas as pd
 
+from rainfall_quality import rainfall_columns
 from risk_config import (HORIZON_DAYS, MIN_OBS_FRACTION, RAINY_DAY_THRESHOLD, STRESS_PERCENTILE,
                          TARGET_NAME, TRAIN_FRAC, UNIT_NOTE, VAL_FRAC)
 
@@ -44,6 +45,8 @@ def build_daily_panel(long_df: pd.DataFrame, start=None, end=None) -> pd.DataFra
     df["date"] = pd.to_datetime(df["date"]).dt.normalize()
     if df.duplicated(["date", "station"]).any():
         raise ValueError("Duplicate station-date rows; resolve before building the panel.")
+    quality = rainfall_columns(df["rainfall_value"])
+    df["rainfall_value"] = quality.analytical_rainfall
     wide = df.pivot(index="date", columns="station", values="rainfall_value")
     lo = pd.Timestamp(start) if start is not None else wide.index.min()
     hi = pd.Timestamp(end) if end is not None else wide.index.max()

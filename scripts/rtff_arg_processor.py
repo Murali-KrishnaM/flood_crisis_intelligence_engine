@@ -10,9 +10,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from rainfall_quality import rainfall_reading
 from pipeline_common import (COMMON_WINDOW, dates_from_filename, gap_stats,
                              load_json_file, parse_ddmmyyyy, project_root,
-                             rel_posix, signature, to_float, write_csv)
+                             rel_posix, signature, write_csv)
 from datetime import date
 
 ARG_HOUR_FIELDS = (
@@ -24,10 +25,12 @@ HOURLY_COLUMNS = [
     "station_id", "source_date", "source_hour_label", "rainfall_value",
     "source_daily_rainfall", "source_file", "source_tile_start",
     "source_tile_end", "source_hour_index", "source_record_index",
+    "rainfall_raw", "rainfall_quality", "analytical_rainfall", "exclusion_reason",
 ]
 RECORD_COLUMNS = [
     "station_id", "source_file", "source_record_index", "source_argid",
     "source_date", "parsed_date", "source_daily_rainfall_raw", "daily_status",
+    "daily_quality", "analytical_daily_rainfall", "daily_exclusion_reason",
     "hour_fields_present", "hour_null", "hour_nonnull", "hour_non_numeric",
     "hour_negative", "missing_hour_fields", "unexpected_fields",
     "daily_minus_hourly_sum", "suspicious_reasons", "source_record_signature",
@@ -68,7 +71,7 @@ def process_arg_object(obj, station_id, source_file, filename_range=None):
             reasons.append("argid_differs_from_directory")
 
         if "dailyrainfall" in rec:
-            daily, dstat = to_float(rec["dailyrainfall"])
+            daily, dstat = rainfall_reading(rec["dailyrainfall"])
         else:
             daily, dstat = None, "missing_field"
             reasons.append("daily_missing_field")
@@ -85,20 +88,22 @@ def process_arg_object(obj, station_id, source_file, filename_range=None):
                 missing.append(h)
                 continue
             present += 1
-            val, st = to_float(rec[h])
+            val, st = rainfall_reading(rec[h])
             if st == "null":
                 nulls += 1
             elif st == "non_numeric":
                 nonnum += 1
                 issue(idx, "non_numeric_hourly", f"{h}={rec[h]!r}")
+            elif st == "negative_unresolved":
+                neg += 1
             else:
                 ok_n += 1
                 hsum += val
-                if val < 0:
-                    neg += 1
             hourly.append(dict(
                 station_id=station_id, source_date=src_date,
-                source_hour_label=h, rainfall_value=val,
+                source_hour_label=h, rainfall_value=val, rainfall_raw=rec[h],
+                rainfall_quality=st, analytical_rainfall=val if st == "ok" else None,
+                exclusion_reason="" if st == "ok" else st,
                 source_daily_rainfall=daily, source_file=source_file,
                 source_hour_index=pos, source_record_index=idx))
         if missing:
@@ -117,16 +122,17 @@ def process_arg_object(obj, station_id, source_file, filename_range=None):
             station_id=station_id, source_file=source_file,
             source_record_index=idx, source_argid=argid, source_date=src_date,
             parsed_date=parsed.isoformat() if parsed else None,
-            source_daily_rainfall_raw=repr(rec.get("dailyrainfall")),
-            daily_status=dstat, hour_fields_present=present, hour_null=nulls,
+            source_daily_rainfall_raw=rec.get("dailyrainfall"),
+            daily_status="ok" if daily is not None else dstat, daily_quality=dstat,
+            analytical_daily_rainfall=daily if dstat == "ok" else None,
+            daily_exclusion_reason="" if dstat == "ok" else dstat,
+            hour_fields_present=present, hour_null=nulls,
             hour_nonnull=present - nulls, hour_non_numeric=nonnum,
             hour_negative=neg, missing_hour_fields=";".join(missing),
             unexpected_fields=";".join(unexpected),
-            daily_minus_hourly_sum=(daily - hsum) if (daily is not None and ok_n) else None,
+            daily_minus_hourly_sum=(daily - hsum) if (dstat == "ok" and ok_n) else None,
             suspicious_reasons=";".join(reasons),
-            source_record_signature=signature(
-                [rec.get("date_val"), rec.get("dailyrainfall"),
-                 [rec.get(h) for h in ARG_HOUR_FIELDS]]),
+            source_record_signature=signature(rec),
         ))
 
     # tile range provenance
@@ -144,13 +150,17 @@ def process_arg_object(obj, station_id, source_file, filename_range=None):
     return records, hourly, issues
 
 
-def process_arg_directory(arg_root: Path, root: Path):
+def process_arg_directory(arg_root: Path, root: Path, *, tile_paths: set[str] | None = None):
     """Returns (hourly_df, records_df, issues_df, tile_counts)."""
     hourly_all, rec_all, iss_all, tile_counts = [], [], [], {}
     arg_root = Path(arg_root)
     if arg_root.is_dir():
         for sdir in sorted(p for p in arg_root.iterdir() if p.is_dir()):
             files = sorted(sdir.rglob("*.json"))
+            if tile_paths is not None:
+                files = [f for f in files if rel_posix(f, root) in tile_paths]
+                if not files:
+                    continue
             tile_counts[sdir.name] = len(files)
             for f in files:
                 src = rel_posix(f, root)
@@ -205,6 +215,8 @@ def compute_arg_quality(records, issues, tile_counts, window=COMMON_WINDOW):
             missing_calendar_days=full["missing_days"],
             largest_missing_gap_days=full["largest_gap"],
             hourly_field_count=int(r["hour_fields_present"].sum()),
+            negative_hourly_values=int(r["hour_negative"].sum()),
+            negative_daily_values=int(r["suspicious_reasons"].fillna("").str.contains("daily_negative").sum()),
             null_hourly_values=int(r["hour_null"].sum()),
             non_null_hourly_values=int(r["hour_nonnull"].sum()),
             non_numeric_hourly_values=int(r["hour_non_numeric"].sum()),

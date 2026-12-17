@@ -66,3 +66,7 @@ dist/
 # Jupyter
 # =========================
 .ipynb_checkpoints/
+
+# Local research exports and their configuration sidecars
+/artifacts/generated/
+/artifacts/replay/generated/

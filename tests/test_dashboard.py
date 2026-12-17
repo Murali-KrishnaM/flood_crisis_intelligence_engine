@@ -37,8 +37,10 @@ def test_api_json(client):
 
 
 def test_static_assets(client):
-    assert client.get("/static/css/dashboard.css").status_code == 200
-    assert client.get("/static/js/dashboard.js").status_code == 200
+    for path in ("/static/css/dashboard.css", "/static/js/dashboard.js"):
+        with client.get(path) as response:
+            assert response.status_code == 200
+            assert response.data
 
 
 def test_replay_reservoirs_are_filtered(client):

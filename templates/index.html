@@ -27,15 +27,15 @@
         <div><div class="severity" id="risk-severity">—</div><div class="muted" id="risk-date">—</div></div>
       </div>
       <div class="risk-meter"><div id="risk-fill"></div></div>
-      <div class="meter-labels"><span>0</span><span>10%</span><span>15%</span><span>18%</span><span>100%</span></div>
-      <div class="note" id="risk-note">Model output for the high-rainfall-stress research proxy.</div>
+      <div class="meter-labels"></div>
+      <div class="note" id="risk-note">Next-day rainfall stress · meter ends at the critical threshold.</div>
     </article>
 
     <article class="panel trigger-panel">
       <div class="panel-head"><span>Persistence trigger</span><span class="chip">INTERNAL</span></div>
-      <div class="trigger-state" id="trigger-state">CLEAR</div>
-      <div class="streak" id="streak">0 / 3 days</div>
-      <div class="muted" id="trigger-reason">No active persistence condition.</div>
+      <div class="trigger-state" id="trigger-state">—</div>
+      <div class="streak" id="streak">—</div>
+      <div class="muted" id="trigger-reason">Loading trigger configuration…</div>
       <div class="micro" id="trigger-config">—</div>
       <button class="demo-btn" id="demo-event">Jump to first recorded trigger</button>
     </article>
@@ -74,8 +74,14 @@
     </article>
     <article class="panel reservoir-panel">
       <div class="panel-head"><span>Reservoir state</span><span class="chip" id="reservoir-date">—</span></div>
+      <div class="source-clock">
+        <label for="reservoir-cutoff">Reservoir cutoff</label>
+        <input type="time" id="reservoir-cutoff" aria-describedby="source-clock-note">
+        <button id="day-end" type="button">Day end</button>
+      </div>
+      <div class="micro" id="source-clock-note">Blank includes the full replay day. Source timezone unknown.</div>
       <div id="reservoirs"></div>
-      <div class="micro">Values shown as recorded by the source. Units are not asserted here.</div>
+      <div class="micro">Conflicting values are withheld. Physical units remain unverified.</div>
     </article>
   </section>
 </main>

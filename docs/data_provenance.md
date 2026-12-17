@@ -1,0 +1,46 @@
+# Local provenance contract
+
+## Reproduce an isolated audit
+
+From the project root with authorized raw inputs restored, use an unused run ID.
+
+```powershell
+.\venv\Scripts\python.exe scripts/data_audit.py --integrity --run-id p0b_review
+```
+
+Outputs go under `Datasets/audits/p0b_review/`. The completed review run is `Datasets/audits/p0b/`. Dataset paths remain ignored by Git. The [aggregate record](p0b-quality.json) contains the release-run summary and output hashes. Retain the local CSVs with `quality.json`. Do not distribute them based on checksum availability.
+
+Run IDs accept letters, digits, underscores and hyphens. The CLI refuses existing destinations. The older audit writers also use exclusive CSV creation. They target Phase I locations and require fresh destinations. Use `--integrity` for P0-B. Running training or acquisition is unnecessary.
+
+## How to trace a value
+
+1. Find `source_file` in the audited row and match it to `files.csv`. An RTFF `source_record_index` is zero-based in the decoded JSON array. Decode reservoir JSON again if the first result is a string. Use `source_hour_label` to locate a rainfall slot.
+2. Historical `source_data_row` is one-based, excluding the header. An analytical row carries all contributing row numbers separated by `|`. Look them up in `historical_rows.csv` and the original file.
+3. Join `files.csv` to `sources.csv` on `source_id`. The source table reports file counts, requested bounds and collector endpoint references where known. The endpoints come from `hist_req` and `res_req` in `scripts/rtff_scraper.py`. They describe the collector code. Per-request origin and current ownership were not independently verified.
+4. For manifest entries, use `manifest_file` and one-based `manifest_data_row`. The expected path is the station or tank directory with `sdate_edate.json`. The columns `tile_start` and `tile_end` are request boundaries. Use source dates for observation coverage.
+
+## Integrity and unknowns
+
+`local_sha256` is newly calculated from file bytes. `acquisition_sha256` is unknown. New RTFF record signatures are SHA-256 of complete decoded JSON objects serialized with sorted keys and compact separators. These identify equivalent decoded content. File hashes identify exact bytes. The old shortened signatures in preserved files were left intact.
+
+`fetched_at` is the unmodified manifest text. Its timezone remains unknown. Neither filesystem times nor the separate station acquisition log are substituted. `audit_utc` identifies this run only. Physical units, licenses and redistribution rights remain unverified. Source IDs group RTFF measurements by station or tank. Auxiliary RTFF inventory is grouped separately. Other source files have path-based IDs.
+
+| Status | Interpretation |
+|---|---|
+| `matched` | File present and byte count and decoded array length agree with the unique manifest entry. Same-size content changes cannot be ruled out without original hashes. |
+| `unlisted_tile` | Local date-named JSON tile outside the manifests. Kept with its own path, hash and unknown acquisition details. |
+| `inventory_only` | Local file outside manifest reconciliation. Includes the independent historical CSV, whose rows are audited separately. |
+| `missing_file`, `byte_mismatch`, `row_mismatch`, `unreadable_tile`, `duplicate_manifest_reference` | Inspect the file-level issues. The run emits diagnostic inventories, reports degraded status and omits analytical products. |
+
+Exit 0 means the audit ran completely, even when unresolved measurements remain. Exit 1 marks a degraded report, including parser issues. Invalid manifest structure, missing manifests, conflicting options and existing destinations return an error. Treat a missing final `quality.json` as incomplete. For successful runs every input hash is checked again after processing, and the report records each generated CSV hash. Audit timestamps can differ on rerun.
+
+## P0-C capture and lineage
+
+The supplemental [register](p0c/sources.json) records bytes obtained from public GCC and Chennai Flood Monitor URLs on 16–17 December 2026. `id` resolves each source citation in the [dictionary](measurement_dictionary.md) and [geographic assessment](gis_and_hydrology.md). `retrieved_on` is the retrieval date. `checked_on` records the local verification date. Neither is an observation date or the effective date of a boundary.
+
+- Exact response bytes stay in the ignored `Datasets/research/p0c/` directory. The registered item metadata and portal response contain no usable redistribution terms. The original licence for the local KML and CSV sources also remains unknown.
+- `research_evidence.verify_sources` checks the recorded length and digest. A missing or changed source remains identified. The ward parser accepts only the reviewed geometry and PDF inputs. Changed map bytes require a fresh cartographic review. Live HTML can change between requests, even on the same day.
+- `spatial.json` contains individual KML hashes, available ARG layer hashes, the station metadata hash, input quality, representative paths, overlay counts and local table hashes. The original file and one-based placemark number identify each feature. Station identity uses the project ID and `argid`, independent of its descriptive name.
+- `measurements.json` references the immutable P0-B daily and canonical slot tables and hashes the local mismatch list. `protocol.json` records model and data hashes, model settings, station evidence and the aggregate and local prediction-table hashes. `evaluation.json` is the detailed local completion record. Reports carry aggregate results only in `docs/p0c/`. Individual source observations, daily forecasts and the full exception lists stay local.
+
+[Local verification commands](reproducibility.md) use fresh output directories. A newly computed hash establishes local equality only. Preserve the earlier register if a later authorized capture changes.

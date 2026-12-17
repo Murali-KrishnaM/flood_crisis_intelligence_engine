@@ -15,9 +15,10 @@ from __future__ import annotations
 
 import sys
 
-# Printed BEFORE the heavy imports: if you see nothing at all, the file being run is not this one.
-print(f"[train_risk_model] script started (python {sys.version.split()[0]}, file={__file__})",
-      flush=True)
+# Print before heavy imports only when this training CLI is actually launched.
+if __name__ == "__main__":
+    print(f"[train_risk_model] script started (python {sys.version.split()[0]}, file={__file__})",
+          flush=True)
 
 import argparse  # noqa: E402
 import datetime as dt  # noqa: E402

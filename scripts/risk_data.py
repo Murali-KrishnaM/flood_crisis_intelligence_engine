@@ -17,6 +17,11 @@ from typing import Any, Iterable
 import numpy as np
 import pandas as pd
 
+if __package__:
+    from .rainfall_quality import daily_readings
+else:
+    from rainfall_quality import daily_readings
+
 # The four stations deliberately selected for the current Ward 177 prototype.
 # This is a project-level eligibility list, not a claim that these are the
 # only stations available in RTFF.
@@ -99,7 +104,7 @@ def _read_csv(source: Path) -> pd.DataFrame:
     """Read CSV while preserving source strings as much as practical."""
     if not source.exists():
         raise FileNotFoundError(f"Source rainfall file does not exist: {source}")
-    return pd.read_csv(source, low_memory=False)
+    return pd.read_csv(source, low_memory=False, dtype=str, keep_default_na=False)
 
 
 def _is_metadata_station(series: pd.Series) -> pd.Series:
@@ -126,22 +131,6 @@ def _expected_station_info(stations_found: list[str]) -> tuple[list[str], list[s
     found_set = set(found)
     missing = [s for s in PROJECT_STATIONS if s not in found_set]
     return found, missing
-
-
-def _conflict_table(df: pd.DataFrame) -> pd.DataFrame:
-    """Return station/date groups containing >1 distinct rainfall value."""
-    if df.empty:
-        return pd.DataFrame(columns=["station", "date", "rainfall_value"])
-    work = df.dropna(subset=["date", "station"]).copy()
-    work["rainfall_value"] = pd.to_numeric(work["rainfall_value"], errors="coerce")
-    grouped = work.groupby(["station", "date"], dropna=False)["rainfall_value"].nunique(dropna=True)
-    bad_keys = grouped[grouped > 1].index
-    if len(bad_keys) == 0:
-        return pd.DataFrame(columns=["station", "date", "rainfall_value"])
-    idx = pd.MultiIndex.from_frame(work[["station", "date"]])
-    return work.loc[idx.isin(bad_keys), ["station", "date", "rainfall_value"]].sort_values(
-        ["station", "date"]
-    )
 
 
 def inspect_source(
@@ -220,18 +209,11 @@ def _parse_observations(
         )
     obs["date"] = dates.dt.normalize()
 
-    # Numeric conversion is deliberate. Invalid numeric strings become NaN,
-    # but no rainfall observation is silently converted into zero.
-    rain = pd.to_numeric(obs[rcol], errors="coerce")
-    negative_mask = rain.notna() & (rain < 0)
-    negative_count = int(negative_mask.sum())
-    if negative_count:
-        rain.loc[negative_mask] = np.nan
-    obs["rainfall_value"] = rain.astype(float)
     obs["station"] = obs[scol].astype("string").str.strip()
-
-    # Detect ambiguous same-station/day observations BEFORE de-duplicating.
-    conflicts = _conflict_table(obs[["station", "date", "rainfall_value"]])
+    obs = daily_readings(obs, rcol)
+    negative_count = int(obs.rainfall_quality.eq("negative_unresolved").sum())
+    conflicts = obs.loc[obs.exclusion_reason.eq("conflicting_source_versions"),
+                        ["station", "date", "rainfall_raw"]]
     conflict_keys = int(conflicts.drop_duplicates(["station", "date"]).shape[0])
     if conflict_keys:
         sample = conflicts.head(20).to_dict(orient="records")
@@ -240,9 +222,7 @@ def _parse_observations(
             f"The risk model refuses to choose a value silently. Sample: {sample}"
         )
 
-    # Exact duplicates are harmless source duplication. They can be removed
-    # from model input while the untouched raw/canonical-source files remain
-    # unchanged.
+    # Only consolidate agreeing versions in the model view. Source records remain intact.
     before_dedupe = len(obs)
     obs = obs.drop_duplicates(subset=["station", "date", "rainfall_value"], keep="first")
     exact_duplicates_removed = int(before_dedupe - len(obs))
@@ -271,6 +251,7 @@ def _parse_observations(
         "blank_station_rows_excluded": blank_station_rows,
         "bad_date_count": bad_date_count,
         "negative_values_set_to_nan": negative_count,
+        "rainfall_quality_counts": obs.rainfall_quality.value_counts().to_dict(),
         "exact_duplicate_rows_removed_for_model": exact_duplicates_removed,
         "conflicting_station_date_keys": conflict_keys,
         "non_project_station_rows_excluded": non_project_station_rows,
