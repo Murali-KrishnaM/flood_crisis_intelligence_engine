@@ -75,3 +75,15 @@ Using the original training or acquisition writers to repair a missing result co
 ## D05 · 2026-12-17 · Bound the offline acceptance claim
 
 The server can work locally while a frontend resource or optional dependency attempts a remote request. `scripts/offline_acceptance.py` records Python socket attempts and runs the tests with local settings. `tests/test_dashboard_profiles.py` restricts browser requests to the loopback test origin. These checks are scoped to the process and browser context. Native traffic and other processes require separate instrumentation for a stronger isolation claim. Repeat acceptance on any new deployment platform.
+
+## II-A01 · 2026-12-18 · Start with a reproducible lexical baseline
+
+Phase I had a file inventory but no way to find a passage. `scripts/policy_search.py` uses Python's existing SQLite FTS5, title and passage matching, BM25 and deterministic page selection. This provides a small, offline retrieval baseline whose citations and errors can be inspected. Vector retrieval and a combined language-model pipeline would introduce model choice, additional dependencies and another source of evaluation error. The current trade-off is sensitivity to paraphrases and missing text. Revisit the design after measuring alternatives against independently labeled pages. Preserve the [current measurements](docs/policy-evaluation.json) and continue to evaluate retrieval separately from answers.
+
+## II-A02 · 2026-12-18 · Keep extracted evidence private and reproducible
+
+A PDF name alone can misidentify a plan and a data file can change after extraction. `manifests/policy.json` ties display identity, pagination and reviewed page digests to the original asset hashes. `scripts/policy_corpus.py` runs a separately provisioned, version-checked reader only during an explicit build. The verified private snapshot retains normalized pages and reasons for exclusions. Flask constructs its index in memory and rechecks file hashes. This avoids shipping text, running a PDF parser on requests or opening a mutable on-disk SQL database. The costs are startup work, repeated reads, a separate reader and incomplete coverage of scans and possible contact material. Revisit after a reviewed source, reader or extraction change, with independent checksums and comparison of search results.
+
+## II-A03 · 2026-12-18 · Separate search from the risk and answer paths
+
+A historical replay date supplies no evidence that a policy was effective on that day. `policy_service.py`, `app.py` and `static/js/policy.js` expose search as an independent local POST with bounded input, no-store responses and inspectable passages. The existing dashboard runs without an index. Automatic policy advice tied to a trigger would mix evidence categories and imply applicability that has not been established. Generation and independent verification stay pending. Reconsider only with explicit claim provenance, date and applicability checks and a separate assessment of grounded answers.

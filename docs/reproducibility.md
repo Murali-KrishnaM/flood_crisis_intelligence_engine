@@ -1,4 +1,4 @@
-# Reproduce the preserved Phase I results
+# Reproduce the preserved Phase I results and local policy search
 
 Use a trusted full checkout containing P0-D, the [Windows setup](setup_and_deployment.md) and authorized local data. A source checkout supplies the code and ten repository assets. Access to the other 1,825 files must come from the data custodian. The tool does no acquisition. SHA-256 confirms a byte match with the local reference, without establishing original authorship, measurement accuracy or permission to redistribute.
 
@@ -28,12 +28,12 @@ The separate historical rehearsal used a disposable detached `03515bd` checkout.
 | `Datasets/metadata/` | 17 | 69,092 | Station, quality, model and trigger metadata. Authorized copy. |
 | `Datasets/processed/` | 9 | 54,218,242 | Original archived outputs, including stored predictions. Authorized copy. |
 | `Datasets/research/p0c/` | 20 | 10,253,041 | Exact P0-C reference captures. Authorized copy of the [registered versions](p0c/sources.json). |
-| `knowledge_base/` | 5 | 141,307,709 | Local policy PDFs for inventory and provenance. Authorized copy. |
+| `knowledge_base/` | 5 | 141,307,709 | Authorized policy PDFs for provenance and optional search. |
 | `models/` | 4 | 56,257 | XGBoost model, feature order, metadata and opaque logistic archive. Git checkout. |
 | `artifacts/plots/` | 4 | 200,991 | Preserved plots from Git. |
 | `artifacts/replay/` | 2 | 12,208 | Preserved replay windows from Git. |
 
-The six dashboard inputs are `Datasets/metadata/trigger_config.json`, `Datasets/processed/model_predictions.csv`, `Datasets/processed/rtff_arg_day_records.csv`, `Datasets/processed/canonical_reservoir.csv`, `models/xgboost_model.json` and `models/model_metadata.json`. The first four come from the custodian. Without policy PDFs the dashboard shows the corpus as pending. The complete inventory includes those PDFs. No policy text is extracted.
+The six dashboard inputs are `Datasets/metadata/trigger_config.json`, `Datasets/processed/model_predictions.csv`, `Datasets/processed/rtff_arg_day_records.csv`, `Datasets/processed/canonical_reservoir.csv`, `models/xgboost_model.json` and `models/model_metadata.json`. The first four come from the custodian. Without policy PDFs the dashboard shows the corpus as pending. The complete inventory includes those PDFs. Restoration copies files without extraction. A separate Phase II-A build creates the private search snapshot.
 
 ## Restore only authorized files
 
@@ -122,3 +122,14 @@ If the P0-B run has a different name, pass `--audit Datasets/audits/p0b_review` 
 A measurement run returns 1 if R1 or R2 is absent or changed, while retaining the local comparison. The spatial command returns 1 for missing essential map or station evidence or an incomplete layer inventory. Review `source_integrity` for the status of every reference, including context-only pages. Geometry exceptions in a complete inventory are reported even on exit 0. Reassessment can compute statistical results with `geography.status` set to `BLOCKED` if geographic evidence is missing. A hash failure on required baseline inputs stops that run. An existing destination or malformed required input is an error. Investigate the message and use a fresh name. An absent final JSON report indicates an incomplete run.
 
 The main local runs are `artifacts/generated/p0c-review/` and `artifacts/generated/p0c-repeat/`. A fresh GUID run and an in-process check in `artifacts/generated/p0c-verified/` matched them. The [measurement](p0c/measurements.json), [spatial](p0c/spatial.json) and [protocol](p0c/protocol.json) records include SHA-256 of the generated tables. These hashes refer to the original output bytes. Git line-ending normalization or a different numerical environment can change byte equality. Compare contents, confusion counts, dates and tolerances before interpreting differences. The later [P0-D checks](offline_acceptance.md) cover a clean local clone.
+
+## Reproduce policy retrieval
+
+Use the [first-build instructions](policy_rag.md) in a separate checkout containing the Phase II-A files. Restore the authorized originals from the full source and build with the reviewed external reader. A second build in the same location checks the existing snapshot. An independent extraction needs a fresh destination. Keep the private JSON out of Git.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/policy_index.py evaluate --check
+if ($LASTEXITCODE) { throw 'Review policy evidence before using the results' }
+```
+
+The [reference record](policy-evaluation.json) contains the register and snapshot hashes, digest per document, query file digests with LF endings, page ranks and control outcomes. Two Windows builds produced identical snapshot bytes and measurements. The `generation` value identifies the canonical snapshot content, while `page_snapshot_sha256` hashes the serialized file. Phase I regeneration and its 43 output hashes remain independent of this procedure.

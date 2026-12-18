@@ -9,7 +9,6 @@ import pandas as pd
 from scripts.rainfall_quality import daily_readings
 from scripts.reservoir_quality import MEASUREMENTS, parse_cutoff, reservoir_observations
 
-
 ACTIVE_STATIONS = [
     "Anna_University",
     "CHN_TARAMANI",
@@ -210,30 +209,35 @@ class DataService:
             "study_area": "Ward 177 / Velachery, Chennai",
             "rainfall_stations": [self._station_name(x) for x in ACTIVE_STATIONS],
             "station_count": len(ACTIVE_STATIONS),
-            "rainfall_rows": int(len(arg)),
+            "rainfall_rows": len(arg),
             "rainfall_first_date": None if arg.empty else arg["date"].min().strftime("%Y-%m-%d"),
             "rainfall_last_date": None if arg.empty else arg["date"].max().strftime("%Y-%m-%d"),
             "reservoir_count": int(res["reservoir_id"].nunique()) if not res.empty else 0,
-            "reservoir_rows": int(len(res)),
+            "reservoir_rows": len(res),
             "reservoir_invalid_timestamps": int(res.observation_timestamp.isna().sum()) if not res.empty else 0,
             "reservoir_conflict_rows": int(res.conflict.sum()) if not res.empty else 0,
             "reservoir_waterlevel_reviews": int(res.waterlevel_review.sum()) if not res.empty else 0,
             "rainfall_excluded_rows": int(arg.rainfall_value.isna().sum()) if not arg.empty else 0,
         }
 
-    def system_status(self, *, trigger_available: bool = False) -> dict[str, Any]:
+    def system_status(self, *, trigger_available: bool = False, policy: dict | None = None) -> dict[str, Any]:
         model = (self.processed / "model_predictions.csv").exists()
+        if policy is None:
+            policy = {
+                "corpus_state": "READY" if any((self.root / "knowledge_base").rglob("*.pdf")) else "PENDING",
+                "retrieval_state": "PENDING",
+            }
         return {
             "stages": [
                 {"name": "Data ingestion", "state": "ONLINE" if model else "DEGRADED"},
                 {"name": "Risk model", "state": "ONLINE" if model else "PENDING"},
                 {"name": "Persistence trigger", "state": "ONLINE" if trigger_available else "DEGRADED"},
-                {"name": "Policy corpus", "state": "READY" if list((self.root / "knowledge_base").rglob("*.pdf")) else "PENDING"},
-                {"name": "RAG retrieval", "state": "PENDING"},
+                {"name": "Policy corpus", "state": policy["corpus_state"]},
+                {"name": "Policy search", "state": policy["retrieval_state"]},
                 {"name": "Local LLM", "state": "PENDING"},
                 {"name": "Evidence verification", "state": "PENDING"},
             ]
         }
 
 
-__all__ = ["DataService", "ACTIVE_STATIONS", "ACTIVE_RESERVOIRS"]
+__all__ = ["ACTIVE_RESERVOIRS", "ACTIVE_STATIONS", "DataService"]

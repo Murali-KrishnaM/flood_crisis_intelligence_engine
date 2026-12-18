@@ -62,3 +62,15 @@ Open [the loopback dashboard](http://127.0.0.1:5000/). Stop Flask with Ctrl+C. C
 ## Research dependencies
 
 The tested numerical environment includes NumPy 2.2.6, pandas 2.3.3, scikit-learn 1.7.2 and XGBoost 3.2.0. P0-C uses Shapely 2.1.2 with GEOS 3.13.1 and pyproj 3.7.1 with PROJ 9.5.1. Poppler supported the earlier manual map review. The automated checks require no PDF renderer or GeoPandas. Keep `Datasets/`, `knowledge_base/` and `artifacts/generated/` private.
+
+## Optional policy search
+
+Phase II-A keeps the base runtime and wheel lock unchanged. Search uses Python's SQLite with FTS5. The review used SQLite 3.39.4. To confirm that the installed Python supports the index, run this local probe.
+
+```powershell
+.\venv\Scripts\python.exe -c "import sqlite3; c=sqlite3.connect(':memory:'); c.execute('CREATE VIRTUAL TABLE t USING fts5(body)'); c.close(); print(sqlite3.sqlite_version)"
+```
+
+First-time extraction uses a separately provisioned local Python interpreter with `pypdfium2==5.13.0` in isolated mode. The acceptance machine already had this reader under CPython 3.12.14. The 42-wheel installation does not supply it. The worker verifies the binding version and the caller compares the extracted page digests with the reviewed register. The external interpreter and native reader binaries are outside the project wheel lock. No reader, embeddings, Ollama process or online service is needed for the dashboard to query an already verified snapshot.
+
+Follow the [private build and recovery guide](policy_rag.md) before running [policy acceptance](offline_acceptance.md). Keep the search application on the local loopback interface. No authentication, multi-user access control or public hosting has been validated.

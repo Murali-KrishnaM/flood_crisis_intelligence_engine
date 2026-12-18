@@ -1,0 +1,47 @@
+[
+  {
+    "identifier": "GZ",
+    "title": "Tamil Nadu Government Gazette Extraordinary No. 221",
+    "path": "knowledge_base/chennai/CCUDMA G.O.  Gazette issue 221.pdf",
+    "sha256": "092c085978f70d4b688a955b06cb1e6db23326111769d84dca5dabd0de409fc9",
+    "pages": 1,
+    "title_page": 1,
+    "pages_sha256": "a596ed2400c9f125a2445398c4624f752d5c3d07050a0ca948a586b7613a99b8"
+  },
+  {
+    "identifier": "GCC",
+    "title": "Greater Chennai Corporation - City Disaster Management Perspective Plan 2025",
+    "path": "knowledge_base/chennai/Perspective Plan 2018-2030.pdf",
+    "sha256": "2f3866aa74d90d8a1f6374e805c0812022a253f6b2e186b6e07fa0e4af3b197f",
+    "pages": 805,
+    "title_page": 3,
+    "pages_sha256": "c8fb745aa6978fb473748d0d27f3d26b5781794c09c2ec59a3aa6796d3f99f64"
+  },
+  {
+    "identifier": "NF",
+    "title": "NDMA - Management of Floods",
+    "path": "knowledge_base/national/NDMA Flood Management Guidelines, 2008.pdf",
+    "sha256": "2fc4518a29c249c91d223eb6edb6f5cba23d3fa85eaaa8a71d319bdde451981f",
+    "pages": 168,
+    "title_page": 2,
+    "pages_sha256": "d0d20b9af5161d550b7d575ea2e49b2c2fa430c3cc9458e27d3725544e0e8e1e"
+  },
+  {
+    "identifier": "NU",
+    "title": "NDMA - Management of Urban Flooding",
+    "path": "knowledge_base/national/NDMA Urban Flooding Guidelines, 2010.pdf",
+    "sha256": "13b2129848859b89300dfe5f70e9860326cc3a706fb0e8f3a329d26cd0d5b3cd",
+    "pages": 190,
+    "title_page": 3,
+    "pages_sha256": "2245875cbb8cf613bb0330b876ca07aecb18a305addad8ca7d88f11d75ae5152"
+  },
+  {
+    "identifier": "TN",
+    "title": "Tamil Nadu - State Disaster Management Perspective Plan 2018-2030",
+    "path": "knowledge_base/tamil_nadu/Tamil Nadu State Disaster Management Perspective Plan 2018–2030.pdf",
+    "sha256": "5f4597e86b85dd470c51a0dfa9d3cfc9c79bef6960af81874d06121de78be6e6",
+    "pages": 202,
+    "title_page": 3,
+    "pages_sha256": "2ef6c6eaefacdc8387d606a071b0f5c2e43d341a679f5c8425b51227530fe469"
+  }
+]

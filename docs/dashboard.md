@@ -16,3 +16,14 @@ Under the demo profile, select 7 February 2023. NIOT should show an excluded dai
 On 5 December 2023, enter 12:00 in **Reservoir cutoff**. Four reservoirs should show withheld measurements. The control uses the source clock without timezone conversion. **Day end** clears the limit and shows the 23:30 observations. A change stops playback. Late responses from earlier requests are ignored.
 
 The control affects only the reservoir panel. The score and station totals are daily. Physical units remain unverified. The rainfall chart displays available-station means using eligible measurements.
+
+## Policy panel
+
+The lower **Policy search** panel lists local filenames separately from the search state. With a dashboard-only restoration, expect a pending panel with no search form. After the [offline build](policy_rag.md), reload the page. Check these behaviors with the reference collection.
+
+1. Confirm **READY**, five PDFs and 997 of 1,366 pages indexed. Expand **Local files** for the inventory.
+2. Select **Rain gardens**. The first excerpt opens automatically. Check the urban flooding source, PDF page 78, then expand **Citation details** for the filename, offsets, chunk ID and digests. Use the CLI to resolve the ID in the current snapshot.
+3. Edit the query. The previous excerpts should clear. Search for `orbital banana telescope`. Expect a no-match message and no previous result.
+4. Confirm the replay date, trigger and model score have stayed the same. A search cannot change them.
+
+The interface renders passage contents as plain text. A failed verification hides the form on reload. A change detected during search clears the results and prompts a recheck. Search uses the current local document versions for all replay dates. It makes no assertion about which edition applied on a historical day.

@@ -1,0 +1,222 @@
+{
+  "checked_on": "2026-12-18",
+  "assessment": "Supported for page retrieval and citation identity only",
+  "phase": "Phase II-A",
+  "phase_i_base": "b85f47fcaeb4190570f4e5478bb4180759aaf9a1",
+  "policy_manifest_sha256": "027aac78ba78feab0497a22fa4c44f2e3d655be58557ee7fbb784d80425397f0",
+  "page_snapshot_sha256": "7d894920579df6e48fd896ba449122b4da4ead5cb49b693c69aa3baaa5481d14",
+  "clean_rebuild_identical": true,
+  "reader": {
+    "python": "3.12.14",
+    "pypdfium2": "5.13.0",
+    "scope": "Build only"
+  },
+  "retriever": {
+    "method": "SQLite FTS5 BM25",
+    "sqlite_version": "3.39.4",
+    "tokenizer": "porter unicode61",
+    "weights": {
+      "content": 1.0,
+      "title": 0.25
+    },
+    "words": 130,
+    "overlap": 25,
+    "ordering": "Ascending rank, then row ID. Retain the best passage per page."
+  },
+  "per_document": {
+    "GZ": {
+      "pages": 1,
+      "pages_sha256": "a596ed2400c9f125a2445398c4624f752d5c3d07050a0ca948a586b7613a99b8",
+      "counts": {
+        "indexed": 1
+      },
+      "chunks": 3
+    },
+    "GCC": {
+      "pages": 805,
+      "pages_sha256": "c8fb745aa6978fb473748d0d27f3d26b5781794c09c2ec59a3aa6796d3f99f64",
+      "counts": {
+        "blank": 13,
+        "indexed": 477,
+        "contact": 312,
+        "short": 3
+      },
+      "chunks": 2777
+    },
+    "NF": {
+      "pages": 168,
+      "pages_sha256": "d0d20b9af5161d550b7d575ea2e49b2c2fa430c3cc9458e27d3725544e0e8e1e",
+      "counts": {
+        "blank": 6,
+        "indexed": 157,
+        "short": 1,
+        "contact": 4
+      },
+      "chunks": 584
+    },
+    "NU": {
+      "pages": 190,
+      "pages_sha256": "2245875cbb8cf613bb0330b876ca07aecb18a305addad8ca7d88f11d75ae5152",
+      "counts": {
+        "blank": 7,
+        "indexed": 177,
+        "contact": 5,
+        "short": 1
+      },
+      "chunks": 703
+    },
+    "TN": {
+      "pages": 202,
+      "pages_sha256": "2ef6c6eaefacdc8387d606a071b0f5c2e43d341a679f5c8425b51227530fe469",
+      "counts": {
+        "blank": 4,
+        "indexed": 185,
+        "short": 10,
+        "unreadable": 1,
+        "contact": 2
+      },
+      "chunks": 713
+    }
+  },
+  "inventory_only_baseline": {
+    "queries_lf_sha256": "d18f62ab1d3199c1faeb36c95860915c40e7700efa94b71e30b013ecdc08c553",
+    "targets": 14,
+    "controls": 5,
+    "recall_at_1": 0.0,
+    "recall_at_5": 0.0,
+    "mrr_at_5": 0.0,
+    "no_hit_controls": 5,
+    "page_ranks": {
+      "CH1": null,
+      "CH2": null,
+      "CH3": null,
+      "CH4": null,
+      "CH5": null,
+      "FL1": null,
+      "FL2": null,
+      "FL3": null,
+      "UR1": null,
+      "UR2": null,
+      "UR3": null,
+      "TN1": null,
+      "TN2": null,
+      "TN3": null
+    },
+    "control_abstentions": {
+      "N1": true,
+      "N2": true,
+      "N3": true,
+      "N4": true,
+      "N5": true
+    }
+  },
+  "first_lexical_trial": {
+    "queries_lf_sha256": "d18f62ab1d3199c1faeb36c95860915c40e7700efa94b71e30b013ecdc08c553",
+    "targets": 14,
+    "controls": 5,
+    "recall_at_1": 0.6428571428571429,
+    "recall_at_5": 0.8571428571428571,
+    "mrr_at_5": 0.7380952380952381,
+    "no_hit_controls": 5,
+    "page_ranks": {
+      "CH1": 1,
+      "CH2": null,
+      "CH3": 2,
+      "CH4": null,
+      "CH5": 1,
+      "FL1": 2,
+      "FL2": 1,
+      "FL3": 1,
+      "UR1": 1,
+      "UR2": 1,
+      "UR3": 1,
+      "TN1": 3,
+      "TN2": 1,
+      "TN3": 1
+    },
+    "control_abstentions": {
+      "N1": true,
+      "N2": true,
+      "N3": true,
+      "N4": true,
+      "N5": true
+    }
+  },
+  "final": {
+    "documents": 5,
+    "pages": 1366,
+    "indexed": 997,
+    "excluded": {
+      "blank": 30,
+      "short": 15,
+      "contact": 323,
+      "unreadable": 1
+    },
+    "chunks": 4780,
+    "generation": "2ed09ea45fa63f66cb0317a7251db686d2326336110d28c64de0f770cdfc4f56",
+    "citations_checked": 4780,
+    "evaluation": {
+      "queries_lf_sha256": "d18f62ab1d3199c1faeb36c95860915c40e7700efa94b71e30b013ecdc08c553",
+      "targets": 14,
+      "controls": 5,
+      "recall_at_1": 0.7857142857142857,
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.880952380952381,
+      "no_hit_controls": 5,
+      "page_ranks": {
+        "CH1": 1,
+        "CH2": 1,
+        "CH3": 2,
+        "CH4": 1,
+        "CH5": 1,
+        "FL1": 2,
+        "FL2": 1,
+        "FL3": 1,
+        "UR1": 1,
+        "UR2": 1,
+        "UR3": 1,
+        "TN1": 3,
+        "TN2": 1,
+        "TN3": 1
+      },
+      "control_abstentions": {
+        "N1": true,
+        "N2": true,
+        "N3": true,
+        "N4": true,
+        "N5": true
+      }
+    },
+    "challenge": {
+      "queries_lf_sha256": "050e0bc0a986155271d69146c65ac060b83f4cda793b53cc5db1676bffa1de99",
+      "targets": 10,
+      "controls": 3,
+      "recall_at_1": 0.6,
+      "recall_at_5": 0.8,
+      "mrr_at_5": 0.67,
+      "no_hit_controls": 3,
+      "page_ranks": {
+        "C01": 5,
+        "C02": 1,
+        "C03": null,
+        "C04": 1,
+        "C05": 1,
+        "C06": 1,
+        "C07": 2,
+        "C08": 1,
+        "C09": null,
+        "C10": 1
+      },
+      "control_abstentions": {
+        "C11": true,
+        "C12": true,
+        "C13": true
+      }
+    }
+  },
+  "limitations": [
+    "One designated PDF page per positive question. Other relevant pages can exist.",
+    "Development questions informed the retrieval changes. The separate questions are local challenge cases.",
+    "These scores do not measure answer quality, document authority, operational safety or completeness."
+  ]
+}

@@ -10,7 +10,7 @@ The P0-B inventory is a snapshot of local evidence on 16 December 2026. The proj
 | RTFF reservoirs | `Datasets/raw/rtff/reservoir/<id>/` | Five reservoirs, with separate source date and clock labels. |
 | Historical Chennai rainfall | `Datasets/raw/rainfall/*.csv` | One independent CSV, parsed coverage 1993-03-03 through 2023-12-26. The filename suggests an earlier start. |
 | Acquisition evidence | `Datasets/raw/rtff/{arg,reservoir}/_manifest.csv` | Per-tile requests, bytes, rows and recorded fetch timestamps. |
-| Other local material | Other raw assets and `knowledge_base/**/*.pdf` | File inventory only. No geographic validation, document ingestion or policy claims. |
+| Other local material | Other raw assets and `knowledge_base/**/*.pdf` | P0-B recorded file inventory only. Separate studies and policy search are described below. |
 
 RTFF stations are Anna University, Taramani, CHN13Z178WG and ARG_NIOT_Pallikaranai. The station label for CHN13Z178WG references Ward 178. The station set does not establish Ward 177 coverage. The reservoir identifiers are RD001, Cho001, Po001, TK-001 and TNCH-07-T0726. The application selects these identifiers explicitly.
 
@@ -31,3 +31,17 @@ The [source register](p0c/sources.json) records exact URLs, publisher, retrieval
 On 17 December 2026, candidate OpenCity listings for [Chennai rainfall](https://data.opencity.in/dataset/chennai-rainfall-data), [2015 floods](https://data.opencity.in/dataset/chennai-floods-2015-data) and [flooding layers](https://data.opencity.in/dataset/chennai-flooding-data) returned HTTP 403 on direct retrieval. They are **Unverified** leads only. No file match, original source attribution, unit, licence or redistribution permission is inferred from similar names. No independent historical lake archive or field-specific RTFF calibration specification was established.
 
 The OGC standard linked in [geography](gis_and_hydrology.md), IMD and RTFF background linked in the [dictionary](measurement_dictionary.md) are contextual references. Their linked dates and publishers identify the scope checked. No copies of policies or third-party records are distributed with this assessment.
+
+## Phase II-A policy register · 18 December 2026
+
+The [policy register](../manifests/policy.json) identifies the five restricted files from the [P0-D inventory](../manifests/assets.csv). Rendered title pages were checked locally. The IDs and pagination refer to the reviewed bytes.
+
+| ID | Document identity | PDF title page | PDF pages |
+|---|---|---:|---:|
+| GZ | Tamil Nadu Government Gazette Extraordinary No. 221 | 1 | 1 |
+| GCC | Greater Chennai Corporation, City Disaster Management Perspective Plan 2025 | 3 | 805 |
+| NF | NDMA, Management of Floods | 2 | 168 |
+| NU | NDMA, Management of Urban Flooding | 3 | 190 |
+| TN | Tamil Nadu, State Disaster Management Perspective Plan 2018–2030 | 3 | 202 |
+
+**Conflicting metadata.** The local GCC filename `Perspective Plan 2018-2030.pdf` differs from the year on PDF pages 1 and 3. Citations use the document title and carry the unchanged filename separately. A different file contains the state plan. Document identity and page counts are supported by the local copies. Currency, supersession, applicability, original acquisition dates and rights to distribute remain unverified. The [retrieval guide](policy_rag.md) records exclusions and coverage.

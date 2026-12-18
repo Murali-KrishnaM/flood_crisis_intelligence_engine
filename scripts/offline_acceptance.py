@@ -1,4 +1,4 @@
-"""Run the dashboard checks or full regression under a process-local Python socket guard."""
+"""Run dashboard, policy or full regression checks under a process-local Python socket guard."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ class NetworkGuard:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scope", choices=["dashboard", "full"], default="dashboard")
+    parser.add_argument("--scope", choices=["dashboard", "policy", "full"], default="dashboard")
     args = parser.parse_args(argv)
     guard = NetworkGuard()
     sys.addaudithook(guard)
@@ -52,9 +52,14 @@ def main(argv=None) -> int:
     os.environ.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PROJ_NETWORK="OFF", PIP_NO_INDEX="1")
     from scripts import assets
 
-    status = assets.main(["verify", "--scope", args.scope])
+    status = assets.main(["verify", "--scope", "full" if args.scope == "full" else "dashboard"])
     if status:
         return status
+    if args.scope == "policy":
+        from scripts import policy_index
+
+        if policy_index.main(["evaluate", "--check"]):
+            return 1
     import pytest
 
     targets = (
@@ -62,6 +67,8 @@ def main(argv=None) -> int:
         if args.scope == "full"
         else ["tests/test_dashboard.py", "tests/test_dashboard_profiles.py", "tests/test_offline.py"]
     )
+    if args.scope == "policy":
+        targets += ["tests/test_policy_search.py", "tests/test_policy_service.py"]
     result = pytest.main(["-q", "-W", "error", "--tb=short", *(str(ROOT / t) for t in targets)])
     print(f"Blocked non-loopback Python socket attempts: {len(guard.blocked)}")
     if guard.blocked:

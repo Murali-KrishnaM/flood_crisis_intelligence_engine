@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-18 · Phase II-A · Local review
+
+- Published completed Phase I work through P0-D to GitHub `main` at `b85f47f` before starting Phase II. The changes below remain local.
+- Added a reviewed PDF register, private page extraction, an in-memory SQLite FTS5 index, citation lookup and two retrieval evaluations. The optional build uses a separate existing PDF reader. The application environment and package lock remain unchanged.
+- Added `POST /api/policy-search`, coverage and search readiness, local excerpts and citation details. Retained the original inventory and nine GET routes. Renamed the pending retrieval stage to **Policy search**. No data, feature or threshold was removed.
+- Preserved a source title that conflicts with its filename, improved joined-word matching and fixed-line contact detection, and rejected changed snapshots and deeply nested JSON. The new policy acceptance scope detects drift in corpus hashes, ranks and controls.
+- All 347 regression tests and 52 policy acceptance tests passed in the working checkout and an independent local reconstruction. Every one of the 4,780 citations resolved. The search missed two of ten separate challenge pages. Extraction excluded 369 pages. See [results and limits](docs/Phase-II-A-report.md). Generated answers and claim verification remain pending.
+
 ## 2026-12-17 · P0-D · Unreleased
 
 - Added the original Git tree, a 1,835-file asset inventory, structural contracts, configuration profiles, a reference Windows environment and a 42-package hash lock.

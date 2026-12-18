@@ -33,7 +33,7 @@ From the checkout root, use the prepared virtual environment. The acceptance pro
 .\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope dashboard
 ```
 
-The 16 dashboard tests include the Flask contract, static assets, Chromium and the socket guard. The page must render both profile settings, the score chart, replay dates and the disputed 13 October 2024 state. Demo is active that day and legacy is clear. The first demo trigger is 4 November 2022. The UI must show exclusions, withhold disputed reservoir values at the tested cutoff and report a degraded invalid profile. Console errors, page exceptions, external requests and unexpected WebSockets fail the browser check. The API checks cover all nine endpoints, including reservoir lists and pending Phase II capabilities.
+The 16 dashboard tests include the Flask contract, static assets, Chromium and the socket guard. The page must render both profile settings, the score chart, replay dates and the disputed 13 October 2024 state. Demo is active that day and legacy is clear. The first demo trigger is 4 November 2022. The UI must show exclusions, withhold disputed reservoir values at the tested cutoff and report a degraded invalid profile. Console errors, page exceptions, external requests and unexpected WebSockets fail the browser check. The API checks cover the nine original GET routes and the policy search POST, including an unavailable response when no index exists.
 
 Run the following with the full source inventory.
 
@@ -58,4 +58,17 @@ These are application-level checks. Native libraries, subprocesses and all opera
 
 The local clones came from `main` at `7335b12`. The proposed P0-D changes were applied to disposable checkouts because they had no commit. A temporary Git index in a scratch clone materialized the candidate with automatic line-ending conversion enabled and disabled. Both exports matched all ten repository assets, the P0-C source register and four P0-C comparison hashes. One real checkout exercised the four-file path without raw data or policy PDFs. Another exercised a full one-step restore using a fresh virtual environment, local wheels, the hash lock and the separate headless shell installation. Full acceptance passed in both clean environments. The [test record](testing.md) distinguishes these checks from the original historical baseline.
 
-The result applies to the reviewed candidate and available authorized data. A new clone of the unmodified upstream commit alone cannot acquire the excluded inputs or the pending P0-D changes. There is no production deployment claim.
+The result applies to the reviewed candidate and available authorized data. At the time of that check, a clone of `7335b12` lacked the P0-D candidate. P0-D was subsequently pushed as `b85f47f`. The excluded inputs still require authorized restoration. There is no production deployment claim.
+
+## Phase II-A policy acceptance · 18 December 2026
+
+Use the Phase II-A candidate and dashboard data, then verify the five registered PDFs and create the [private snapshot](policy_rag.md). From the same environment as the dashboard checks, run the following command.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope policy
+if ($LASTEXITCODE) { throw 'Review the policy index, results and local test output' }
+```
+
+The policy scope checks the six dashboard assets, requires a current snapshot and all its original PDFs, resolves every citation and compares measured results with [the recorded reference](policy-evaluation.json). It then runs the dashboard and policy tests. Require 997 indexed pages out of 1,366, 4,780 verified citations, 52 passing tests and zero blocked non-loopback Python socket attempts. The challenge has two recorded misses. Reproducing those results establishes continuity of a measured baseline. It does not certify answer quality.
+
+The asset CLI still accepts only `dashboard` and `full`. The separate `policy` scope belongs to the acceptance runner. A dashboard-only restoration must run without a reader or any PDF. Full regression verifies all 1,835 assets and 347 tests, but permits a missing private snapshot. Run **both** policy and full acceptance to verify retrieval and the complete regression. Building the index is a separate preparation step outside the socket guard. See the [review report](Phase-II-A-report.md) for the independent reconstruction.

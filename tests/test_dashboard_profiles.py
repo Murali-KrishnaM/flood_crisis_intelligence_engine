@@ -29,6 +29,25 @@ def check_observation_quality(page, dates):
     expect(page.locator("#reservoir-cutoff")).to_have_value("")
 
 
+def check_local_policies(page, base):
+    status = page.request.get(base + "/api/policy-status").json()
+    expect(page.locator("#policy-chip")).to_have_text(status["retrieval_state"])
+    if status["retrieval_state"] != "READY":
+        expect(page.locator("#policy-search")).to_be_hidden()
+        expect(page.locator("#policy-note")).not_to_be_empty()
+        return
+    expect(page.locator("#policy-query")).to_be_enabled()
+    page.locator("#policy-query").fill("rain gardens")
+    page.locator("#policy-query").press("Enter")
+    expect(page.locator("#policy-results")).to_contain_text("PDF p. 78")
+    expect(page.locator("#policy-results .policy-passage").first).to_contain_text("rain gardens", ignore_case=True)
+    expect(page.locator("#policy-results .policy-citation").first).to_contain_text("Chunk ID")
+    page.locator("#policy-query").fill("quasar lunar observatory")
+    page.locator("#policy-search button[type=submit]").click()
+    expect(page.locator("#policy-feedback")).to_contain_text("No matching passage")
+    expect(page.locator("#policy-results .policy-passage")).to_have_count(0)
+
+
 def test_dashboard_profiles(monkeypatch):
     monkeypatch.delenv("CIE_TRIGGER_PROFILE", raising=False)
     server = make_server("127.0.0.1", 0, app, threaded=True)
@@ -74,6 +93,7 @@ def test_dashboard_profiles(monkeypatch):
                 expect(page.locator("#trigger-state")).to_have_text(state)
                 expect(page.locator("#streak")).to_have_text("3 / 3 days" if state == "ACTIVE" else "0 / 3 days")
                 if state == "ACTIVE":
+                    check_local_policies(page, base)
                     page.locator("#demo-event").click()
                     expect(page.locator("#replay-date")).to_have_text("2022-11-04")
                     check_observation_quality(page, dates)

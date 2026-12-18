@@ -50,3 +50,9 @@ The supplemental [register](p0c/sources.json) records bytes obtained from public
 The [file manifest](../manifests/assets.csv) covers 1,835 files across eight collections. These local hashes were calculated after acquisition. The verifier reconciles all 39 P0-A artifact entries and the 20 registered P0-C captures. The P0-B provenance output remains the source of acquisition links, unlisted tile status and per-record lineage. The preservation inventory also includes processed archives, policy PDF names, plots and the opaque Joblib archive.
 
 A `restricted` entry requires an authorized local copy. This access label expresses the project's handling rule while redistribution rights remain unresolved. A checksum match supplies no evidence of rights, publication timing, original accuracy or policy authority. A `repository` entry already exists in Git. No acquisition timestamps are inferred from the local filesystem. Follow [restoration and recovery](reproducibility.md) for unexpected or changed files.
+
+## Phase II-A passage lineage · 18 December 2026
+
+Follow a result from its source ID and PDF page to the [registered relative path and SHA-256](../manifests/policy.json). The register agrees with [the restoration catalog](../manifests/assets.csv). A second extraction from the same five files reproduced the reviewed per-document page digests. The [evaluation record](policy-evaluation.json) carries both corpus fingerprints and query-set hashes without PDF text.
+
+`scripts/policy_index.py cite <chunk_id>` resolves the current passage with its source and content hashes. Compare the excerpt with the normalized page at `[start, end)` and the original PDF at its one-based page number. Normalization can lose layout. A match establishes passage identity. Authority, dates of validity and the truth of individual claims require separate evidence. See [retrieval and recovery](policy_rag.md).

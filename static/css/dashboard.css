@@ -13,3 +13,35 @@
 .source-clock button{padding:6px 9px;border:1px solid #3e5870;border-radius:6px;color:#a9d3f0;background:#132333;cursor:pointer;font-size:11px}
 .source-clock button:hover{background:#183044}
 .quality-note{font-size:11px;line-height:1.45;color:var(--amber);margin:4px 0;overflow-wrap:anywhere}
+/* Offline policy evidence */
+.policy-panel{min-width:0}
+#policy-chip[data-state="READY"]{color:var(--green);border-color:#265743}
+#policy-chip[data-state="DEGRADED"]{color:var(--orange)}
+#policy-body{padding:12px;line-height:1.5;font-size:12px;overflow-wrap:anywhere}
+#policy-body p{margin:0}
+#policy-coverage{color:#b7cadd;font-variant-numeric:tabular-nums}
+#policy-note{color:#9aafc4;font-size:11px}
+#policy-search{margin:9px 0 11px}
+.policy-field,.policy-examples{display:flex;gap:7px}
+.policy-field input,.policy-panel button{font:inherit;color:var(--text);border-radius:6px;border:1px solid #3e5870}
+.policy-field input{flex:1;min-width:0;background:#0b141e;padding:8px 10px}
+.policy-field input::placeholder{color:#93a9bc}
+.policy-panel button,.policy-panel summary{cursor:pointer}
+.policy-field button{background:#194158;padding:7px 15px;font-weight:650}
+.policy-examples{margin-top:8px;flex-wrap:wrap}
+.policy-examples button{background:#112334;border-color:#2b445a;color:#b2daef;padding:4px 9px;font-size:11px}
+.policy-panel button:hover{background:#244d67}
+.policy-panel :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#policy-feedback:not(:empty){padding:11px 0 4px;color:var(--cyan)}
+.policy-hit,#policy-documents{border-top:1px solid var(--line);margin-top:7px}
+.policy-hit>summary{display:flex;align-items:center;gap:9px;padding:9px 0}
+.policy-hit>summary::before{content:"+";color:var(--cyan);font-size:14px}
+.policy-hit[open]>summary::before{content:"−"}
+.policy-title{flex:1;font-weight:600}
+.policy-page{font-variant-numeric:tabular-nums;border-radius:5px;background:#183347;padding:3px 7px;color:#abe4f3;white-space:nowrap}
+.policy-passage{margin:0 0 9px;padding:5px 9px 6px 12px;border-left:2px solid #39878b;line-height:1.65;color:#d1deeb;white-space:pre-wrap}
+.policy-citation,#policy-documents{color:#a4b8ca;font-size:11px}
+.policy-citation summary,#policy-documents summary{color:#a6d5ed;padding:6px 0}
+.policy-citation code{display:block;padding:5px;background:#0c151f;margin-top:5px;font-size:10px;overflow-wrap:anywhere;user-select:all}
+.policy-file{padding:4px 0}
+.lower-grid:has(.policy-hit){align-items:start}

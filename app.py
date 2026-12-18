@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+
 from flask import Flask, jsonify, render_template, request
 
 from data_service import DataService
@@ -78,10 +79,30 @@ def policy_status():
     return jsonify(policy.status())
 
 
+@app.post("/api/policy-search")
+def policy_search():
+    if request.content_length is None or request.content_length > 2048:
+        return jsonify(status="invalid_request", error="Use a JSON request of at most 2048 bytes."), 413
+    try:
+        data = request.get_json(silent=True)
+    except RecursionError:
+        return jsonify(status="invalid_request", error="Provide a flat JSON object."), 400
+    if not isinstance(data, dict) or set(data) != {"query"}:
+        return jsonify(status="invalid_request", error="Provide one search query."), 400
+    try:
+        result = policy.search(data["query"])
+    except ValueError as exc:
+        return jsonify(status="invalid_request", error=str(exc)), 400
+    response = jsonify(result)
+    response.headers["Cache-Control"] = "no-store"
+    return response, 503 if result["status"] == "unavailable" else 200
+
+
 @app.get("/api/system-status")
 def system_status():
     status = risk.configuration(request.args.get("profile"))
-    return jsonify(service.system_status(trigger_available=status["status"] == "ok"))
+    stages = service.system_status(trigger_available=status["status"] == "ok", policy=policy.status())
+    return jsonify(stages)
 
 
 if __name__ == "__main__":

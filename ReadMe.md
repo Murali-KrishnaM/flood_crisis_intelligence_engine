@@ -11,7 +11,7 @@ py -3.10 -S scripts/verify_setup.py baseline
 py -3.10 -S scripts/assets.py verify --scope dashboard
 ```
 
-The second command reports four missing inputs on a fresh clone. Follow the [restoration guide](docs/reproducibility.md) for the `--source` and `--dry-run` commands. Use [setup and deployment](docs/setup_and_deployment.md) to install the 42 locked packages and configure Playwright with a local Chromium cache. The dashboard needs the archived predictions, gauge records, canonical reservoir records and project trigger configuration. Full research acceptance uses all 1,835 assets, including five local policy PDFs. The [offline acceptance procedure](docs/offline_acceptance.md) distinguishes the two scopes.
+The second command reports four missing inputs on a fresh clone. Follow the [restoration guide](docs/reproducibility.md) for the `--source` and `--dry-run` commands. Use [setup and deployment](docs/setup_and_deployment.md) to install the 42 locked packages and configure Playwright with a local Chromium cache. The dashboard needs the archived predictions, gauge records, canonical reservoir records and project trigger configuration. Full research acceptance uses all 1,835 assets, including five local policy PDFs. The [offline acceptance procedure](docs/offline_acceptance.md) covers dashboard, policy search and full regression checks.
 
 ## Run the local demonstration
 
@@ -27,9 +27,20 @@ Open [the dashboard](http://127.0.0.1:5000/) or [the legacy interpretation](http
 
 For the complete regression, restore the full scope and run `.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope full`. To regenerate comparison files, run `.\venv\Scripts\python.exe -W error scripts/regenerate.py --run-id first_review` with a fresh name. Outputs stay in `artifacts/generated/`. See [P0-D results and limitations](docs/P0-D-report.md).
 
+## Search local policy documents
+
+Phase II-A adds an optional **Policy search** panel. With a prepared index, try **Rain gardens** and open **Citation details** to locate the passage in its source PDF. The [search guide](docs/policy_rag.md) covers the five authorized files, separate build-only PDF reader and verification. From the project root, check a prepared snapshot with these commands.
+
+```powershell
+.\venv\Scripts\python.exe scripts/policy_index.py status
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope policy
+```
+
+The reference build indexed 997 of 1,366 pages. Search shows local excerpts and may miss relevant pages. It cannot establish policy currency or verify a claim. The original dashboard remains usable without PDFs or a snapshot. See the [Phase II-A review](docs/Phase-II-A-report.md) and [retrieval results](docs/policy-evaluation.json).
+
 ## What runs
 
-The batch pipeline builds a daily station panel and features with pandas and NumPy. The saved models include logistic regression and XGBoost. Flask reads stored XGBoost scores, evaluates persistence over the full history and serves a local HTML, CSS and JavaScript dashboard. The policy panel inventories local PDFs. The dashboard remains schematic. Live ingestion, geographic overlays in Flask, retrieval, generated explanations and claim verification remain outside this implementation.
+The batch pipeline builds a daily station panel and features with pandas and NumPy. The saved models include logistic regression and XGBoost. Flask reads stored XGBoost scores, evaluates persistence over the full history and serves a local HTML, CSS and JavaScript dashboard. The policy panel inventories local PDFs and can search a verified private snapshot with SQLite FTS5. The dashboard remains schematic. Live ingestion, geographic overlays in Flask, generated answers, Ollama explanations and claim verification remain outside this implementation.
 
 The project file currently selects `phase1_demo_v1`. A score of at least 0.15 for three consecutive observed days activates its research trigger. The `legacy_trigger_v1` profile uses 0.70. Neither profile has operational validation. Inference severity and classifier decisions have their own settings.
 

@@ -102,3 +102,27 @@ New test modules initially failed collection before their implementations existe
 A preliminary smoke helper assumed every API payload was an object. The corrected check handles the reservoir list. A background Flask process launch was blocked by the execution environment. The check was completed with a temporary in-process Werkzeug server and real HTTP requests on an ephemeral loopback port. The historical `test_static_assets` warning came from two unclosed file responses. `7335b12` already contains the fix. No historical test was edited.
 
 The first Git checkout comparison found CRLF in four P0-C CSVs whose approved hashes use LF. After pinning them, a separate checkout with automatic conversion disabled passed 308 cases and failed the full regeneration check. Only `geography.source_registry_sha256` differed in the protocol. Pinning the register's recorded CRLF bytes and validating all five tracked evidence files at preflight resolved the mismatch. The two line-ending regression tests initially failed before this guard was added. The final reruns above use the original expected hashes.
+
+## Phase II-A retrieval and integration · 18 December 2026
+
+Reference system and commands are in [setup](setup_and_deployment.md), [offline acceptance](offline_acceptance.md) and [the search guide](policy_rag.md). The implementation adds 36 tests to the previous 311. Policy acceptance runs a subset of the full suite. Do not add the counts together.
+
+| Check | Observed result |
+|---|---|
+| Before policy changes | 311 passed in 65.53 s with warnings promoted to errors. |
+| Exact published tree | A clean local clone at `b85f47f` used the independent locked environment. A full dry run and restore supplied 1,825 authorized files. Guarded full regression passed 311 in 48.66 s, with zero blocked non-loopback Python socket attempts. `scripts/regenerate.py --run-id phase1_release` verified 43 outputs. All 1,835 inputs still verified and Git status stayed clean. |
+| `venv/Scripts/python -m pytest tests/test_policy_search.py tests/test_policy_service.py -q -W error --tb=short` | 36 passed in 3.73 s. Includes extraction fixtures, overlapping chunks, stale sources, input controls, citation integrity, concurrent requests and markup rendering. |
+| `venv/Scripts/python -m pytest tests -q -W error --tb=short` | 347 passed in 51.93 s. |
+| Guarded policy acceptance | 52 passed locally in 8.79 s and 52 in the separate checkout in 8.95 s. All 4,780 passages resolved, with identical file hashes, ranks and control outcomes. |
+| Guarded full regression | 347 passed locally in 54.54 s and 347 in the separate checkout in 52.57 s. Zero blocked non-loopback Python socket attempts across both scopes. All 1,835 original assets verified afterward. |
+| Minimum data | A separate checkout restored four private dashboard files. Its 16 dashboard checks passed before and after the candidate was applied. The policy scope refused a missing index. |
+| Reader and data recovery | A first build with no installed reader failed without publishing a snapshot. The reviewed external reader rebuilt identical bytes. A repeat build validated the file without duplication. |
+| Local UI and API | A temporary loopback server ran the documented POST example. Chromium at 390 and 1,440 pixels checked all three examples, filenames, citation identity, no match, no panel overflow and unchanged replay date, risk score and trigger. No external page requests or errors were recorded. |
+| Git line endings | A disposable clone with a separate Git index exported the 36 proposed files with both Windows conversion and LF checkout settings. The manifest digest, query digests, page ranks, controls and evaluation record matched in both exports. |
+| Historical baseline and environment | 56 original Git blobs and 32 source records matched. CPython 3.10.10 and 42 reference packages verified. SQLite FTS5 probe, dependency check and compilation passed. |
+
+### Issues reproduced and addressed
+
+The old route inventory expected only GET endpoints. The updated check retains the original nine GET routes and exercises the new POST. Two initial development questions missed their designated pages. Changes to title matching, stop words and searchable word boundaries improved this set. A fixed-line number without an explicit label led to an extra exclusion and a regression test. A malformed request within the size limit initially produced HTTP 500 through JSON recursion. The API now returns 400. An unreadable local snapshot disables search without changing rainfall output.
+
+The initial evaluation command could complete even after a ranking change. The `--check` regression exercises altered ranks and snapshot digests. The independent question set still has two misses. [Query-level results](policy-evaluation.json) retain both. This test record supports local retrieval and traceability only.

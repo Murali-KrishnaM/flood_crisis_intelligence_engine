@@ -1,0 +1,80 @@
+[
+  {
+    "id": "C01",
+    "query": "Cyclone shelters and evacuation plans",
+    "source": "GCC",
+    "page": 58
+  },
+  {
+    "id": "C02",
+    "query": "Why is Chennai susceptible to earthquakes and tsunamis?",
+    "source": "GCC",
+    "page": 131
+  },
+  {
+    "id": "C03",
+    "query": "Which ministries work together on flood insurance?",
+    "source": "NF",
+    "page": 105
+  },
+  {
+    "id": "C04",
+    "query": "Snowmelt and the bursting of landslide dams",
+    "source": "NF",
+    "page": 38
+  },
+  {
+    "id": "C05",
+    "query": "National and state dam safety programmes",
+    "source": "NF",
+    "page": 76
+  },
+  {
+    "id": "C06",
+    "query": "How do detention ponds reduce peak flows?",
+    "source": "NU",
+    "page": 79
+  },
+  {
+    "id": "C07",
+    "query": "Short duration rainfall trends and urban heat islands",
+    "source": "NU",
+    "page": 72
+  },
+  {
+    "id": "C08",
+    "query": "Multi purpose evacuation shelters and rescue equipment",
+    "source": "TN",
+    "page": 109
+  },
+  {
+    "id": "C09",
+    "query": "How does lightning affect livestock and electronic equipment?",
+    "source": "TN",
+    "page": 149
+  },
+  {
+    "id": "C10",
+    "query": "North east monsoon preparedness and clearance of water bodies",
+    "source": "TN",
+    "page": 64
+  },
+  {
+    "id": "C11",
+    "query": "Show the live weather radar for this evening",
+    "source": null,
+    "page": null
+  },
+  {
+    "id": "C12",
+    "query": "What is the next train from Chennai Central?",
+    "source": null,
+    "page": null
+  },
+  {
+    "id": "C13",
+    "query": "Give today's calibrated XGBoost recall",
+    "source": null,
+    "page": null
+  }
+]

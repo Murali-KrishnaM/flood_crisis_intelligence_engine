@@ -1,4 +1,6 @@
-# Phase I architecture
+# CIE architecture
+
+## Phase I rainfall and replay
 
 ```text
 RTFF day records -> daily station panel -> features -> saved XGBoost bundle
@@ -16,7 +18,7 @@ RTFF day records -> daily station panel -> features -> saved XGBoost bundle
 
 Training remains a separate batch job. The model replay CLI reads `rtff_arg_day_records.csv` and the model bundle. Flask reads `model_predictions.csv` and checks model identity and thresholds without running XGBoost. Both consult `scripts/risk_profiles.py`. The archived trigger CSV remains evidence. A missing score resets the count. No date is invented to bridge a gap.
 
-Flask joins historical station and reservoir displays through `DataService`. Those observations do not set the trigger. Reservoir source times are parsed without timezone assumptions. `PolicyService` only lists PDFs. No remote model or document service is required.
+Flask joins historical station and reservoir displays through `DataService`. Those observations do not set the trigger. Reservoir source times are parsed without timezone assumptions. `PolicyService` lists PDFs and independently checks whether local policy search is available. No remote model or document service is required.
 
 See [inference](model_inference.md), [profile selection](trigger_and_replay.md) and [API contracts](flask_api.md).
 
@@ -42,8 +44,20 @@ The three batch entry points write only to newly created directories. The workst
 
 ## Offline restoration and comparison
 
-`scripts/assets.py` and `scripts/asset_schema.py` read [reviewed manifests](../manifests/baseline.json) with the standard library. They run separately from Flask. The dashboard scope checks the four external and two tracked files needed to serve its core data. The full scope also checks historical raw files, policy PDFs, supplementary evidence and the rest of the archived bundle. `scripts/verify_setup.py` independently checks Git history, installation media and the Python runtime.
+`scripts/assets.py` and `scripts/asset_schema.py` read [reviewed manifests](../manifests/baseline.json) with the standard library. Restoration runs separately from Flask. Policy search reuses the read-only catalog and path checks. The dashboard scope checks the four external and two tracked files needed to serve its core data. The full scope also checks historical raw files, policy PDFs, supplementary evidence and the rest of the archived bundle. `scripts/verify_setup.py` independently checks Git history, installation media and the Python runtime.
 
 `scripts/regenerate.py` reuses the original feature pipeline, frozen XGBoost bundle, replay and trigger commands, integrity audit and P0-C experiments. It compares fresh copies with prior records and writes the input and output digests in a private completion record. Neither the application nor the baseline readers are redirected to those outputs.
 
 `scripts/offline_acceptance.py` verifies the requested scope, installs a process-local network guard before importing Flask, and invokes pytest. Chromium uses a local loopback origin. The [runbook](offline_acceptance.md) describes exactly what is covered. The browser's system-status panel remains an availability indicator. Use the standalone verifier for file integrity.
+
+## Phase II-A retrieval
+
+```text
+registered PDFs + reviewed hashes -> isolated reader -> normalized, page-numbered snapshot
+                                                          |
+                               verify PDFs and pages -> in-memory SQLite FTS5
+                                                          |
+                              CLI / Flask PolicyService -> ranked excerpts + citation IDs
+```
+
+The [policy register](../manifests/policy.json) must agree with the asset catalog. Only an explicit CLI build invokes the external local reader. Flask rechecks source bytes and the private snapshot, serializes access to the in-memory index and withholds results on validation failure. It never accepts uploaded documents or reader paths. The dashboard uses a separate POST endpoint and renders excerpts as text. Query handling has no link to the replay date, score calculation or persistence configuration. See [policy retrieval](policy_rag.md) for page exclusions, indexing, evaluation and the remaining limits.

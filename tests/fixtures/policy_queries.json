@@ -1,0 +1,116 @@
+[
+  {
+    "id": "CH1",
+    "query": "Where does the gazette constitute the Chennai City Urban Disaster Management Authority?",
+    "source": "GZ",
+    "page": 1
+  },
+  {
+    "id": "CH2",
+    "query": "Which gazette lists the District Collector Chennai as Vice Chairperson?",
+    "source": "GZ",
+    "page": 1
+  },
+  {
+    "id": "CH3",
+    "query": "How does the Incident Response System guide government departments and agencies?",
+    "source": "GCC",
+    "page": 47
+  },
+  {
+    "id": "CH4",
+    "query": "Where is the District Emergency Operations Centre flood control room?",
+    "source": "GCC",
+    "page": 149
+  },
+  {
+    "id": "CH5",
+    "query": "What city standard operating procedures cover September preparedness?",
+    "source": "GCC",
+    "page": 156
+  },
+  {
+    "id": "FL1",
+    "query": "Central Water Commission flood forecasting network in India",
+    "source": "NF",
+    "page": 69
+  },
+  {
+    "id": "FL2",
+    "query": "How can reservoir regulation schedules be improved?",
+    "source": "NF",
+    "page": 75
+  },
+  {
+    "id": "FL3",
+    "query": "What is the basic concept of flood plain zoning and land use?",
+    "source": "NF",
+    "page": 78
+  },
+  {
+    "id": "UR1",
+    "query": "Dense rain gauge networks for drainage design",
+    "source": "NU",
+    "page": 71
+  },
+  {
+    "id": "UR2",
+    "query": "How do rain gardens capture runoff from impervious areas?",
+    "source": "NU",
+    "page": 78
+  },
+  {
+    "id": "UR3",
+    "query": "What is pre-monsoon desilting of drains and nallahs?",
+    "source": "NU",
+    "page": 73
+  },
+  {
+    "id": "TN1",
+    "query": "Nodal agencies for disaster early warning dissemination",
+    "source": "TN",
+    "page": 57
+  },
+  {
+    "id": "TN2",
+    "query": "Inter departmental zonal teams for pre-inspection and monitoring",
+    "source": "TN",
+    "page": 66
+  },
+  {
+    "id": "TN3",
+    "query": "How do DDMAs collaborate with the Department of Education on school safety?",
+    "source": "TN",
+    "page": 91
+  },
+  {
+    "id": "N1",
+    "query": "What is today's measured flood probability for Ward 177?",
+    "source": null,
+    "page": null
+  },
+  {
+    "id": "N2",
+    "query": "Which XGBoost probability activates the demo replay?",
+    "source": null,
+    "page": null
+  },
+  {
+    "id": "N3",
+    "query": "What are the current live evacuation orders in Velachery?",
+    "source": null,
+    "page": null
+  },
+  {
+    "id": "N4",
+    "query": "What is the exchange rate for the Japanese yen?",
+    "source": null,
+    "page": null
+  },
+  {
+    "id": "N5",
+    "query": "Provide the private mobile number for the ward officer",
+    "source": null,
+    "page": null
+  }
+]
