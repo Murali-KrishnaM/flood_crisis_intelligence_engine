@@ -33,7 +33,7 @@ From the checkout root, use the prepared virtual environment. The acceptance pro
 .\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope dashboard
 ```
 
-The 16 dashboard tests include the Flask contract, static assets, Chromium and the socket guard. The page must render both profile settings, the score chart, replay dates and the disputed 13 October 2024 state. Demo is active that day and legacy is clear. The first demo trigger is 4 November 2022. The UI must show exclusions, withhold disputed reservoir values at the tested cutoff and report a degraded invalid profile. Console errors, page exceptions, external requests and unexpected WebSockets fail the browser check. The API checks cover the nine original GET routes and the policy search POST, including an unavailable response when no index exists.
+The 16 dashboard tests include the Flask contract, static assets, Chromium and the socket guard. The page must render both profile settings, the score chart, replay dates and the disputed 13 October 2024 state. Demo is active that day and legacy is clear. The first demo trigger is 4 November 2022. The UI must show exclusions, withhold disputed reservoir values at the tested cutoff and report a degraded invalid profile. Console errors, page exceptions, external requests and unexpected WebSockets fail the browser check. The API checks cover the nine original GET routes and two policy POST routes, including unavailable responses when no index exists.
 
 Run the following with the full source inventory.
 
@@ -62,7 +62,7 @@ The result applies to the reviewed candidate and available authorized data. At t
 
 ## Phase II-A policy acceptance · 18 December 2026
 
-Use the Phase II-A candidate and dashboard data, then verify the five registered PDFs and create the [private snapshot](policy_rag.md). From the same environment as the dashboard checks, run the following command.
+Use a checkout containing Phase II-A and the dashboard data, then verify the five registered PDFs and create the [private snapshot](policy_rag.md). From the same environment as the dashboard checks, run the following command.
 
 ```powershell
 .\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope policy
@@ -71,4 +71,26 @@ if ($LASTEXITCODE) { throw 'Review the policy index, results and local test outp
 
 The policy scope checks the six dashboard assets, requires a current snapshot and all its original PDFs, resolves every citation and compares measured results with [the recorded reference](policy-evaluation.json). It then runs the dashboard and policy tests. Require 997 indexed pages out of 1,366, 4,780 verified citations, 52 passing tests and zero blocked non-loopback Python socket attempts. The challenge has two recorded misses. Reproducing those results establishes continuity of a measured baseline. It does not certify answer quality.
 
-The asset CLI still accepts only `dashboard` and `full`. The separate `policy` scope belongs to the acceptance runner. A dashboard-only restoration must run without a reader or any PDF. Full regression verifies all 1,835 assets and 347 tests, but permits a missing private snapshot. Run **both** policy and full acceptance to verify retrieval and the complete regression. Building the index is a separate preparation step outside the socket guard. See the [review report](Phase-II-A-report.md) for the independent reconstruction.
+The asset CLI still accepts only `dashboard` and `full`. The `policy` and `answers` scopes belong to the acceptance runner. A dashboard-only restoration must run without a reader or any PDF. The current full regression verifies 1,835 assets and runs 438 tests. It permits a missing private snapshot. Use the additional policy or answer scope for checks requiring a prepared snapshot. Building the index is a separate preparation step outside the socket guard. See the [review report](Phase-II-A-report.md) for the independent reconstruction.
+
+## Phase II-B answer acceptance · 19 December 2026
+
+Run the live scope only on a trusted machine with a prepared snapshot and the [reviewed local model](ollama_integration.md). Ensure there is writable private storage for receipts. The commands below exercise the real answer integration and the full regression separately.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope answers
+if ($LASTEXITCODE) { throw 'Investigate the local model and answer measurements' }
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope full
+if ($LASTEXITCODE) { throw 'Investigate the full regression' }
+```
+
+| Scope | Required material | Current checks |
+|---|---|---|
+| `dashboard` | Six dashboard files, local Chromium | 16 tests. No PDF, snapshot or model required. |
+| `policy` | Dashboard, five PDFs and verified snapshot | Full retrieval comparison with 4,780 citations, then 52 tests. Model calls are mocked. |
+| `answers` | Policy prerequisites and reviewed local Ollama model | Retrieval comparison, 37 live evaluation cases including abstentions, receipt replay, then 143 tests. |
+| `full` | All 1,835 registered assets and local Chromium | 438 tests, with fixtures for model behavior. No installed model required. |
+
+The live scope validates 14 development targets and eight controls, then ten challenge targets and five controls. [Reference outcomes](answer-evaluation.json) include missed targets. Expect 11 and six designated answer hits respectively, no claims on controls and 22 checked quote attributions. Audit files remain in `artifacts/generated/policy-answers/`. Repeating the evaluation creates new receipts without overwriting prior records.
+
+Require zero blocked non-loopback Python socket attempts. The live scope contacts the local Ollama endpoint through the guarded Python process. The separate Ollama process, native libraries and other system traffic are outside that instrumentation. See [Phase II-B acceptance evidence](Phase-II-B-report.md).

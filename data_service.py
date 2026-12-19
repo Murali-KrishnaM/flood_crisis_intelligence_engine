@@ -234,8 +234,8 @@ class DataService:
                 {"name": "Persistence trigger", "state": "ONLINE" if trigger_available else "DEGRADED"},
                 {"name": "Policy corpus", "state": policy["corpus_state"]},
                 {"name": "Policy search", "state": policy["retrieval_state"]},
-                {"name": "Local LLM", "state": "PENDING"},
-                {"name": "Evidence verification", "state": "PENDING"},
+                {"name": "Local LLM", "state": policy.get("llm_state", "PENDING")},
+                {"name": "Quote checks", "state": policy.get("verification_state", "PENDING")},
             ]
         }
 

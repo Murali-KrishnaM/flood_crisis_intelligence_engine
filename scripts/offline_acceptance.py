@@ -1,4 +1,4 @@
-"""Run dashboard, policy or full regression checks under a process-local Python socket guard."""
+"""Run dashboard, policy, live answer or full regression checks under a local socket guard."""
 
 from __future__ import annotations
 
@@ -43,7 +43,9 @@ class NetworkGuard:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scope", choices=["dashboard", "policy", "full"], default="dashboard")
+    parser.add_argument(
+        "--scope", choices=["dashboard", "policy", "answers", "full"], default="dashboard"
+    )
     args = parser.parse_args(argv)
     guard = NetworkGuard()
     sys.addaudithook(guard)
@@ -55,10 +57,15 @@ def main(argv=None) -> int:
     status = assets.main(["verify", "--scope", "full" if args.scope == "full" else "dashboard"])
     if status:
         return status
-    if args.scope == "policy":
+    if args.scope in {"policy", "answers"}:
         from scripts import policy_index
 
         if policy_index.main(["evaluate", "--check"]):
+            return 1
+    if args.scope == "answers":
+        from scripts import policy_answer_eval
+
+        if policy_answer_eval.main(["--check"]):
             return 1
     import pytest
 
@@ -67,8 +74,15 @@ def main(argv=None) -> int:
         if args.scope == "full"
         else ["tests/test_dashboard.py", "tests/test_dashboard_profiles.py", "tests/test_offline.py"]
     )
-    if args.scope == "policy":
+    if args.scope in {"policy", "answers"}:
         targets += ["tests/test_policy_search.py", "tests/test_policy_service.py"]
+    if args.scope == "answers":
+        targets += [
+            "tests/test_policy_answers.py",
+            "tests/test_policy_claims.py",
+            "tests/test_policy_ollama.py",
+            "tests/test_policy_answer_eval.py",
+        ]
     result = pytest.main(["-q", "-W", "error", "--tb=short", *(str(ROOT / t) for t in targets)])
     print(f"Blocked non-loopback Python socket attempts: {len(guard.blocked)}")
     if guard.blocked:

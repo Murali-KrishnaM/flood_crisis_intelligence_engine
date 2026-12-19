@@ -126,3 +126,41 @@ Reference system and commands are in [setup](setup_and_deployment.md), [offline 
 The old route inventory expected only GET endpoints. The updated check retains the original nine GET routes and exercises the new POST. Two initial development questions missed their designated pages. Changes to title matching, stop words and searchable word boundaries improved this set. A fixed-line number without an explicit label led to an extra exclusion and a regression test. A malformed request within the size limit initially produced HTTP 500 through JSON recursion. The API now returns 400. An unreadable local snapshot disables search without changing rainfall output.
 
 The initial evaluation command could complete even after a ranking change. The `--check` regression exercises altered ranks and snapshot digests. The independent question set still has two misses. [Query-level results](policy-evaluation.json) retain both. This test record supports local retrieval and traceability only.
+
+## Phase II-B verification · 18–19 December 2026
+
+Start from an authorized [local installation](setup_and_deployment.md). Use the [offline runbook](offline_acceptance.md) to select prerequisites. From PowerShell in the repository root, the following were the final test commands.
+
+```powershell
+$python = '.\venv\Scripts\python.exe'
+& $python -m pytest -q -W error --tb=short tests/test_policy_answers.py tests/test_policy_answer_eval.py tests/test_policy_claims.py tests/test_policy_ollama.py
+& $python -m pytest tests -q -W error --tb=short
+& $python -W error scripts/offline_acceptance.py --scope dashboard
+& $python -W error scripts/offline_acceptance.py --scope policy
+& $python -W error scripts/offline_acceptance.py --scope answers
+& $python -W error scripts/offline_acceptance.py --scope full
+& $python -S scripts/assets.py verify
+```
+
+| Check | Result |
+|---|---|
+| Approved Phase II-A before changes | 52 guarded policy tests in 9.18 s and 347 guarded full tests in 50.86 s. All 1,835 assets matched. |
+| Focused tests | 91 cases in 1.70 s. Covers bounded loopback HTTP, changed model and PDF identities, tampering, selection schema, conflicting sources, abstention, private storage, API behavior and reproducible evaluation. |
+| Direct complete regression | 438 passed in 52.70 s with warnings as errors. |
+| Guarded dashboard and policy | 16 passed in 7.00 s and 52 in 9.25 s. The independent checkout also passed 16 with only four restored private files before and after adding Phase II-B. |
+| Guarded live answers | 143 passed in 10.50 s locally and 143 in 11.01 s in the independent checkout. These are pytest times. The 37 live cases and receipt checks ran first. |
+| Guarded full regression | 438 passed in 52.05 s locally and 438 in 56.19 s in the independent checkout. All four guarded scopes recorded zero blocked non-loopback Python socket attempts. |
+| Independent restoration | A local clone at `d82e799` used a separately prepared venv with 42 verified packages and local Chromium. The working tree and the clone used identical candidate code, tests and fixtures. Four dashboard inputs and 1,821 additional files restored. Missing snapshot and missing reader checks failed as expected. The separate reader rebuilt an identical snapshot. |
+| Model and evidence | Ollama 0.40.23 and 0.40.24 reproduced the same decisions and quote IDs. All 22 quote hashes and normalized page hashes matched after re-extraction from 20 PDF pages. A second reader matched 21 ignoring whitespace and case. The remaining difference was a line-break hyphen confirmed on TN page 72. |
+| API and browser | Real loopback HTTP and PowerShell examples passed. All three question examples, the full question, wrapped citations, audit details, mode changes, stale response rejection, refusal of a live request and unchanged replay state passed at 390 and 1,440 pixels. Zero unexpected external page requests or console errors. |
+| Preservation | `scripts/regenerate.py --run-id phase2b_final` in the isolated checkout verified 43 outputs. All 1,835 assets still verified. The historical checks matched 56 original Git blobs and 32 source records. |
+| Quality | Python compilation, dependency consistency, environment verification, Ruff lint on changed Python and formatting checks on 13 policy and acceptance files passed. |
+
+### Failures and limitations
+
+- The first real model load exceeded a 45-second socket timeout. The request returned no answer. A warm synthetic check selected the correct statement and declined an unrelated question. The client now uses a 120-second chat socket timeout and two seconds for local metadata. A later cold selection and replay passed.
+- The first prompt over-abstained and suggested a same-source conflict. Validation rejected the conflict. Revised instructions improved development results. The challenge retained a weak, well-formed selection as a recorded abstention, distinct from a service failure. [Detailed results](claim_verification.md) identify the misses.
+- The original runtime check rejected Ollama 0.40.24 after the local update. A comparison showed identical corpus, model digest, outcomes and claim IDs. Both builds now have their own reviewed measurement digest. Unreviewed versions and changed selections fail strict comparison.
+- A receipt from the early prompt failed replay after the prompt changed. A matching final-prompt receipt from 0.40.23 replayed under 0.40.24 with no model call. A wrong question failed as required. Technical diagnostics withhold raw questions and output.
+- A browser test changed a synthetic PDF with the panel open. The API correctly withheld results, but the badge still showed `READY`. The updated panel showed `RECHECK`, cleared claims and the receipt, and recovered after restoration. A separate model outage left search available. The same test exercised both failure paths without a page reload.
+- Synthetic conflict and failure tests validate software behavior. They cannot establish real-world conflict detection, legal authority or independent semantic agreement. The live evaluation is local to the reviewed environment.

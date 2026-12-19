@@ -129,13 +129,28 @@ def test_only_bounded_json_post(document):
     assert client.post("/api/policy-search", json={"query": "x" * 2049}).status_code == 413
 
 
-def test_untrusted_markup_stays_text_on_a_narrow_screen(document):
+def test_untrusted_markup_stays_text_on_a_narrow_screen(document, monkeypatch):
     import threading
 
     from playwright.sync_api import expect, sync_playwright
     from werkzeug.serving import make_server
 
+    from scripts import policy_ollama as client
+    from scripts.policy_corpus import digest
+
     ready(document)
+    calls = []
+
+    def select(question, items):
+        calls.append(question)
+        return {"decision": "answer", "ids": [1]}, {
+            "model": client.MODEL,
+            "digest": client.MODEL_DIGEST,
+            "version": "0.40.23",
+            "request_sha256": digest(client.request_body(question, items)),
+        }
+
+    monkeypatch.setattr(client, "select", select)
     server = make_server("127.0.0.1", 0, app.app, threaded=True)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -167,6 +182,58 @@ def test_untrusted_markup_stays_text_on_a_narrow_screen(document):
             )
             page.locator("#policy-query").fill("new query")
             expect(page.locator(".policy-hit")).to_have_count(0)
+            assert not calls
+            page.locator("#policy-mode-answer").click(timeout=2500)
+            expect(page.locator("#policy-mode-answer")).to_have_attribute("aria-pressed", "true")
+            page.locator("#policy-query").fill("What do rain gardens capture?")
+            page.locator("#policy-query").press("Enter")
+            expect(page.locator(".answer-question")).to_have_text("What do rain gardens capture?")
+            expect(page.locator(".answer-quote")).to_have_text(
+                "The neighbourhood rain gardens capture runoff."
+            )
+            expect(page.locator(".answer-source")).to_contain_text("PDF p. 1")
+            expect(page.locator(".answer-claim")).to_contain_text("Supported")
+            expect(page.locator(".answer-receipt")).to_contain_text("Audit ID")
+            assert len(calls) == 1 and page.evaluate("window.injected") is None
+            page.locator(".answer-receipt summary").click()
+            assert page.locator(".policy-panel").evaluate("(p)=>p.scrollWidth <= p.clientWidth")
+            page.locator("#policy-query").fill("Where should I go now?")
+            expect(page.locator(".answer-claim")).to_have_count(0)
+            page.locator("#policy-query").press("Enter")
+            expect(page.locator("#policy-feedback")).to_contain_text("cannot supply live information")
+            assert len(calls) == 1
+            # Check the same open panel after losing, then restoring, the synthetic evidence.
+            root, _, entry = document
+            pdf = root / entry.path
+            original = pdf.read_bytes()
+            pdf.write_bytes(original.replace(b"sample", b"broken"))
+            page.locator("#policy-query").fill("What do rain gardens capture?")
+            page.locator("#policy-query").press("Enter")
+            expect(page.locator("#policy-feedback")).to_contain_text("snapshot is unavailable")
+            expect(page.locator("#policy-chip")).to_have_text("RECHECK")
+            expect(page.locator("#policy-chip")).to_have_attribute("data-state", "DEGRADED")
+            expect(page.locator(".answer-receipt, .answer-claim")).to_have_count(0)
+            assert len(calls) == 1
+            pdf.write_bytes(original)
+            page.locator("#policy-query").press("Enter")
+            expect(page.locator(".answer-claim")).to_have_count(1)
+            expect(page.locator("#policy-chip")).to_have_text("READY")
+            expect(page.locator("#policy-chip")).to_have_attribute("data-state", "READY")
+            assert len(calls) == 2
+
+            def offline(*_):
+                raise client.ModelError("service_unavailable")
+
+            monkeypatch.setattr(client, "select", offline)
+            page.locator("#policy-query").press("Enter")
+            expect(page.locator("#policy-feedback")).to_contain_text("Ollama service is unavailable")
+            expect(page.locator("#policy-chip")).to_have_text("READY")
+            expect(page.locator(".answer-receipt, .answer-claim")).to_have_count(0)
+            page.locator("#policy-mode-search").click()
+            expect(page.locator(".answer-receipt")).to_have_count(0)
+            expect(page.locator("#policy-search button[type=submit]")).to_have_text("Search")
+            page.locator(".policy-examples button").first.click()
+            expect(page.locator("#policy-results blockquote")).to_have_text(CONTENT)
             browser.close()
     finally:
         server.shutdown()

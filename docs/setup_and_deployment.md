@@ -57,7 +57,7 @@ if ($LASTEXITCODE) { throw 'Verify the dashboard inputs first' }
 .\venv\Scripts\python.exe app.py
 ```
 
-Open [the loopback dashboard](http://127.0.0.1:5000/). Stop Flask with Ctrl+C. Credentials, an external API, an Ollama process and a live GIS service are unnecessary. Only the local development server was tested. Public deployment, production hardening and operational warning use remain outside this acceptance.
+Open [the loopback dashboard](http://127.0.0.1:5000/). Stop Flask with Ctrl+C. Base replay and page search need no credentials, external API, Ollama process or live GIS service. Only the local development server was tested. Public deployment, production hardening and operational warning use remain outside this acceptance.
 
 ## Research dependencies
 
@@ -74,3 +74,13 @@ Phase II-A keeps the base runtime and wheel lock unchanged. Search uses Python's
 First-time extraction uses a separately provisioned local Python interpreter with `pypdfium2==5.13.0` in isolated mode. The acceptance machine already had this reader under CPython 3.12.14. The 42-wheel installation does not supply it. The worker verifies the binding version and the caller compares the extracted page digests with the reviewed register. The external interpreter and native reader binaries are outside the project wheel lock. No reader, embeddings, Ollama process or online service is needed for the dashboard to query an already verified snapshot.
 
 Follow the [private build and recovery guide](policy_rag.md) before running [policy acceptance](offline_acceptance.md). Keep the search application on the local loopback interface. No authentication, multi-user access control or public hosting has been validated.
+
+## Optional policy answers
+
+Phase II-B uses the Python standard library to call a separately installed local Ollama service. The reference machine already held `dolphin3:8b`. The command below checks the snapshot and local model without submitting a question. It does not install or download anything.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/policy_answer.py status
+```
+
+Use the [model identity, setup and troubleshooting guide](ollama_integration.md) for the reviewed digest, server versions and example. Provide writable private storage with hard-link support under `artifacts/generated/policy-answers/`. The directory is created on the first successful answer or abstention. The dashboard, search checks and ordinary pytest suite need no running model. The explicit `answers` acceptance scope does. Separate approved media are required to reproduce the reader, service and model on a disconnected machine. They are outside the Python lock.

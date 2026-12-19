@@ -48,8 +48,11 @@ def test_all_flask_routes_on_frozen_data(monkeypatch):
     digest = expected["artifacts"]["Datasets/processed/model_predictions.csv"]["sha256"]
     routes = [r for r in app.url_map.iter_rules() if r.rule.startswith("/api/")]
     paths = {r.rule for r in routes if "GET" in r.methods}
-    assert {r.rule for r in routes if "POST" in r.methods} == {"/api/policy-search"}
-    assert len(routes) == 10
+    assert {r.rule for r in routes if "POST" in r.methods} == {
+        "/api/policy-search",
+        "/api/policy-answer",
+    }
+    assert len(routes) == 11
     api = {}
     for route in sorted(paths):
         with client.get(route) as response:
@@ -72,12 +75,17 @@ def test_all_flask_routes_on_frozen_data(monkeypatch):
         p.name for p in folder.rglob("*.pdf")
     )
     assert policy["corpus_state"] == ("READY" if policy["documents"] else "PENDING")
-    assert policy["llm_state"] == policy["verification_state"] == "PENDING"
+    assert policy["llm_state"] == ("ON_DEMAND" if policy["index"] else "PENDING")
+    assert policy["verification_state"] == policy["retrieval_state"]
+    assert api["system-status"]["stages"][-1]["state"] == policy["verification_state"]
+    assert client.post("/api/policy-answer", json={"question": ""}).status_code == 400
     assert policy["retrieval_state"] == api["system-status"]["stages"][4]["state"]
     response = client.post("/api/policy-search", json={"query": "rain gardens"})
     if policy["index"] is None:
         assert policy["retrieval_state"] == "PENDING"
         assert response.status_code == 503 and response.json["hits"] == []
+        answer = client.post("/api/policy-answer", json={"question": "rain gardens"})
+        assert answer.status_code == 503 and answer.json["claims"] == []
     else:
         assert policy["retrieval_state"] == "READY" and policy["index"]["documents"] == 5
         assert response.status_code == 200 and response.json["status"] == "matched"

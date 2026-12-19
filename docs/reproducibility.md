@@ -1,4 +1,4 @@
-# Reproduce the preserved Phase I results and local policy search
+# Reproduce the preserved results, policy search and local answers
 
 Use a trusted full checkout containing P0-D, the [Windows setup](setup_and_deployment.md) and authorized local data. A source checkout supplies the code and ten repository assets. Access to the other 1,825 files must come from the data custodian. The tool does no acquisition. SHA-256 confirms a byte match with the local reference, without establishing original authorship, measurement accuracy or permission to redistribute.
 
@@ -133,3 +133,16 @@ if ($LASTEXITCODE) { throw 'Review policy evidence before using the results' }
 ```
 
 The [reference record](policy-evaluation.json) contains the register and snapshot hashes, digest per document, query file digests with LF endings, page ranks and control outcomes. Two Windows builds produced identical snapshot bytes and measurements. The `generation` value identifies the canonical snapshot content, while `page_snapshot_sha256` hashes the serialized file. Phase I regeneration and its 43 output hashes remain independent of this procedure.
+
+## Reproduce Phase II-B
+
+Two checks answer different questions. Receipt replay checks a saved selection against the same evidence without inference. The live evaluation makes fresh selections through the [local model](ollama_integration.md) and compares them with the [recorded results](answer-evaluation.json). The reference model, prompt, generation options, source generation, question-set digests and measured case results must match.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/policy_answer_eval.py --check
+if ($LASTEXITCODE) { throw 'Investigate model identity, prompt, source or answer changes' }
+```
+
+`--check` verifies the SHA-256 of the complete canonical measurement for the running server version and compares each case with the reviewed outcomes. The verification record preserves the original 0.40.23 measurement. The independently remeasured 0.40.24 results differed only by the runtime version. Each has a separate digest. Matching aggregate counts alone cannot hide a changed claim ID. Fixture hashes use LF endings. The comparison excludes per-run timestamps and receipt IDs.
+
+The [receipt procedure](claim_verification.md) requires the exact question and audit ID. A changed prompt can invalidate old receipts even when search has the same snapshot. Use the corresponding historical source checkout and matching private files for historical verification. Never re-sign an edited receipt or replace a measured reference just to make acceptance pass. Keep receipts private. The tests of historical rainfall, scores and replay remain independent of live model selection.

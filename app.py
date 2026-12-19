@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+from functools import partial
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
@@ -7,6 +9,7 @@ from flask import Flask, jsonify, render_template, request
 from data_service import DataService
 from policy_service import PolicyService
 from risk_engine import RiskEngine
+from scripts.policy_answer import answer
 from scripts.reservoir_quality import parse_cutoff
 
 ROOT = Path(__file__).resolve().parent
@@ -79,23 +82,38 @@ def policy_status():
     return jsonify(policy.status())
 
 
-@app.post("/api/policy-search")
-def policy_search():
+def _single_field(pairs):
+    if len(pairs) != 1:
+        raise ValueError("Expected one field")
+    return dict(pairs)
+
+
+def _policy_response(field, operation):
     if request.content_length is None or request.content_length > 2048:
         return jsonify(status="invalid_request", error="Use a JSON request of at most 2048 bytes."), 413
     try:
-        data = request.get_json(silent=True)
-    except RecursionError:
-        return jsonify(status="invalid_request", error="Provide a flat JSON object."), 400
-    if not isinstance(data, dict) or set(data) != {"query"}:
-        return jsonify(status="invalid_request", error="Provide one search query."), 400
+        data = json.loads(request.get_data(), object_pairs_hook=_single_field) if request.is_json else None
+    except (ValueError, RecursionError):
+        data = None
+    if not isinstance(data, dict) or not isinstance(data.get(field), str):
+        return jsonify(status="invalid_request", error=f"Provide one {field} in a JSON object."), 400
     try:
-        result = policy.search(data["query"])
+        result = operation(data[field])
     except ValueError as exc:
         return jsonify(status="invalid_request", error=str(exc)), 400
     response = jsonify(result)
     response.headers["Cache-Control"] = "no-store"
     return response, 503 if result["status"] == "unavailable" else 200
+
+
+@app.post("/api/policy-search")
+def policy_search():
+    return _policy_response("query", policy.search)
+
+
+@app.post("/api/policy-answer")
+def policy_answer():
+    return _policy_response("question", partial(answer, policy))
 
 
 @app.get("/api/system-status")

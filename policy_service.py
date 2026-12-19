@@ -81,8 +81,8 @@ class PolicyService:
                 "corpus_state": corpus,
                 "retrieval_state": state,
                 "index": self._index.summary if self._index else None,
-                "llm_state": "PENDING",
-                "verification_state": "PENDING",
+                "llm_state": "ON_DEMAND" if state == "READY" else "PENDING",
+                "verification_state": state,
                 "documents": docs,
                 "notice": NOTICES[state],
             }

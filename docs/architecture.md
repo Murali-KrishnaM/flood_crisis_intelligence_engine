@@ -61,3 +61,19 @@ registered PDFs + reviewed hashes -> isolated reader -> normalized, page-numbere
 ```
 
 The [policy register](../manifests/policy.json) must agree with the asset catalog. Only an explicit CLI build invokes the external local reader. Flask rechecks source bytes and the private snapshot, serializes access to the in-memory index and withholds results on validation failure. It never accepts uploaded documents or reader paths. The dashboard uses a separate POST endpoint and renders excerpts as text. Query handling has no link to the replay date, score calculation or persistence configuration. See [policy retrieval](policy_rag.md) for page exclusions, indexing, evaluation and the remaining limits.
+
+## Phase II-B answer path
+
+```text
+Question -> scope checks -> verified search -> eligible source statements
+                                                         |
+                                               local Ollama selector
+                                                         |
+                  repeat search -> check IDs, exact text, offsets and hashes
+                                                         |
+                  private receipt -> verified read-back -> Flask or CLI result
+```
+
+`scripts/policy_answer.py` coordinates retrieval, local inference and release. `scripts/policy_ollama.py` accepts only structured ID selections. `scripts/policy_claims.py` builds candidates and checks attribution against freshly retrieved passages. `scripts/policy_audit.py` stores a digest-addressed record. `scripts/policy_answer_eval.py` reruns case sets and replays their receipts.
+
+The model has a single non-queuing inference slot per application process. No service index lock is held while the model runs. The same question is retrieved again after inference to detect changes before release. Dashboard status makes no model call. Ordinary page search, the stored risk model and replay remain independent. See [Ollama integration](ollama_integration.md) and [evidence checks](claim_verification.md).

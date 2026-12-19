@@ -88,9 +88,13 @@
 
 <section class="lower-grid">
   <article class="panel policy-panel">
-    <div class="panel-head"><span>Policy search</span><span class="chip" id="policy-chip">Checking</span></div>
+    <div class="panel-head"><span>Policy evidence</span><span class="chip" id="policy-chip">Checking</span></div>
     <div id="policy-body">
       <p id="policy-coverage"></p>
+      <div id="policy-modes" role="group" aria-label="Policy tools" hidden>
+        <button type="button" id="policy-mode-search" aria-pressed="true">Search pages</button>
+        <button type="button" id="policy-mode-answer" aria-pressed="false">Ask locally</button>
+      </div>
       <form id="policy-search" role="search" hidden>
         <div class="policy-field">
           <input id="policy-query" type="search" aria-label="Search local policy documents"

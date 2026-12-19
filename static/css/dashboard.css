@@ -45,3 +45,19 @@
 .policy-citation code{display:block;padding:5px;background:#0c151f;margin-top:5px;font-size:10px;overflow-wrap:anywhere;user-select:all}
 .policy-file{padding:4px 0}
 .lower-grid:has(.policy-hit){align-items:start}
+#policy-modes:not([hidden]){display:inline-flex;gap:3px;padding:3px;margin-top:9px;background:#091622;border:1px solid var(--line);border-radius:8px}
+#policy-modes button{font-weight:600;padding:6px 12px;border:0;color:#a6bdd0;background:transparent}
+#policy-modes button[aria-pressed=true]{background:#19394f;color:#bce9fa}
+#policy-modes button:hover{color:#fff}
+.policy-field button:disabled{cursor:wait;opacity:.66}
+#policy-modes:has(#policy-mode-answer[aria-pressed=true]) + form .policy-examples button{text-align:left;line-height:1.45;width:100%;padding:6px 9px}
+.lower-grid:has(.answer-panel){align-items:start}
+#policy-body:has(.answer-panel) .policy-examples{display:none}
+.answer-question{color:#d4e5f4;font-weight:600;line-height:1.5;padding-top:7px}
+.answer-claim{margin:10px 0 0;border:1px solid #294159;background:#0c1824;border-radius:8px;padding:11px 12px}
+.answer-label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#c5d8eb;font-weight:650;flex-wrap:wrap}
+.answer-label span{color:var(--green);font-weight:500;font-size:11px}
+.answer-quote{font-size:13px;line-height:1.65;margin:10px 0;padding:0 0 0 10px;border-left:2px solid var(--cyan);color:#e3edf8}
+.answer-source{color:#acc4d9;font-size:11px;line-height:1.5}
+.answer-receipt{margin:10px 0 0;border-top:1px solid var(--line);padding-top:5px}
+.stage-state.on_demand,.state-on_demand{color:#a6d5ed}

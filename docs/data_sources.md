@@ -45,3 +45,7 @@ The [policy register](../manifests/policy.json) identifies the five restricted f
 | TN | Tamil Nadu, State Disaster Management Perspective Plan 2018–2030 | 3 | 202 |
 
 **Conflicting metadata.** The local GCC filename `Perspective Plan 2018-2030.pdf` differs from the year on PDF pages 1 and 3. Citations use the document title and carry the unchanged filename separately. A different file contains the state plan. Document identity and page counts are supported by the local copies. Currency, supersession, applicability, original acquisition dates and rights to distribute remain unverified. The [retrieval guide](policy_rag.md) records exclusions and coverage.
+
+## Phase II-B source boundary
+
+The answer path uses the same five reviewed documents and the same normalized snapshot as search. The local model only selects numbered statements. It supplies no additional source evidence. The [answer evaluation](answer-evaluation.json) uses privately checked PDF locators from the [development](../tests/fixtures/policy_answers.json) and [challenge](../tests/fixtures/policy_answer_challenge.json) question sets. No new remote data, government source, model training data or rainfall observation was collected.

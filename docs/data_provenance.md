@@ -56,3 +56,9 @@ A `restricted` entry requires an authorized local copy. This access label expres
 Follow a result from its source ID and PDF page to the [registered relative path and SHA-256](../manifests/policy.json). The register agrees with [the restoration catalog](../manifests/assets.csv). A second extraction from the same five files reproduced the reviewed per-document page digests. The [evaluation record](policy-evaluation.json) carries both corpus fingerprints and query-set hashes without PDF text.
 
 `scripts/policy_index.py cite <chunk_id>` resolves the current passage with its source and content hashes. Compare the excerpt with the normalized page at `[start, end)` and the original PDF at its one-based page number. Normalization can lose layout. A match establishes passage identity. Authority, dates of validity and the truth of individual claims require separate evidence. See [retrieval and recovery](policy_rag.md).
+
+## Phase II-B answer records · 19 December 2026
+
+Each selected statement carries a claim ID, its original chunk ID, full PDF and page digests, passage and quote digests and normalized quote offsets. The [answer record](claim_verification.md) binds the question digest, ordered retrieval IDs, model request digest, model identity, selection and UTC verification time to that source evidence. Replaying a receipt rechecks the original selection against current verified files. A different question, source snapshot or incompatible selection prompt fails the comparison.
+
+The [evaluation record](answer-evaluation.json) contains fixed case IDs, quote locations, outcomes and a review of answer relevance. It excludes actual PDF text. The model-selection time and the document's effective date are different facts. Effective dates remain unverified.

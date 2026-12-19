@@ -87,3 +87,19 @@ A PDF name alone can misidentify a plan and a data file can change after extract
 ## II-A03 · 2026-12-18 · Separate search from the risk and answer paths
 
 A historical replay date supplies no evidence that a policy was effective on that day. `policy_service.py`, `app.py` and `static/js/policy.js` expose search as an independent local POST with bounded input, no-store responses and inspectable passages. The existing dashboard runs without an index. Automatic policy advice tied to a trigger would mix evidence categories and imply applicability that has not been established. Generation and independent verification stay pending. Reconsider only with explicit claim provenance, date and applicability checks and a separate assessment of grounded answers.
+
+## II-B01 · 2026-12-19 · Use structured quotation selection for local answers
+
+The approved search supplies source spans but leaves the choice of supporting facts to the reader. `scripts/policy_ollama.py` asks the existing `dolphin3:8b` model to select IDs. `scripts/policy_claims.py` and `scripts/policy_answer.py` assemble exact quotations and check attribution against a fresh retrieval. This advances II-A03 without connecting the model to a trigger. Free-form paraphrases would need independent semantic validation. A model-generated statement can introduce a changed number, location or qualification. The chosen method limits that risk at the cost of incomplete explanations, headings and sensitivity to wording. Consider broader synthesis after a separate grounded-answer and applicability study.
+
+## II-B02 · 2026-12-19 · Check the model locally on demand
+
+The installed model differs from the historical project notes. The client uses the local tag and exact digest observed on the review system. A fixed loopback HTTP client avoids extra Python dependencies, cloud endpoints, automatic model acquisition and alias substitution. The dashboard remains usable without the service. Cold starts can be slow and inference is serialized within a process. Another model requires a documented identity change and fresh validation. A runtime update requires a recorded comparison before strict acceptance. Two independently measured runtime digests preserve the 0.40.23 and 0.40.24 results.
+
+## II-B03 · 2026-12-19 · Require a private receipt before releasing a result
+
+Plain question and document logs would duplicate restricted text. `scripts/policy_audit.py` records a question digest, generation, source and selection IDs, model request digest, checks and UTC timestamp. Exclusive links preserve prior receipts. Replaying a saved selection avoids a second inference. A failed audit prevents release. Hashes can still reveal predictable inputs and storage grows with use. A change to storage, retention or authenticity guarantees requires an explicit review of access and evidence preservation.
+
+## II-B04 · 2026-12-19 · Distinguish retrieval, answer selection and relevance
+
+Page recall can remain unchanged when a model selects the wrong fact. `scripts/policy_answer_eval.py` compares designated source spans, leading quotations, control abstentions and complete outcomes. The [record](docs/answer-evaluation.json) separately identifies partial answers and alternate relevant spans. A well-formed selection failing the overlap check is an abstention. Invalid output or missing infrastructure fails acceptance. Preserve these cases as a regression reference. A larger independently judged set is needed before drawing broader quality conclusions.

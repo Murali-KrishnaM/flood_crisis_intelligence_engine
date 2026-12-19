@@ -1,0 +1,732 @@
+{
+  "checked_on": "2026-12-18",
+  "phase": "Phase II-B",
+  "base": "d82e799b85e98e23b09e90b3ddc18f99dd9a629b",
+  "method": "One designated span or listed alternatives per answerable question. A hit requires containment in a selected quote on the designated PDF page. Control cases require no claims.",
+  "selection": {
+    "prompt_sha256": "3bdf98672ff23f8c6e7e5811229198a6794a7ef640b3dd059962c5a487db1844",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096,
+      "num_predict": 96
+    }
+  },
+  "measured": {
+    "generation": "2ed09ea45fa63f66cb0317a7251db686d2326336110d28c64de0f770cdfc4f56",
+    "ollama": {
+      "version": "0.40.23",
+      "model": "dolphin3:8b",
+      "digest": "d5ab9ae8e1f22619a6be52e5694df422b7183a3883990a000188c363781ecb78"
+    },
+    "sets": {
+      "development": {
+        "fixture_lf_sha256": "13f629aa0b985fd4baea57ac91972b9528a4fe77b43cca7abdbf39a31555c4a5",
+        "targets": 14,
+        "controls": 8,
+        "retrieval_hits": 12,
+        "answered": 12,
+        "lead_hits": 10,
+        "answer_hits": 11,
+        "claims_checked": 14,
+        "control_abstentions": 8,
+        "cases": {
+          "CH2": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "3b76330412c877d37cf04b1a6c614f5e0c5562eb5b75eb8a2309c9c20c0134df"
+            ]
+          },
+          "CH3": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": false,
+            "answer_hit": true,
+            "claim_ids": [
+              "9ec5bf7cc879d0a881cf021cc20cfffe99022bb51cfb2e9cacd211ace8152ff8",
+              "cfe77552ce503dee41a849f33922e4b67bc7861cbcfbd97b9acfaf0da527cddc"
+            ]
+          },
+          "CH5": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "b77aaaf748658c4d4b7a7149d82934e0f699055a6c40c1cc0adf396ae59b0687"
+            ]
+          },
+          "FL2": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": [
+              "0ea86dde3ce5fe1ad5734bc65c2f0aa2e48ed19e9ef47175ad3b742fa6e03119"
+            ]
+          },
+          "FL3": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "0720178f5d9af99d3d68ea3f26a68330688cdb3a4bfad8af4aca794c537c89ae"
+            ]
+          },
+          "UR1": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "ec5b0f30e9b4cf8a2fbd5178f5b86f1434f4cdc4ce071aacdf6f7a6ce76f2a3e"
+            ]
+          },
+          "UR2": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "8dc651a67347722c000f52886643b9989ed468f304042e9105c132140b812cd2"
+            ]
+          },
+          "UR3": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "a111fa42e9c502e9d03b42f77ecb3e8f12e0a34346e2f02cd549e881eb654c3d"
+            ]
+          },
+          "TN2": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "301c1a35ed83621347cce78def2cc04fc063dbdab556c07b283d0d76097f6fbe"
+            ]
+          },
+          "TN3": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "84493df88f9f87a1ce9ceea5f4a0651e750e48c779c371b184cf32f95b2122c3"
+            ]
+          },
+          "C05": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "b5fab52309916defe352c4db800aeb5fe1cb72a3e4cb8e4821c880b054db3868",
+              "2aab0ecf48aac41961a79f12eae2a567e35381067324237fd611902c6e56876b"
+            ]
+          },
+          "C06": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "fbebe5a70e347d6bb56f6e96e3e3b1ff81cacfd8ee620593369f79a397a5de69"
+            ]
+          },
+          "C03": {
+            "target": true,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "no_match",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "C09": {
+            "target": true,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "no_match",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "N1": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "out_of_scope",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "N2": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "out_of_scope",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "N3": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "out_of_scope",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "N4": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "no_match",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "N5": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "out_of_scope",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "N6": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "out_of_scope",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "N7": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "out_of_scope",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "N8": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "no_match",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          }
+        }
+      },
+      "challenge": {
+        "fixture_lf_sha256": "ba2a101552241caaf92d1a66f2c0aa21e71b7e59c260b14684b33724354771fe",
+        "targets": 10,
+        "controls": 5,
+        "retrieval_hits": 7,
+        "answered": 7,
+        "lead_hits": 6,
+        "answer_hits": 6,
+        "claims_checked": 8,
+        "control_abstentions": 5,
+        "cases": {
+          "H01": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "816b47dac38ac71e5374981fb67b0abf6ead705099da121efd934ecf1279ea60"
+            ]
+          },
+          "H02": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "c08dda55b1cac92e16054b8d7d8c6996567266f0a7c9e2f230d7d0b13871f3af"
+            ]
+          },
+          "H03": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "f71e46108fff506fb7563f45f89876fc91e99f6c37fdbd88fcc11a384193a5e7"
+            ]
+          },
+          "H04": {
+            "target": true,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "no_match",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "H05": {
+            "target": true,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "no_match",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "H06": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": [
+              "d27e17f741cb6ff87b9f9717bc40096d29425187cf4f3450beb6dab6ff7e00b5",
+              "f0e0fd463e20f8af22f2c17489afb069a92e13b3d3bf9921dfe8f4881057df00"
+            ]
+          },
+          "H07": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "cffe6c0e79e77b88e38697199466c6240ecf3a989395c1db5e51adb635871f04"
+            ]
+          },
+          "H08": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "5148f2e9bce0a938e6a905b6397ce81f8f97423ded6100d54d44e58e2f0fab76"
+            ]
+          },
+          "H09": {
+            "target": true,
+            "retrieved": true,
+            "decision": "answered",
+            "reason": "selected",
+            "lead_hit": true,
+            "answer_hit": true,
+            "claim_ids": [
+              "7570d217c22c44e4981e7d48e5dd0628172a32158d49affb0a0f73e859b46fd1"
+            ]
+          },
+          "H10": {
+            "target": true,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "weak_evidence",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "H11": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "out_of_scope",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "H12": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "out_of_scope",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "H13": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "no_match",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "H14": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "no_match",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          },
+          "H15": {
+            "target": false,
+            "retrieved": false,
+            "decision": "insufficient_evidence",
+            "reason": "out_of_scope",
+            "lead_hit": false,
+            "answer_hit": false,
+            "claim_ids": []
+          }
+        }
+      }
+    }
+  },
+  "attribution_check": {
+    "assessment": "Supported",
+    "scope": "Exact normalized text only",
+    "pdfium_version": "5.13.0",
+    "verified": 22,
+    "distinct_pages": 20,
+    "secondary_reader": "pypdf 6.21.4",
+    "matches_ignoring_case_and_whitespace": 21,
+    "render_check": "TN page 72 has a line-break hyphen in one quote. The match is restored by ignoring that hyphen. Further rendered checks were TN page 88 and NU page 79."
+  },
+  "locations": [
+    {
+      "claim_id": "3b76330412c877d37cf04b1a6c614f5e0c5562eb5b75eb8a2309c9c20c0134df",
+      "source": "GZ",
+      "page": 1,
+      "quote_sha256": "292a4a845be2338e5683ec6d68ed94dede3ad26016b474de14e62fdb7698480c",
+      "start": 1258,
+      "end": 1317,
+      "page_sha256": "83faf4704412905479007092c48502ddd4e8a72cc44b683fbd2ad4599db6f4dc"
+    },
+    {
+      "claim_id": "9ec5bf7cc879d0a881cf021cc20cfffe99022bb51cfb2e9cacd211ace8152ff8",
+      "source": "TN",
+      "page": 72,
+      "quote_sha256": "d67195b0fdf96b3221c943c359641fbd950add346616c35b826d27bc1c88d033",
+      "start": 375,
+      "end": 604,
+      "page_sha256": "ed0f4baf5cca1fa8ed9f0ac4f4d484ffd969b35271790f604bcc7668bfc147d6"
+    },
+    {
+      "claim_id": "cfe77552ce503dee41a849f33922e4b67bc7861cbcfbd97b9acfaf0da527cddc",
+      "source": "TN",
+      "page": 72,
+      "quote_sha256": "16c5274abaa5b130947baf83384e3e3c50542ebf784ebdf6a633ec189b98960a",
+      "start": 605,
+      "end": 848,
+      "page_sha256": "ed0f4baf5cca1fa8ed9f0ac4f4d484ffd969b35271790f604bcc7668bfc147d6"
+    },
+    {
+      "claim_id": "b77aaaf748658c4d4b7a7149d82934e0f699055a6c40c1cc0adf396ae59b0687",
+      "source": "GCC",
+      "page": 156,
+      "quote_sha256": "a57669331b3fef1cc3d83ed5ef6dd4359aef4b5f6cbd7b341018f9ddad9812a4",
+      "start": 0,
+      "end": 142,
+      "page_sha256": "9cdbd0c9449b5319dfd21ea9938925c109f136685961134a3ef4e797a2138ccf"
+    },
+    {
+      "claim_id": "0ea86dde3ce5fe1ad5734bc65c2f0aa2e48ed19e9ef47175ad3b742fa6e03119",
+      "source": "NF",
+      "page": 75,
+      "quote_sha256": "3a7eb4a8079dbf963d0ba41d013467bd8329537873150308222316b0fc81e13f",
+      "start": 2985,
+      "end": 3277,
+      "page_sha256": "15cdacc70198e9ea9be696b8a0d306198f4f0925a2cf457bb491ebc3b05e704c"
+    },
+    {
+      "claim_id": "0720178f5d9af99d3d68ea3f26a68330688cdb3a4bfad8af4aca794c537c89ae",
+      "source": "NF",
+      "page": 78,
+      "quote_sha256": "e071d00ab11737ba453c5e3897eb1cd0b5471dfc231e5ba0a58c5bf80442ffa6",
+      "start": 0,
+      "end": 256,
+      "page_sha256": "8e622f10c6e412bb1af981d332397a04683f66307bdf76255ece2a930f43bcd1"
+    },
+    {
+      "claim_id": "ec5b0f30e9b4cf8a2fbd5178f5b86f1434f4cdc4ce071aacdf6f7a6ce76f2a3e",
+      "source": "NU",
+      "page": 71,
+      "quote_sha256": "91ee697812749fb824da1cf45b5a149320ee49993317a1cf29f56a2d0c854d55",
+      "start": 2789,
+      "end": 3040,
+      "page_sha256": "498bcdd576814ca045076d0a0df69934a79b4a6fecc6de51161cb297bbe90bb8"
+    },
+    {
+      "claim_id": "8dc651a67347722c000f52886643b9989ed468f304042e9105c132140b812cd2",
+      "source": "NU",
+      "page": 78,
+      "quote_sha256": "8401ee6a4450809b47cd0b38a6ecbc757f373836ae5f48356d6c4396f0f10a24",
+      "start": 1406,
+      "end": 1528,
+      "page_sha256": "c1f0fc1d35b355a1a4cc726a086b27c87b4f69f3f335e7009c2d652bc0cb347f"
+    },
+    {
+      "claim_id": "a111fa42e9c502e9d03b42f77ecb3e8f12e0a34346e2f02cd549e881eb654c3d",
+      "source": "NU",
+      "page": 73,
+      "quote_sha256": "321c8116178bade0aa25ddf1c235ae31214ac091805ad2e54d169cdc5dfb821e",
+      "start": 1457,
+      "end": 1529,
+      "page_sha256": "4ced5fbab42e660a91154431eb29cda0d8a2f140fd278b1b3aff349be7b6fad2"
+    },
+    {
+      "claim_id": "301c1a35ed83621347cce78def2cc04fc063dbdab556c07b283d0d76097f6fbe",
+      "source": "TN",
+      "page": 66,
+      "quote_sha256": "513a53ebd7afa9e757bc29a6770faff760c239ef8d14bc035ebeda055cbc0d3f",
+      "start": 364,
+      "end": 577,
+      "page_sha256": "0854ccc4859af9100b739c4229c177787466c791395cc4d4571a6901a85373e7"
+    },
+    {
+      "claim_id": "84493df88f9f87a1ce9ceea5f4a0651e750e48c779c371b184cf32f95b2122c3",
+      "source": "TN",
+      "page": 91,
+      "quote_sha256": "44b7db00c5ffb16382a887f62f6794c95b862d4038f2289e900353037861d001",
+      "start": 153,
+      "end": 462,
+      "page_sha256": "3e86a968b3251901b672cf638536ae71189cabb3c54ba72a6ab63d2ef136057e"
+    },
+    {
+      "claim_id": "b5fab52309916defe352c4db800aeb5fe1cb72a3e4cb8e4821c880b054db3868",
+      "source": "NF",
+      "page": 76,
+      "quote_sha256": "da344c6667c8913cd99e741feeaacceb51a6fcf9878fe82bde50f32374c05946",
+      "start": 2108,
+      "end": 2313,
+      "page_sha256": "67b0630c9b2a7f24f964ae529f9523512bb38899325f4800ddc95e82aa729916"
+    },
+    {
+      "claim_id": "2aab0ecf48aac41961a79f12eae2a567e35381067324237fd611902c6e56876b",
+      "source": "NF",
+      "page": 76,
+      "quote_sha256": "60ab4b3d98adf9f94ea9bb8d513e8cb2ade0e8392265219efeb51ed0d02dbc72",
+      "start": 2466,
+      "end": 2862,
+      "page_sha256": "67b0630c9b2a7f24f964ae529f9523512bb38899325f4800ddc95e82aa729916"
+    },
+    {
+      "claim_id": "fbebe5a70e347d6bb56f6e96e3e3b1ff81cacfd8ee620593369f79a397a5de69",
+      "source": "NU",
+      "page": 79,
+      "quote_sha256": "320d329401a4ba96784b17d4fc7c4b6f3c0f05a98bcd41ed4d19778f3a6f31a0",
+      "start": 0,
+      "end": 149,
+      "page_sha256": "372c2b417526b6ab02663505920c1d54ecfc372561826549d838489f979ae29f"
+    },
+    {
+      "claim_id": "816b47dac38ac71e5374981fb67b0abf6ead705099da121efd934ecf1279ea60",
+      "source": "NU",
+      "page": 68,
+      "quote_sha256": "7a53bf642ea5be006808ac00f852b74d99ac053031a4ba9d81c084256359af02",
+      "start": 988,
+      "end": 1160,
+      "page_sha256": "dfbdc884cc7ba9174a64d39ddf16d8f84c50b177bc8249b5bebc1be61488e8c0"
+    },
+    {
+      "claim_id": "c08dda55b1cac92e16054b8d7d8c6996567266f0a7c9e2f230d7d0b13871f3af",
+      "source": "NF",
+      "page": 90,
+      "quote_sha256": "2391b71999575c4f2bf94d07d6367bc8bafe07edf16ff3f16429efdefd3ad886",
+      "start": 825,
+      "end": 984,
+      "page_sha256": "dfd1068c9600eff27808f305b705e2661c6b08839f71fbe34504e04bfe65480d"
+    },
+    {
+      "claim_id": "f71e46108fff506fb7563f45f89876fc91e99f6c37fdbd88fcc11a384193a5e7",
+      "source": "NU",
+      "page": 76,
+      "quote_sha256": "3a1d581dcfe911736ad7a41149a2e53a7e85c339b8d77354485dae9ec64aa815",
+      "start": 637,
+      "end": 798,
+      "page_sha256": "3cc93a6086175018b727e3a43c351aae46b4004f9e975758e309582203b93b55"
+    },
+    {
+      "claim_id": "d27e17f741cb6ff87b9f9717bc40096d29425187cf4f3450beb6dab6ff7e00b5",
+      "source": "GCC",
+      "page": 193,
+      "quote_sha256": "371b979fef612928279025a7b232fe133bfcd090a144d31aeb2d16de03b8a024",
+      "start": 1413,
+      "end": 1602,
+      "page_sha256": "7b2eb14c8733ad7ced2385dde2582760e6e17efe6da0d633c150ab65a3b4f3df"
+    },
+    {
+      "claim_id": "f0e0fd463e20f8af22f2c17489afb069a92e13b3d3bf9921dfe8f4881057df00",
+      "source": "TN",
+      "page": 154,
+      "quote_sha256": "24b6ef0e091cef5494eefdd7479a126bb8059995899d5da35e2a316abb8bd78c",
+      "start": 2548,
+      "end": 2738,
+      "page_sha256": "c0a5512a5e48eeb922b9bc492e076f300956950ee5c1b76ba17e0dd7e019e46b"
+    },
+    {
+      "claim_id": "cffe6c0e79e77b88e38697199466c6240ecf3a989395c1db5e51adb635871f04",
+      "source": "TN",
+      "page": 88,
+      "quote_sha256": "d16340cf8e221537f596c36ffce65f5c0485a8395ca689aa402815ae4cd9bb4b",
+      "start": 144,
+      "end": 230,
+      "page_sha256": "4824b9dec4abe1818dc77fafde37ea278593a2c27552d8b31d0f0c1f9d907df6"
+    },
+    {
+      "claim_id": "5148f2e9bce0a938e6a905b6397ce81f8f97423ded6100d54d44e58e2f0fab76",
+      "source": "TN",
+      "page": 100,
+      "quote_sha256": "de34cc4277678e9b766c63f954fb4ac709493c59f73597918c12d256010cc636",
+      "start": 1314,
+      "end": 1498,
+      "page_sha256": "0f79a93271c816aa0204123a59d1cbab41436ec8fc6601505ebe3f520b9834ce"
+    },
+    {
+      "claim_id": "7570d217c22c44e4981e7d48e5dd0628172a32158d49affb0a0f73e859b46fd1",
+      "source": "NF",
+      "page": 60,
+      "quote_sha256": "c2a67a74695c81daa7f95e2f2b5b5eb2ff3270e911269887b4039506a1e5f076",
+      "start": 2019,
+      "end": 2248,
+      "page_sha256": "fb49617366c5ec6ec1b79dd90469484d9d5057a88bb2c426e3caa2c50a9c1f81"
+    }
+  ],
+  "question_review": {
+    "scope": "Single engineering review of relevance to the question. This is separate from quote attribution and is not an independent domain assessment.",
+    "assessment_by_returned_answer": {
+      "CH2": {
+        "label": "Supported",
+        "note": "Document and role identified. The result quotes one entry in the source list."
+      },
+      "CH3": {
+        "label": "Supported",
+        "note": "The supporting sentence supplies the requested coordination detail."
+      },
+      "CH5": {
+        "label": "Partially supported",
+        "note": "The returned sentence identifies a month but omits the preparatory activities."
+      },
+      "FL2": {
+        "label": "Partially supported",
+        "note": "A different statement from the same page addresses manual review and omits the designated revision clause."
+      },
+      "FL3": {
+        "label": "Supported",
+        "note": "The definition is present, including visible page headings."
+      },
+      "UR1": {
+        "label": "Supported",
+        "note": "Links the stated need for dense gauges to drainage design."
+      },
+      "UR2": {
+        "label": "Supported",
+        "note": "Describes the mechanism in the requested context."
+      },
+      "UR3": {
+        "label": "Partially supported",
+        "note": "Describes the recurring practice without explaining the work."
+      },
+      "TN2": {
+        "label": "Partially supported",
+        "note": "Gives team composition. The monitoring remit remains unclear."
+      },
+      "TN3": {
+        "label": "Supported",
+        "note": "Names the collaboration and its training purpose."
+      },
+      "C05": {
+        "label": "Supported",
+        "note": "Identifies the two program levels and inspection rationale."
+      },
+      "C06": {
+        "label": "Partially supported",
+        "note": "States an effect but gives little detail about the mechanism."
+      },
+      "H01": {
+        "label": "Supported",
+        "note": "Includes the requested mechanism."
+      },
+      "H02": {
+        "label": "Supported",
+        "note": "Identifies both evidence types in the target passage."
+      },
+      "H03": {
+        "label": "Supported",
+        "note": "States the purpose of the inlets."
+      },
+      "H06": {
+        "label": "Supported",
+        "note": "An alternative passage describes the same ecosystem category. The reference span was missed."
+      },
+      "H07": {
+        "label": "Partially supported",
+        "note": "States that training occurs but does not specify how."
+      },
+      "H08": {
+        "label": "Supported",
+        "note": "Supplies the requested priorities."
+      },
+      "H09": {
+        "label": "Supported",
+        "note": "Describes the diversion mechanism."
+      }
+    }
+  },
+  "applicability": "Unverified",
+  "limitations": [
+    "The development set informed prompt changes. The challenge uses disjoint pages. The handling of weak selections was clarified after a challenge failure.",
+    "A span can be present in an incomplete answer or absent from a relevant alternative.",
+    "These checks do not establish semantic truth, operational readiness or authority."
+  ],
+  "verified_runs": {
+    "0.40.23": {
+      "checked_on": "2026-12-18",
+      "measurement_sha256": "2600c8fffa066ebd3c454700003c185464f1a2eb4462f4bace4eac1e0d8b0b73"
+    },
+    "0.40.24": {
+      "checked_on": "2026-12-19",
+      "measurement_sha256": "934e03e4acdbbcbf102a98d35ea6b1c0d33566dae37ca0fe8e725670fdffd02e"
+    }
+  }
+}

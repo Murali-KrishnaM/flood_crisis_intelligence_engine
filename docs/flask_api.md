@@ -1,6 +1,6 @@
 # Local Flask API
 
-Start `python app.py` on `http://127.0.0.1:5000`. The existing data routes use GET. Policy search uses POST. Supply the same optional `profile` parameter on each risk request. For example, `/api/replay?date=2024-10-13&profile=phase1_demo_v1` returns HIGH, count 3 and an active trigger. Selecting `legacy_trigger_v1` returns BELOW_HIGH, count 0 and inactive.
+Start `python app.py` on `http://127.0.0.1:5000`. The existing data routes use GET. Policy search and policy answers use separate POST routes. Supply the same optional `profile` parameter on each risk request. For example, `/api/replay?date=2024-10-13&profile=phase1_demo_v1` returns HIGH, count 3 and an active trigger. Selecting `legacy_trigger_v1` returns BELOW_HIGH, count 0 and inactive.
 
 | Route | Response |
 |---|---|
@@ -31,9 +31,9 @@ Other routes remain `/api/summary`, `/api/rainfall`, `/api/reservoirs` and `/api
 
 ## Local policy search
 
-`GET /api/policy-status` retains the PDF inventory in `documents` and `corpus_state`. File availability alone cannot establish search readiness. `retrieval_state` is `PENDING` for a missing build, `DEGRADED` for failed verification and `READY` for a usable snapshot. When ready, `index` contains document, page, indexed and chunk counts, exclusions by reason and the snapshot generation. Otherwise it is null. `llm_state` and `verification_state` remain `PENDING`. The fifth stage of `GET /api/system-status` is now named `Policy search` and uses this retrieval state.
+`GET /api/policy-status` retains the PDF inventory in `documents` and `corpus_state`. File availability alone cannot establish search readiness. `retrieval_state` is `PENDING` for a missing build, `DEGRADED` for failed verification and `READY` for a usable snapshot. When ready, `index` contains document, page, indexed and chunk counts, exclusions by reason and the snapshot generation. Otherwise it is null. `llm_state` is `ON_DEMAND` when search is ready and `PENDING` otherwise. This is a capability signal. A model check occurs on demand. `verification_state` follows retrieval readiness for quote checks. The fifth through seventh stages of `GET /api/system-status` are `Policy search`, `Local LLM` and `Quote checks`.
 
-Send only a JSON object with the `query` field to `POST /api/policy-search`. The body must have a declared length of at most 2,048 bytes. Use 1–240 characters with no ASCII control codes below 32. At most 16 distinct retained terms of at most 64 characters each are allowed. The query stays out of the request URL. Do not include private personal data.
+Send only a JSON object with the `query` field to `POST /api/policy-search`. Both policy POST routes require a declared body length of at most 2,048 bytes and reject duplicate fields. Use 1–240 characters with no ASCII control codes below 32. At most 16 distinct retained terms of at most 64 characters each are allowed. The query stays out of the request URL. Do not include private personal data.
 
 ```powershell
 $base = 'http://127.0.0.1:5000'
@@ -53,3 +53,30 @@ $response.hits | Select-Object source, title, page, chunk_id
 | 503 | `unavailable` | A verified search snapshot is unavailable. Empty `hits`. |
 
 A search response includes `status`, `notice` and `hits`, with `Cache-Control: no-store` on 200 and 503 responses. Each hit has `source`, `title`, `filename`, `page`, `chunk_id`, `document_sha256`, `page_sha256`, `content_sha256`, `start`, `end` and `excerpt`. See [citation identity](policy_rag.md) for the one-based PDF page and zero-based, end-exclusive offsets. No route serves the underlying PDF or executes document instructions. Search operates independently of the rainfall profile and date.
+
+## Local policy answers
+
+`POST /api/policy-answer` accepts a single JSON string field named `question`. The question has the same length and term limits as policy search. No request field can choose a model, send a file, set a prompt or override the source register. Use a non-sensitive question. The local service must be running for model selection.
+
+```powershell
+$base = 'http://127.0.0.1:5000'
+$question = 'How do rain gardens capture runoff from impervious areas?'
+$body = @{question = $question} | ConvertTo-Json -Compress
+$answer = Invoke-RestMethod "$base/api/policy-answer" -Method Post -ContentType 'application/json' -Body $body
+$answer | Select-Object status, reason, applicability, checked_at, audit_id
+$answer.claims | Select-Object role, label, source, page, start, end, claim_id
+```
+
+| HTTP | Status | Consumer action |
+|---|---|---|
+| 200 | `answered` | Show the lead quotation and any context, each with its attribution. |
+| 200 | `insufficient_evidence` | Show `notice`. The claims list is empty. |
+| 200 | `conflict` | Display the alternatives together for review. Do not choose a winner. |
+| 400, 405 or 413 | Request error | Correct the payload, method or body size. |
+| 503 | `unavailable` | Show the failure notice and no claims. Do not reuse the last successful answer. |
+
+A 200 response includes `status`, `reason`, `notice`, `generation`, `claims`, `applicability`, `checked_at`, `model` and `audit_id`. Model metadata is null for a pre-inference abstention. Otherwise it carries `model`, `digest`, `version` and `request_sha256`. The status and reason fields distinguish scope filters, no search match, no eligible statement, model abstention and a failed relevance check.
+
+Each claim includes `text`, `role`, `label`, `claim_id`, `quote_sha256`, `source`, `title`, `filename`, `page`, `chunk_id`, `document_sha256`, `page_sha256`, `content_sha256`, `start` and `end`. The offsets identify the selected quotation on the normalized page. `content_sha256` identifies the containing passage. Treat document content as plain text. HTTP 200 and 503 responses set `Cache-Control: no-store`.
+
+The API exposes no receipt browser or model administration route. Use the [private review CLI](claim_verification.md) to verify a receipt with the original question. Search and answer requests never include the replay profile or date in model context.

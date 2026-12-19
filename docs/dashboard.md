@@ -19,7 +19,7 @@ The control affects only the reservoir panel. The score and station totals are d
 
 ## Policy panel
 
-The lower **Policy search** panel lists local filenames separately from the search state. With a dashboard-only restoration, expect a pending panel with no search form. After the [offline build](policy_rag.md), reload the page. Check these behaviors with the reference collection.
+The lower **Policy evidence** panel lists local filenames separately from the search state. With a dashboard-only restoration, expect a pending panel with no search form. After the [offline build](policy_rag.md), reload the page and select **Search pages**. Check these behaviors with the reference collection.
 
 1. Confirm **READY**, five PDFs and 997 of 1,366 pages indexed. Expand **Local files** for the inventory.
 2. Select **Rain gardens**. The first excerpt opens automatically. Check the urban flooding source, PDF page 78, then expand **Citation details** for the filename, offsets, chunk ID and digests. Use the CLI to resolve the ID in the current snapshot.
@@ -27,3 +27,13 @@ The lower **Policy search** panel lists local filenames separately from the sear
 4. Confirm the replay date, trigger and model score have stayed the same. A search cannot change them.
 
 The interface renders passage contents as plain text. A failed verification hides the form on reload. A change detected during search clears the results and prompts a recheck. Search uses the current local document versions for all replay dates. It makes no assertion about which edition applied on a historical day.
+
+## Ask locally
+
+With the [reviewed Ollama model](ollama_integration.md) available, switch from **Search pages** to **Ask locally**. Choose the rain garden example and press **Ask**. The application sends the question and local candidate statements to the loopback model only on submission. A cold start can take longer than a warm query.
+
+- Check that the full submitted question appears above the quoted answer. Expand **Citation details** for the original PDF name, page, character range and IDs. Open **Verification record** for the audit ID, check time and snapshot. A model call also records the runtime and model digest.
+- **Supported · exact quote** reports a source match. Evaluate relevance and current applicability separately. A possible disagreement lists alternatives without a preferred answer.
+- Try `What is my live risk?`. The result should decline the request. An abstention can have a verification record even if the model was never contacted.
+- Changing the question or mode clears the previous answer and invalidates late responses. The field can scroll horizontally while typing. Completed questions wrap above the result.
+- A missing model leaves **Search pages** usable. The pipeline status `ON_DEMAND` indicates that the model is checked on request. The `READY` chip indicates the verified search snapshot. If either mode detects missing or changed evidence, it clears earlier results and shows `RECHECK`. A successful request against the restored snapshot returns the chip to `READY`. A model outage alone leaves the snapshot status unchanged. The model's availability can be checked separately with `scripts/policy_answer.py status`.

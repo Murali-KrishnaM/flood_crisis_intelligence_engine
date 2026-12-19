@@ -11,7 +11,7 @@ py -3.10 -S scripts/verify_setup.py baseline
 py -3.10 -S scripts/assets.py verify --scope dashboard
 ```
 
-The second command reports four missing inputs on a fresh clone. Follow the [restoration guide](docs/reproducibility.md) for the `--source` and `--dry-run` commands. Use [setup and deployment](docs/setup_and_deployment.md) to install the 42 locked packages and configure Playwright with a local Chromium cache. The dashboard needs the archived predictions, gauge records, canonical reservoir records and project trigger configuration. Full research acceptance uses all 1,835 assets, including five local policy PDFs. The [offline acceptance procedure](docs/offline_acceptance.md) covers dashboard, policy search and full regression checks.
+The second command reports four missing inputs on a fresh clone. Follow the [restoration guide](docs/reproducibility.md) for the `--source` and `--dry-run` commands. Use [setup and deployment](docs/setup_and_deployment.md) to install the 42 locked packages and configure Playwright with a local Chromium cache. The dashboard needs the archived predictions, gauge records, canonical reservoir records and project trigger configuration. Full research acceptance uses all 1,835 assets, including five local policy PDFs. The [offline acceptance procedure](docs/offline_acceptance.md) covers dashboard, policy search, local answers and full regression checks.
 
 ## Run the local demonstration
 
@@ -29,7 +29,7 @@ For the complete regression, restore the full scope and run `.\venv\Scripts\pyth
 
 ## Search local policy documents
 
-Phase II-A adds an optional **Policy search** panel. With a prepared index, try **Rain gardens** and open **Citation details** to locate the passage in its source PDF. The [search guide](docs/policy_rag.md) covers the five authorized files, separate build-only PDF reader and verification. From the project root, check a prepared snapshot with these commands.
+In **Policy evidence**, select **Search pages** for ordinary keyword retrieval. With a prepared index, try **Rain gardens** and open **Citation details** to locate the passage in its source PDF. The [search guide](docs/policy_rag.md) covers the five authorized files, separate build-only PDF reader and verification. From the project root, check a prepared snapshot with these commands.
 
 ```powershell
 .\venv\Scripts\python.exe scripts/policy_index.py status
@@ -38,9 +38,22 @@ Phase II-A adds an optional **Policy search** panel. With a prepared index, try 
 
 The reference build indexed 997 of 1,366 pages. Search shows local excerpts and may miss relevant pages. It cannot establish policy currency or verify a claim. The original dashboard remains usable without PDFs or a snapshot. See the [Phase II-A review](docs/Phase-II-A-report.md) and [retrieval results](docs/policy-evaluation.json).
 
+## Ask a policy question
+
+**Phase II-B** adds an optional local answer mode. After restoring the policy collection and building the index, use the [Ollama setup and example](docs/ollama_integration.md) to verify the separately provisioned `dolphin3:8b` model. No model download or Python package change is part of application startup.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/policy_answer.py status
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope answers
+```
+
+With the dashboard running, choose **Policy evidence → Ask locally**, select a sample question and press **Ask**. Ollama selects source statements and CIE checks their exact wording and location. Expand **Citation details** and **Verification record** to inspect or replay an answer. Search remains available without Ollama.
+
+Across 24 questions with designated answers, 17 results contained a designated fact. All 13 controls returned no answer. Source attribution alone cannot guarantee relevance, current authority or safety. See the [review report](docs/Phase-II-B-report.md), [measurement record](docs/answer-evaluation.json) and [claim checks](docs/claim_verification.md).
+
 ## What runs
 
-The batch pipeline builds a daily station panel and features with pandas and NumPy. The saved models include logistic regression and XGBoost. Flask reads stored XGBoost scores, evaluates persistence over the full history and serves a local HTML, CSS and JavaScript dashboard. The policy panel inventories local PDFs and can search a verified private snapshot with SQLite FTS5. The dashboard remains schematic. Live ingestion, geographic overlays in Flask, generated answers, Ollama explanations and claim verification remain outside this implementation.
+The batch pipeline builds a daily station panel and features with pandas and NumPy. The saved models include logistic regression and XGBoost. Flask reads stored XGBoost scores, evaluates persistence over the full history and serves a local HTML, CSS and JavaScript dashboard. The policy panel inventories local PDFs and can search a verified private snapshot with SQLite FTS5. A separate answer path uses a local Ollama service and stores private verification records. The dashboard remains schematic. Live ingestion, geographic overlays in Flask, open-ended model advice, legal applicability checks and operational alerts remain outside this implementation.
 
 The project file currently selects `phase1_demo_v1`. A score of at least 0.15 for three consecutive observed days activates its research trigger. The `legacy_trigger_v1` profile uses 0.70. Neither profile has operational validation. Inference severity and classifier decisions have their own settings.
 

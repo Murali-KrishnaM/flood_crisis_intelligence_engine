@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-19 · Phase II-B · Review build
+
+- Published the approved Phase II-A search implementation at `d82e799`. Added **Ask locally** alongside **Search pages**, `POST /api/policy-answer` and CLI commands for status, asking and receipt replay.
+- Integrated a pinned local Ollama model over loopback. It selects statement IDs. Verified source text, page offsets and claim hashes supply the displayed answer. Possible conflicts preserve alternatives. Incompatible outputs and unavailable audit storage release no claims.
+- Added private digest-addressed receipts, two answer benchmarks and a live `answers` acceptance scope. Strict comparison covers the prompt, model, runtime, question files, individual quote IDs and measured outcomes.
+- Fixed a cold-start timeout, rejected ambiguous JSON and same-source conflicts, distinguished weak evidence from outages and made replay diagnostics specific to the stored evidence. Fixed a stale `READY` badge when a document changed during an answer session.
+- The original nine GET routes and search POST remain. System health now distinguishes on-demand local inference and quote checks. The package lock, original PDFs, rainfall model, thresholds and replay behavior are unchanged. Nothing was removed or deprecated.
+- All 438 regression tests and 143 answer-scope tests passed in two checkouts. The 37 evaluation cases returned 19 answers with 22 checked quotations. Seventeen included a designated fact. All 13 controls abstained. Relevance and applicability have separate limits. See the [Phase II-B report](docs/Phase-II-B-report.md).
+
 ## 2026-12-18 · Phase II-A · Local review
 
 - Published completed Phase I work through P0-D to GitHub `main` at `b85f47f` before starting Phase II. The changes below remain local.
