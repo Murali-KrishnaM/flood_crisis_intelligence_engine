@@ -105,7 +105,7 @@ class WeakEvidence(ValueError):
     """Selection IDs are valid, but the selected text fails the minimum overlap test."""
 
 
-def check_plan(query: str, items: list[dict], plan: dict) -> list[dict]:
+def validate_selection(items: list[dict], plan: dict) -> list[dict]:
     """Validate the entire decision. Never silently salvage a partially valid plan."""
     require(isinstance(plan, dict) and set(plan) == {"decision", "ids"}, "Invalid selection fields")
     decision, ids = plan["decision"], plan["ids"]
@@ -122,6 +122,12 @@ def check_plan(query: str, items: list[dict], plan: dict) -> list[dict]:
             len({c["source"] for c in selected}) > 1 and len({c["text"] for c in selected}) > 1,
             "A disagreement needs distinct sources and texts",
         )
+    return selected
+
+
+def check_plan(query: str, items: list[dict], plan: dict) -> list[dict]:
+    selected = validate_selection(items, plan)
+    decision = plan["decision"]
     focus = _anchors(query)
     claims = []
     for n, item in enumerate(selected):

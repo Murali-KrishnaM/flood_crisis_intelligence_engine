@@ -1,6 +1,8 @@
-# Local policy answers with Ollama
+# Local policy answers and explanations with Ollama
 
 Phase II-B adds **Ask locally** to the policy panel. A model selects and orders quotations from the existing page search. CIE supplies the display text from the verified index. The model has no route to change a score, choose a file, invoke a tool or issue a current warning. Use this feature for document research. [Claim verification](claim_verification.md) defines exactly what the quotation label means.
+
+**Explain** uses a separate [generator](#phase-ii-c-generator). Installing its model is sufficient for explanations. **Ask locally** continues to use the existing selector and its own audit format. There is no automatic substitution between models.
 
 ## Run an answer
 
@@ -67,4 +69,60 @@ The reference case selects NU, PDF page 78. Open **Policy evidence → Ask local
 
 ## Privacy and scope
 
-The Python client uses a fixed HTTP connection and no proxy, redirect, cloud fallback or external API key. It never pulls a model. Local Ollama, GPU processes, operating-system logs and shell history are outside the application's audit controls. Input filters are heuristic. Avoid personal data. Keep both the snapshot and answer records private. Operational isolation beyond the tested application and browser requires separate host controls. No outbound access is required for the reviewed demonstration.
+The Python client uses a fixed HTTP connection and no proxy, redirect, cloud fallback or external API key. It never pulls a model. Local Ollama, GPU processes, operating-system logs and shell history are outside the application's audit controls. Input filters are heuristic. Avoid personal data. Keep the snapshot, answer records and generated drafts private. Operational isolation beyond the tested application and browser requires separate host controls. No outbound access is required for the reviewed demonstration.
+
+## Phase II-C generator
+
+The [Qwen3.5 4B Q4_K_M tag](https://ollama.com/library/qwen3.5:4b-q4_K_M) is installed on the review laptop. The service uses text only. Verify the exact local identity before use. An authorized connected installation can provision the model once with the following command. Skip the pull when the matching tag already exists. On a disconnected host use a trusted copy of the exact model and service supplied separately. Tags can change, so repeating a download may give a different digest.
+
+```powershell
+ollama pull qwen3.5:4b-q4_K_M
+```
+
+```powershell
+ollama list
+.\venv\Scripts\python.exe -W error scripts/policy_explain.py status
+```
+
+| Setting | Verified configuration |
+|---|---|
+| Runtime and endpoint | Ollama 0.40.24 and 0.40.25 on `127.0.0.1:11434`. Only the configured local GGUF is accepted. |
+| Name | `qwen3.5:4b-q4_K_M`, reported as 4.2B parameters |
+| Manifest SHA-256 | `d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04` |
+| Inference | 4,096-token context, seed 42, temperature 0, `think=false`, no streaming or tools. Request keep-alive 2 minutes. |
+| Maximum completion tokens | 96 for selection, 128 for one draft, 96 for one review |
+| Maximum encoded input data | 12,000 UTF-8 bytes for selection and 9,500 for drafting or review. These are data limits, not token estimates. |
+| Transport | 2-second metadata timeout, 120-second inference socket timeout per call, 65,536-byte response limit |
+
+The client checks tags and runtime before and after each chat, requires a complete stop and validates the returned JSON. Unexpected keys, duplicate IDs, invalid decisions and failed source rechecks block the response. The [chat API](https://docs.ollama.com/api/chat) uses a different [output schema](https://docs.ollama.com/capabilities/structured-outputs) for selection, drafting and review, with [thinking disabled](https://docs.ollama.com/capabilities/thinking). A single-claim explanation makes three chat requests. Three selected facts can require seven. Technical errors never trigger a cloud request, fallback model or background download. No model is loaded on page initialization.
+
+## Model comparison on the review laptop
+
+On 20 December 2026 the same 16 claim judgments and eight writing probes ran twice per local model. Identical synthetic output hashes were observed in each pair. [Recorded measurements](model-comparison.json) include the exact digests, fixture, settings, per-case scores, timing and memory. VRAM residency is the [running-model response](https://docs.ollama.com/api/ps) after the trial. Device use is a separate sample from `nvidia-smi`. The machine reported 8,151 MiB on its RTX 5060 Laptop GPU. All three models fit individually with the reviewed context.
+
+| Model | Claim labels correct | False support | Writing checks passed | Unsupported requests declined as specified | Resident GiB | Highest device sample, MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Dolphin 3 8B | 15/16 | 1 | 5/8 | 0/3 | 4.91 | 6,245 |
+| Qwen3.5 4B | 15/16 | 0 | 8/8 | 3/3 | 2.92 | 4,860 |
+| [Qwen3 8B](https://ollama.com/library/qwen3:8b) | 16/16 | 0 | 7/8 | 2/3 | 5.19 | 6,624 |
+
+Dolphin generated an unrelated count, a false publication year and an unsupported forecast. Its old role exposes only selected text verified against the archive. Qwen3 8B stated that a date was missing, a defensible answer that failed the required abstention format. Qwen3.5 4B classified one partially supported draft as unknown. It followed all eight writing contracts. Two development runs per Qwen model used the same final prompts. The 4B model released 7/14 targeted explanations with six designated citations, compared with 5/14 and five for the 8B model. Both declined 8/8 controls. The selected model left more GPU memory free. The larger model remains installed only for optional comparison.
+
+The shortlist also considered [Qwen3.5 9B](https://ollama.com/library/qwen3.5:9b-q4_K_M) and [Gemma 4 E4B](https://ollama.com/library/gemma4/tags). The published sizes of the 6.6 GB variants left less room for context, display and other processes. They were not tested. A file size cannot establish actual GPU fit. The comparison is specific to this laptop, prompts and small English test sets. The samples include other GPU activity and cannot establish peak allocation, sustained speed or quality on arbitrary requests. Sources above checked 20 December 2026.
+
+```powershell
+$python = '.\venv\Scripts\python.exe'
+& $python -W error scripts/policy_model_trial.py selector
+& $python -W error scripts/policy_model_trial.py comparison
+& $python -W error scripts/policy_model_trial.py generator
+ollama ps
+nvidia-smi --query-gpu=name,memory.total,memory.used,memory.free --format=csv
+```
+
+These optional tests require all three models for the complete comparison. They use [synthetic inputs](../tests/fixtures/policy_model_trial.json) and make 24 chat calls per role. Only the selected generator is needed for `--scope explanations`. The separate `--scope answers` uses only the selector. Model loading and other GPU applications can change timings and available memory. Check `ollama ps` promptly after a request. Do not assume the reported residency applies with a larger context or concurrent workloads. Separate CLI processes do not share Flask's inference slot. Two checkout tests briefly overlapped on the review GPU and caused repeated model loads, with some chat calls taking about nine seconds. Run the live scopes sequentially on this device.
+
+## Runtime checks on 21 December 2026
+
+The local service updated to 0.40.25 between verification sessions. Both reviewed model identities stayed unchanged. The [answer record](answer-evaluation.json) adds an exact 0.40.25 digest. The [explanation record](explanation-evaluation.json) preserves both complete 0.40.24 observations and the later 0.40.25 trace hashes. Replacing only the version on copies of the 0.40.25 records reproduced the second 0.40.24 observation exactly. The GPU comparison above describes the original 0.40.24 trials.
+
+After any future service update, inspect the running service version, tag and digest, run fresh evaluations without `--check`, and compare the actual decisions, request and source hashes, labels, controls and statements against the prior measurements. A new runtime requires its own reviewed record. The application checks the runtime for consistency during a request. Only the acceptance tools enforce the list of previously measured releases.

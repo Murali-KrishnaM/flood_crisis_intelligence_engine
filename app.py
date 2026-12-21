@@ -10,6 +10,7 @@ from data_service import DataService
 from policy_service import PolicyService
 from risk_engine import RiskEngine
 from scripts.policy_answer import answer
+from scripts.policy_explain import explain
 from scripts.reservoir_quality import parse_cutoff
 
 ROOT = Path(__file__).resolve().parent
@@ -114,6 +115,11 @@ def policy_search():
 @app.post("/api/policy-answer")
 def policy_answer():
     return _policy_response("question", partial(answer, policy))
+
+
+@app.post("/api/policy-explain")
+def policy_explain():
+    return _policy_response("question", partial(explain, policy))
 
 
 @app.get("/api/system-status")

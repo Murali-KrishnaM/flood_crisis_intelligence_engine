@@ -84,3 +84,14 @@ Phase II-B uses the Python standard library to call a separately installed local
 ```
 
 Use the [model identity, setup and troubleshooting guide](ollama_integration.md) for the reviewed digest, server versions and example. Provide writable private storage with hard-link support under `artifacts/generated/policy-answers/`. The directory is created on the first successful answer or abstention. The dashboard, search checks and ordinary pytest suite need no running model. The explicit `answers` acceptance scope does. Separate approved media are required to reproduce the reader, service and model on a disconnected machine. They are outside the Python lock.
+
+## Optional local explanations
+
+Once the index is ready, provision the [pinned Qwen3.5 model and local service](ollama_integration.md#phase-ii-c-generator). The review installation used Ollama 0.40.24, then 0.40.25, and the 3.3 GB `qwen3.5:4b-q4_K_M` tag. Allocate writable private storage with hard-link support under `artifacts/generated/policy-explanations/`. The application creates it on the first checked result. No Python package, model file, GPU tool or download is added to application startup.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/policy_explain.py status
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope explanations
+```
+
+Use the [walkthrough](policy_explanations.md) for a single question, recorded decision and replay. Neither Dolphin nor the trial-only Qwen3 8B is required for this path. Keep model weights, prompts containing private user data, raw PDF extracts and records out of Git. Use an approved local account and loopback-only service for this research demonstration.

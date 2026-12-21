@@ -1,5 +1,7 @@
 # Policy claim checks and private replay
 
+Use this guide to distinguish **Ask locally** from [**Explain**](#generated-claims-and-their-evidence).
+
 A Phase II-B answer consists of exact quotations selected by a local model. The unit of verification is a quotation and its attribution. **Supported · exact quote** means the displayed text matches the identified span on a normalized source page. Relevance, current legal effect, soundness of the underlying statement and application to a person or date require separate review. Every returned answer sets `applicability` to `Unverified`.
 
 ## Inspect a result
@@ -52,3 +54,20 @@ The [record](answer-evaluation.json) links question IDs to locators, outcomes an
 On 18 and 19 December 2026, the two reviewed local runtimes produced the same outcomes. The engineering review judged 13 of the 19 returned answers directly responsive and six partial. In H06 a related alternate passage addresses the question but misses the designated span. H07 contains the designated span but gives little explanation. C03, C09, H04 and H05 lacked a search match. H10 failed the overlap check. The complete question-by-question record retains both strengths and failures.
 
 The development set informed the selection instructions. The handling of an irrelevant but well-formed selection was clarified after the challenge exposed it. These small local sets and the single engineering assessment do not measure independent expert agreement, generalization or emergency decision quality. Exact text identity, question relevance and current applicability must be assessed separately.
+
+## Generated claims and their evidence
+
+**Explain** uses a separate model request for each selected span and a fresh review request per draft. Source selection, generation and review use the same local model. The review sees only one draft, one designated source with title and the remaining candidates for possible disagreement. The application supplies the identifiers. It does not ask the model for a file, URL, citation text, page or hash.
+
+| Label | Meaning for a draft |
+|---|---|
+| Supported | Positive review, relevant to the question and no deterministic veto. Automated support is provisional. |
+| Partially supported | Incomplete coverage, stronger wording, lost qualification or another unsupported part. |
+| Contradicted | The reviewer found a fact incompatible with the cited text. |
+| Unverified | Insufficient support, missing relevance or a failed independent wording check. |
+
+The model vote and final judgment are recorded separately. A deterministic veto takes precedence. The application checks for new quantities and units, changes to ranges, direction, negation, named scope, common qualifiers and some actor reversals. It compares retained question and source terms with the draft using five-character prefixes. A verified publication type can identify the source. Its title cannot supply a quantity, date or place missing from the passage. The checks are conservative and incomplete. They cannot establish logical entailment, verify external truth, catch every reversal or prove a passage answers the entire question. Simple wording differences can also cause rejection.
+
+A generated claim ID commits to the quote ID and the exact generated sentence. The quote ID commits to the source chunk, offsets and quotation hash. The service rechecks retrieval after inference and resolves citations against the current hits. A failed check withholds every draft. A possible disagreement requires distinct documents and different text with question overlap. It yields alternatives for inspection, without a decision about which is correct. A model may miss a conflict, particularly outside the five retrieved pages.
+
+`policy-explanation-v1` records go to `artifacts/generated/policy-explanations/<audit_id>.json` and use the same exclusive publication procedure and 32 KiB limit as answer records. They contain the question hash, UTC check time, snapshot, ranked IDs, model and request hashes when used, proposed statements, reviewer votes, checks, evidence locators, released IDs and outcome. There are no raw question or original passage fields. **Drafts may repeat either**, even on a failed content check. Protect the directory as restricted data. Never publish private receipts. Recheck the original text, context, date, jurisdiction and applicability independently. See [explanation replay](policy_explanations.md) for the command and the distinction between replay and new inference.

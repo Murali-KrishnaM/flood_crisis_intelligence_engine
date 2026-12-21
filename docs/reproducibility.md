@@ -1,4 +1,4 @@
-# Reproduce the preserved results, policy search and local answers
+# Reproduce the preserved results and local policy tools
 
 Use a trusted full checkout containing P0-D, the [Windows setup](setup_and_deployment.md) and authorized local data. A source checkout supplies the code and ten repository assets. Access to the other 1,825 files must come from the data custodian. The tool does no acquisition. SHA-256 confirms a byte match with the local reference, without establishing original authorship, measurement accuracy or permission to redistribute.
 
@@ -90,7 +90,7 @@ Get-Content "artifacts/generated/$run/complete.json" -Raw | ConvertFrom-Json | S
 | `--stage audit` | 1,774 raw files and five policy PDFs | 19 tables plus `quality.json` in `p0b/`. The approved quality comparison normalizes only the two run timestamps and dependent checksum. |
 | `--stage all` | Both sets, 20 research captures, `stations.csv` and `model_evaluation.json` | Both preceding groups and 13 P0-C files. Check the measurement, spatial and protocol summaries and all nine associated table hashes against reviewed records. |
 
-A missing `complete.json` indicates an incomplete run. Resolve the issue and choose a fresh name. Regeneration never installs output over the archived input tree. The stored multi-model prediction archive, original processed tables and model bundle remain required preservation evidence for full verification. The original training and acquisition commands can overwrite evidence. Do not use them as a restoration shortcut. Development-only P0-C fits are discarded. No new model is selected or deployed.
+A missing `complete.json` indicates an incomplete run. Resolve the issue and choose a fresh name. Regeneration never installs output over the archived input tree. The stored multi-model prediction archive, original processed tables and model bundle remain required preservation evidence for full verification. The original training and acquisition commands can overwrite evidence. Do not use them as a restoration shortcut. Development-only P0-C fits are discarded. Regeneration leaves the rainfall model and its deployment unchanged.
 
 The [offline acceptance record](offline_acceptance.md) gives the tested procedure and its limits. The individual P0-B and P0-C commands remain available below.
 
@@ -143,6 +143,37 @@ Two checks answer different questions. Receipt replay checks a saved selection a
 if ($LASTEXITCODE) { throw 'Investigate model identity, prompt, source or answer changes' }
 ```
 
-`--check` verifies the SHA-256 of the complete canonical measurement for the running server version and compares each case with the reviewed outcomes. The verification record preserves the original 0.40.23 measurement. The independently remeasured 0.40.24 results differed only by the runtime version. Each has a separate digest. Matching aggregate counts alone cannot hide a changed claim ID. Fixture hashes use LF endings. The comparison excludes per-run timestamps and receipt IDs.
+`--check` verifies the SHA-256 of the complete canonical measurement for the running server version and compares each case with the reviewed outcomes. The verification record preserves the original 0.40.23 measurement. Independent measurements on 0.40.24 and 0.40.25 differed from 0.40.23 only by the runtime version. Each has a separate digest. Matching aggregate counts alone cannot hide a changed claim ID. Fixture hashes use LF endings. The comparison excludes per-run timestamps and receipt IDs.
 
 The [receipt procedure](claim_verification.md) requires the exact question and audit ID. A changed prompt can invalidate old receipts even when search has the same snapshot. Use the corresponding historical source checkout and matching private files for historical verification. Never re-sign an edited receipt or replace a measured reference just to make acceptance pass. Keep receipts private. The tests of historical rainfall, scores and replay remain independent of live model selection.
+
+## Reproduce Phase II-C
+
+Restore the same policy assets and rebuild the index. Verify [the generation model](ollama_integration.md#phase-ii-c-generator) with the prescribed tag, digest and runtime. Run from the checkout root with the approved Python environment. The first command checks the live service and private storage end to end. The second adds the retrieval comparison and offline test suite specific to explanations. Each command makes a new series of local requests.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/policy_explanation_eval.py --check
+if ($LASTEXITCODE) { throw 'Investigate the explanation measurements' }
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope explanations
+if ($LASTEXITCODE) { throw 'Check the offline explanation environment and tests' }
+```
+
+The [reference](explanation-evaluation.json) ties source generation, settings, local model identity, question files, decisions and per-statement source and trace hashes to a specific test run. The [comparison](model-comparison.json) records the model selection exercise separately. The 18 synthetic reviews test the deployed reviewer without adding material to the real archive. Neither live evaluation uses exact elapsed time, timestamps or audit IDs as a stability test.
+
+[Receipt replay](policy_explanations.md#replay-a-private-record) checks a past result without inference. A new run can differ even with the same seed, runtime and temperature. Inspect the first differing case and original evidence before accepting drift. Do not edit a reference solely to make a test pass. Local predictions and the 43-output Phase I comparison are independent of model installation and explanation quality.
+
+The reference binds the runtime in the model metadata and each nonempty trace. The two 0.40.24 runs differed only on a relevance vote for the same withheld statement. `withheld_variants` records that complete second hash and the one changed trace. For 0.40.25, `additional_runtimes` supplies the exact new trace commitments. The verifier reconstructs each reviewed result from the prior one. A changed citation, released claim, new runtime or unknown trace must be investigated.
+
+The following optional diagnostic is separate from the benchmark. The six questions were selected by inspecting related candidates with missing facts. Each reached the model in the 0.40.25 check. The original 21 controls can be rejected before inference.
+
+```powershell
+$python = '.\venv\Scripts\python.exe'
+$cases = (Get-Content docs/explanation-evaluation.json -Raw | ConvertFrom-Json).supplemental_controls.cases
+foreach ($case in $cases) {
+  $reply = & $python -W error scripts/policy_explain.py ask $case.question | ConvertFrom-Json
+  if ($LASTEXITCODE -or !$reply.model -or $reply.claims.Count -or $reply.status -ne 'insufficient_evidence') { throw "Review $($case.id)" }
+  $receipt = & $python -W error scripts/policy_explain.py review $reply.audit_id $case.question | ConvertFrom-Json
+  if ($LASTEXITCODE -or $receipt.audit_id -ne $reply.audit_id) { throw "Check replay $($case.id)" }
+  "$($case.id) $($reply.reason)"
+}
+```

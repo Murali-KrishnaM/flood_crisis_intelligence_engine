@@ -1,6 +1,6 @@
 # Offline policy search
 
-Phase II-A covers the retrieval step of retrieval-augmented generation. Search returns passages from a fixed local collection. The user can inspect the original PDF page before interpreting the passage. Phase II-B adds [model-selected answers](ollama_integration.md) and [quotation checks](claim_verification.md) as a separate action. The search ranking and page references are unchanged.
+Phase II-A covers the retrieval step of retrieval-augmented generation. Search returns passages from a fixed local collection. The user can inspect the original PDF page before interpreting the passage. Phase II-B adds [model-selected answers](ollama_integration.md) and [quotation checks](claim_verification.md) as a separate action. Phase II-C adds [generated explanations](policy_explanations.md) with a separate release decision for the proposed wording. All three paths keep the same ranking and page references.
 
 ## Try it locally
 
@@ -92,4 +92,4 @@ Each positive query has one designated source and PDF page. The 14 development q
 
 Use `status`, [file verification](reproducibility.md) and the reader version check to diagnose failures. Preserve a suspect snapshot privately. A fresh authorized checkout and first build allow comparison without replacing it. For a new document revision, review the source and title, update both inventories together, independently recompute page checksums and evaluate the new snapshot. Never overwrite the original PDF to make a check pass. A changed source identity selects a separate snapshot.
 
-**Unverified** items include document currency and legal applicability, redistribution permissions, extraction fidelity on every page, OCR coverage, general answer quality and operational use. The [local answer measurements](answer-evaluation.json) apply to fixed questions only. Keep the PDFs, snapshot, queries and excerpts local. Treat retrieved content as untrusted text. Passage identity alone cannot verify a claim. No model, rainfall score, reservoir observation or historical trigger changes as a result of a search.
+**Unverified** items include document currency and legal applicability, redistribution permissions, extraction fidelity on every page, OCR coverage, general answer quality and operational use. The [answer](answer-evaluation.json) and [explanation](explanation-evaluation.json) measurements apply to fixed questions only. Keep the PDFs, snapshot, queries and excerpts local. Treat retrieved content as untrusted text. Passage identity alone cannot verify a claim. No model, rainfall score, reservoir observation or historical trigger changes as a result of a search.

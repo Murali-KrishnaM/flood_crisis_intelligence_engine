@@ -62,3 +62,9 @@ Follow a result from its source ID and PDF page to the [registered relative path
 Each selected statement carries a claim ID, its original chunk ID, full PDF and page digests, passage and quote digests and normalized quote offsets. The [answer record](claim_verification.md) binds the question digest, ordered retrieval IDs, model request digest, model identity, selection and UTC verification time to that source evidence. Replaying a receipt rechecks the original selection against current verified files. A different question, source snapshot or incompatible selection prompt fails the comparison.
 
 The [evaluation record](answer-evaluation.json) contains fixed case IDs, quote locations, outcomes and a review of answer relevance. It excludes actual PDF text. The model-selection time and the document's effective date are different facts. Effective dates remain unverified.
+
+## Phase II-C generated statements · 20 December 2026
+
+Follow `claim_id` in a generated result to `evidence_id`, then find the quote with that `claim_id`. Each quote resolves to a source, registered document hash, physical PDF page, normalized page hash, chunk, exact start and end, and quote hash. The [verification guide](claim_verification.md) describes the two levels of attribution. The local `policy-explanation-v1` record also commits to the question, ordered retrieval, exact requests, generated wording, votes and final decision. No part of this path writes observations, features, scores or triggers.
+
+The [published evaluation](explanation-evaluation.json) preserves source addresses, digests and counts. Private drafts, excerpts, model files, transcripts and receipts stay outside Git. Fixture text uses LF for file hashing. Request and trace hashes use the project's deterministic JSON representation. A check date records when the text was inspected. It cannot determine whether that document is still in force.

@@ -49,3 +49,7 @@ The [policy register](../manifests/policy.json) identifies the five restricted f
 ## Phase II-B source boundary
 
 The answer path uses the same five reviewed documents and the same normalized snapshot as search. The local model only selects numbered statements. It supplies no additional source evidence. The [answer evaluation](answer-evaluation.json) uses privately checked PDF locators from the [development](../tests/fixtures/policy_answers.json) and [challenge](../tests/fixtures/policy_answer_challenge.json) question sets. No new remote data, government source, model training data or rainfall observation was collected.
+
+## Phase II-C source boundary
+
+Only the five registered policy documents can supply evidence for the [explanation service](policy_explanations.md). A model's proposed wording, vote or agreement with a second reading is not an additional document. The [new evaluation fixture](../tests/fixtures/policy_explanation_challenge.json) contains questions and reference locators on different target pages from the two II-B answer sets. Its authors used the local collection. The [model trial](../tests/fixtures/policy_model_trial.json) uses synthetic examples, excluded from the search index. The [model comparison](model-comparison.json) identifies the local weights and test conditions separately from the evidence register.

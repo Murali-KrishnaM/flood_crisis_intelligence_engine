@@ -68,16 +68,16 @@ def _request(path: str, body: dict | None = None) -> dict:
         connection.close()
 
 
-def _match_model():
+def _match_model(model: str, expected_digest: str) -> None:
     tags = _request("/api/tags").get("models")
     if not isinstance(tags, list):
         raise ModelError("model_mismatch")
-    matching = [m for m in tags if isinstance(m, dict) and m.get("name") == MODEL]
+    matching = [m for m in tags if isinstance(m, dict) and m.get("name") == model]
     if len(matching) != 1:
         raise ModelError("model_mismatch")
     tag = matching[0]
     if (
-        tag.get("digest") != MODEL_DIGEST
+        tag.get("digest") != expected_digest
         or tag.get("remote_host")
         or tag.get("remote_model")
         or not isinstance(tag.get("details"), dict)
@@ -86,12 +86,12 @@ def _match_model():
         raise ModelError("model_mismatch")
 
 
-def identity() -> dict:
-    _match_model()
+def identity(model: str = MODEL, expected_digest: str = MODEL_DIGEST) -> dict:
+    _match_model(model, expected_digest)
     version = _request("/api/version").get("version")
     if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ModelError("invalid_response")
-    return {"version": version, "model": MODEL, "digest": MODEL_DIGEST}
+    return {"version": version, "model": model, "digest": expected_digest}
 
 
 def request_body(question: str, items: list[dict]) -> dict:
@@ -133,22 +133,34 @@ def request_body(question: str, items: list[dict]) -> dict:
     }
 
 
-def select(question: str, items: list[dict]) -> tuple[dict, dict]:
-    body = request_body(question, items)
-    meta = identity()
+def structured_chat(body: dict, model: str, expected_digest: str) -> tuple[dict, dict]:
+    """Use a code-selected model. Recheck its local identity for every request."""
+    if body.get("model") != model or body.get("stream") is not False or "tools" in body:
+        raise ModelError("invalid_response")
+    meta = identity(model, expected_digest)
     response = _request("/api/chat", body)
     message = response.get("message")
     if (
         "error" in response
         or response.get("done") is not True
         or response.get("done_reason") != "stop"
-        or response.get("model") != MODEL
+        or response.get("model") != model
         or not isinstance(message, dict)
         or message.get("role") != "assistant"
         or message.get("tool_calls")
         or not isinstance(message.get("content"), str)
     ):
         raise ModelError("invalid_response")
+    used = response.get("prompt_eval_count")
+    if used is not None and (type(used) is not int or used <= 0):
+        raise ModelError("invalid_response")
+    if used and used + body["options"]["num_predict"] >= body["options"]["num_ctx"]:
+        raise ModelError("context_limit")
     plan = _decode(message["content"])
-    _match_model()
+    if identity(model, expected_digest) != meta:
+        raise ModelError("model_mismatch")
     return plan, {**meta, "request_sha256": digest(body)}
+
+
+def select(question: str, items: list[dict]) -> tuple[dict, dict]:
+    return structured_chat(request_body(question, items), MODEL, MODEL_DIGEST)

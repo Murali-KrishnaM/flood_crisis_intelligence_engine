@@ -51,8 +51,9 @@ def test_all_flask_routes_on_frozen_data(monkeypatch):
     assert {r.rule for r in routes if "POST" in r.methods} == {
         "/api/policy-search",
         "/api/policy-answer",
+        "/api/policy-explain",
     }
-    assert len(routes) == 11
+    assert len(routes) == 12
     api = {}
     for route in sorted(paths):
         with client.get(route) as response:
@@ -79,6 +80,7 @@ def test_all_flask_routes_on_frozen_data(monkeypatch):
     assert policy["verification_state"] == policy["retrieval_state"]
     assert api["system-status"]["stages"][-1]["state"] == policy["verification_state"]
     assert client.post("/api/policy-answer", json={"question": ""}).status_code == 400
+    assert client.post("/api/policy-explain", json={"question": ""}).status_code == 400
     assert policy["retrieval_state"] == api["system-status"]["stages"][4]["state"]
     response = client.post("/api/policy-search", json={"query": "rain gardens"})
     if policy["index"] is None:
@@ -86,6 +88,8 @@ def test_all_flask_routes_on_frozen_data(monkeypatch):
         assert response.status_code == 503 and response.json["hits"] == []
         answer = client.post("/api/policy-answer", json={"question": "rain gardens"})
         assert answer.status_code == 503 and answer.json["claims"] == []
+        explanation = client.post("/api/policy-explain", json={"question": "rain gardens"})
+        assert explanation.status_code == 503 and explanation.json["claims"] == []
     else:
         assert policy["retrieval_state"] == "READY" and policy["index"]["documents"] == 5
         assert response.status_code == 200 and response.json["status"] == "matched"

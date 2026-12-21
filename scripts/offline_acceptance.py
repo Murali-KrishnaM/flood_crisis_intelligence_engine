@@ -1,4 +1,4 @@
-"""Run dashboard, policy, live answer or full regression checks under a local socket guard."""
+"""Run dashboard, policy, live model or full regression checks under a local socket guard."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ class NetworkGuard:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--scope", choices=["dashboard", "policy", "answers", "full"], default="dashboard"
+        "--scope", choices=["dashboard", "policy", "answers", "explanations", "full"], default="dashboard"
     )
     args = parser.parse_args(argv)
     guard = NetworkGuard()
@@ -57,7 +57,7 @@ def main(argv=None) -> int:
     status = assets.main(["verify", "--scope", "full" if args.scope == "full" else "dashboard"])
     if status:
         return status
-    if args.scope in {"policy", "answers"}:
+    if args.scope in {"policy", "answers", "explanations"}:
         from scripts import policy_index
 
         if policy_index.main(["evaluate", "--check"]):
@@ -67,6 +67,11 @@ def main(argv=None) -> int:
 
         if policy_answer_eval.main(["--check"]):
             return 1
+    if args.scope == "explanations":
+        from scripts import policy_explanation_eval
+
+        if policy_explanation_eval.main(["--check"]):
+            return 1
     import pytest
 
     targets = (
@@ -74,14 +79,22 @@ def main(argv=None) -> int:
         if args.scope == "full"
         else ["tests/test_dashboard.py", "tests/test_dashboard_profiles.py", "tests/test_offline.py"]
     )
-    if args.scope in {"policy", "answers"}:
+    if args.scope in {"policy", "answers", "explanations"}:
         targets += ["tests/test_policy_search.py", "tests/test_policy_service.py"]
-    if args.scope == "answers":
+    if args.scope in {"answers", "explanations"}:
         targets += [
             "tests/test_policy_answers.py",
             "tests/test_policy_claims.py",
             "tests/test_policy_ollama.py",
             "tests/test_policy_answer_eval.py",
+        ]
+    if args.scope == "explanations":
+        targets += [
+            "tests/test_explanation_checks.py",
+            "tests/test_policy_generation.py",
+            "tests/test_policy_explain.py",
+            "tests/test_policy_explanation_eval.py",
+            "tests/test_policy_model_trial.py",
         ]
     result = pytest.main(["-q", "-W", "error", "--tb=short", *(str(ROOT / t) for t in targets)])
     print(f"Blocked non-loopback Python socket attempts: {len(guard.blocked)}")

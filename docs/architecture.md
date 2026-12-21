@@ -74,6 +74,22 @@ Question -> scope checks -> verified search -> eligible source statements
                   private receipt -> verified read-back -> Flask or CLI result
 ```
 
-`scripts/policy_answer.py` coordinates retrieval, local inference and release. `scripts/policy_ollama.py` accepts only structured ID selections. `scripts/policy_claims.py` builds candidates and checks attribution against freshly retrieved passages. `scripts/policy_audit.py` stores a digest-addressed record. `scripts/policy_answer_eval.py` reruns case sets and replays their receipts.
+`scripts/policy_answer.py` coordinates retrieval, local inference and release. For this path, `scripts/policy_ollama.py` requests only structured ID selections. `scripts/policy_claims.py` builds candidates and checks attribution against freshly retrieved passages. `scripts/policy_audit.py` stores a digest-addressed record. `scripts/policy_answer_eval.py` reruns case sets and replays their receipts.
 
-The model has a single non-queuing inference slot per application process. No service index lock is held while the model runs. The same question is retrieved again after inference to detect changes before release. Dashboard status makes no model call. Ordinary page search, the stored risk model and replay remain independent. See [Ollama integration](ollama_integration.md) and [evidence checks](claim_verification.md).
+The two model modes share a single non-queuing inference slot per application process. No service index lock is held while the model runs. The same question is retrieved again after inference to detect changes before release. Dashboard status makes no model call. Ordinary page search, the stored risk model and replay remain independent. See [Ollama integration](ollama_integration.md) and [evidence checks](claim_verification.md).
+
+## Phase II-C explanation path
+
+```text
+question -> II-A search -> II-B eligible spans -> local selection
+                                               -> one draft per selected span
+                                               -> separate review of each draft
+                repeat retrieval -> source and wording checks
+                                 -> private record -> release or withhold
+```
+
+`scripts/policy_explain.py` coordinates the CLI and Flask route. `scripts/policy_generation.py` constructs the three kinds of local request and reconstructs them during replay. It uses the same loopback transport as the selector with its own pinned model. The client cannot transfer a server URL, model tag, template or source path. Only the server maps ordinals back to evidence.
+
+`scripts/explanation_checks.py` checks draft shape, relevance and preserved facts separately from the model vote. One rejected claim withholds the whole explanation. A possible disagreement exposes source text without selecting a winner. Before returning any successful result the service publishes and checks a versioned local record, including drafts that failed the content checks. See [explanations and limits](policy_explanations.md) for the review boundaries.
+
+`scripts/policy_explanation_eval.py` compares end-to-end behavior with the reviewed measurements. `scripts/policy_model_trial.py` is a separate synthetic comparison tool. Neither runs during dashboard startup. The generator receives no rainfall observations, model probabilities, map layers, trigger state or selected replay date.

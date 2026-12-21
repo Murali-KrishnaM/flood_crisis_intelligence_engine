@@ -48,7 +48,7 @@ def validate_targets(questions, pages):
             )
 
 
-def _contains(rows, targets):
+def contains(rows, targets):
     return any(
         (row["source"], row["page"]) == (t["source"], t["page"])
         and row["start"] <= t["start"] < t["end"] <= row["end"]
@@ -74,11 +74,11 @@ def measure(questions, run):
         )
         cases[q["id"]] = {
             "target": bool(targets),
-            "retrieved": _contains(hits, targets),
+            "retrieved": contains(hits, targets),
             "decision": status,
             "reason": result["reason"],
-            "lead_hit": status == "answered" and _contains(claims[:1], targets),
-            "answer_hit": status == "answered" and _contains(claims, targets),
+            "lead_hit": status == "answered" and contains(claims[:1], targets),
+            "answer_hit": status == "answered" and contains(claims, targets),
             "claim_ids": [c["claim_id"] for c in claims],
         }
     positives = [c for c in cases.values() if c["target"]]

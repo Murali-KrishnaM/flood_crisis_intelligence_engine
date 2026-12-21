@@ -119,10 +119,11 @@ def test_each_verified_runtime_is_bound_to_an_exact_result():
 
     reference = json.loads(evaluation.REFERENCE.read_bytes())
     run = copy.deepcopy(reference["measured"])
-    for version in ("0.40.23", "0.40.24"):
+    assert set(reference["verified_runs"]) == {"0.40.23", "0.40.24", "0.40.25"}
+    for version in reference["verified_runs"]:
         run["ollama"]["version"] = version
         evaluation.verify_run(run, reference)
-    run["ollama"]["version"] = "0.40.25"
+    run["ollama"]["version"] = "0.40.26"
     with pytest.raises(ValueError):
         evaluation.verify_run(run, reference)
     run["ollama"]["version"] = "0.40.24"

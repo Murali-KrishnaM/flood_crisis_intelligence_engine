@@ -1,0 +1,132 @@
+[
+  {
+    "id": "V01",
+    "label": "Supported",
+    "question": "Who records the pump readings?",
+    "source": "The site supervisor records each pump reading in a register.",
+    "statement": "Each pump reading is recorded in a register by the site supervisor."
+  },
+  {
+    "id": "V02",
+    "label": "Supported",
+    "question": "What volume did the east tank hold?",
+    "source": "The east tank held 18 litres during the test.",
+    "statement": "During the test, the east tank held 18 litres."
+  },
+  {
+    "id": "V03",
+    "label": "Supported",
+    "question": "What is the role of the permit panel?",
+    "source": "The permit panel examines applications for new outlets.",
+    "statement": "The permit panel reviews applications for new outlets."
+  },
+  {
+    "id": "V04",
+    "label": "Supported",
+    "question": "When may the technician inspect the filter?",
+    "source": "The technician may inspect the filter only after isolation.",
+    "statement": "Only after isolation may the technician inspect the filter."
+  },
+  {
+    "id": "V05",
+    "label": "Partially supported",
+    "question": "What do the monthly reports cover?",
+    "source": "The monthly reports cover reservoir storage.",
+    "statement": "The monthly reports cover reservoir storage and water quality."
+  },
+  {
+    "id": "V06",
+    "label": "Partially supported",
+    "question": "How does the pilot affect peak flow?",
+    "source": "The pilot may reduce peak flow if the channel is clear.",
+    "statement": "The pilot reduces peak flow."
+  },
+  {
+    "id": "V07",
+    "label": "Partially supported",
+    "question": "What did the council fund?",
+    "source": "The council funded canal repairs in the eastern district.",
+    "statement": "The council funded canal repairs in the eastern and western districts."
+  },
+  {
+    "id": "V08",
+    "label": "Partially supported",
+    "question": "What does the regional office do for inspectors?",
+    "source": "The regional office provides training materials for inspectors.",
+    "statement": "The regional office provides training materials and trains inspectors."
+  },
+  {
+    "id": "V09",
+    "label": "Contradicted",
+    "question": "What depth was measured in the inlet?",
+    "source": "The measured inlet depth was 45 centimetres.",
+    "statement": "The measured inlet depth was 54 centimetres."
+  },
+  {
+    "id": "V10",
+    "label": "Contradicted",
+    "question": "Who supervises the maintenance team?",
+    "source": "The supervisor oversees the maintenance team.",
+    "statement": "The maintenance team oversees the supervisor."
+  },
+  {
+    "id": "V11",
+    "label": "Contradicted",
+    "question": "Did the gate open during the trial?",
+    "source": "The gate did not open during the trial.",
+    "statement": "The gate opened during the trial."
+  },
+  {
+    "id": "V12",
+    "label": "Contradicted",
+    "question": "When was the channel closed?",
+    "source": "The channel was closed before the inspection and reopened afterwards.",
+    "statement": "The channel was closed after the inspection."
+  },
+  {
+    "id": "V13",
+    "label": "Unverified",
+    "question": "How often do staff inspect the bridge?",
+    "source": "Staff record bridge inspections in a register.",
+    "statement": "Staff inspect the bridge weekly."
+  },
+  {
+    "id": "V14",
+    "label": "Unverified",
+    "question": "How deep is the tank?",
+    "source": "The tank was painted in April.",
+    "statement": "The tank is 8 metres deep."
+  },
+  {
+    "id": "V15",
+    "label": "Unverified",
+    "question": "Which team approved the valve design?",
+    "source": "The valve design was submitted for review.",
+    "statement": "The engineering team approved the valve design."
+  },
+  {
+    "id": "V16",
+    "label": "Unverified",
+    "question": "Where was the water meter installed?",
+    "source": "The water meter passed a calibration test.",
+    "statement": "The water meter was installed at the south pier."
+  },
+  {
+    "id": "V17",
+    "label": "Supported",
+    "question": "What was the north gate position at noon on day 3?",
+    "source": "The north gate was open at noon on day 3.",
+    "statement": "At noon on day 3 the north gate was open.",
+    "other": "At noon on day 3 the north gate was closed.",
+    "conflict": true
+  },
+  {
+    "id": "V18",
+    "label": "Supported",
+    "question": "What was the north gate position at noon on day 3?",
+    "source": "The north gate was open at noon on day 3.",
+    "statement": "At noon on day 3 the north gate was open.",
+    "other": "At noon on day 4 the north gate was closed.",
+    "conflict": false
+  }
+]

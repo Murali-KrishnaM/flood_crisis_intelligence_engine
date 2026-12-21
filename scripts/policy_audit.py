@@ -1,4 +1,4 @@
-"""Private, content-addressed receipts. Never persist the question, model transcript or PDF text."""
+"""Private receipts omit question and passage fields. Generated drafts may repeat their wording."""
 
 from __future__ import annotations
 
@@ -16,6 +16,8 @@ from scripts.risk_profiles import read_object
 
 DIRECTORY = Path("artifacts/generated/policy-answers")
 VERSION = "policy-answer-v1"
+EXPLANATION = "policy-explanation-v1"
+STORES = {VERSION: DIRECTORY, EXPLANATION: Path("artifacts/generated/policy-explanations")}
 
 
 def receipt(question: str, result: dict, hits: list[dict], plan: dict | None) -> dict:
@@ -60,9 +62,12 @@ def _encode(record: dict) -> bytes:
 
 
 def publish(root: Path, record: dict) -> str:
+    version = record.get("version")
+    require(version in STORES, "Unknown receipt type")
     data = _encode(record)
+    require(len(data) <= 32_768, "Oversized receipt")
     key = hashlib.sha256(data).hexdigest()
-    name = (DIRECTORY / f"{key}.json").as_posix()
+    name = (STORES[version] / f"{key}.json").as_posix()
     path = root / name
     require(location(root, name) == "missing", "Unsafe or occupied audit path")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -79,17 +84,18 @@ def publish(root: Path, record: dict) -> str:
     finally:
         if temp is not None:
             temp.unlink()
-    require(load(root, key) == record, "Published audit differs")
+    require(_encode(load(root, key, version=version)) == data, "Published audit differs")
     return key
 
 
-def load(root: Path, key: str) -> dict:
+def load(root: Path, key: str, *, version: str = VERSION) -> dict:
+    require(version in STORES, "Invalid audit store")
     require(isinstance(key, str) and bool(re.fullmatch("[0-9a-f]{64}", key)), "Invalid audit ID")
-    name = (DIRECTORY / f"{key}.json").as_posix()
+    name = (STORES[version] / f"{key}.json").as_posix()
     path = root / name
     require(location(root, name) == "file" and path.stat().st_size <= 32_768, "Unknown audit")
     data = path.read_bytes()
     require(hashlib.sha256(data).hexdigest() == key, "Audit digest mismatch")
     row = read_object(path)
-    require(_encode(row) == data and row.get("version") == VERSION, "Unrecognized audit format")
+    require(_encode(row) == data and row.get("version") == version, "Unrecognized audit format")
     return row

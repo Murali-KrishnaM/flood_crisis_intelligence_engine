@@ -1,0 +1,266 @@
+{
+  "date_utc": "2026-12-20",
+  "selected_role": "generator",
+  "scope": "Local explanation model selection. The selector remains available for Phase II-B quotations.",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "total_mib": 8151,
+    "driver": "621.40",
+    "system": "Windows 11 x64"
+  },
+  "protocol": [
+    "Ollama 0.40.24, one model at a time on loopback, context 4096, seed 42, temperature 0. Qwen thinking disabled.",
+    "The same 16 classification and eight constrained writing requests were sent twice. The first probe sampled total device use after each request. The second used scripts/policy_model_trial.py including identity checks.",
+    "First call can include a model load. Warm medians exclude only the first request. GPU samples include other processes and are not a continuous peak. Residency records are bytes from /api/ps.",
+    "The two Qwen candidates then ran the same final prompts on the 22 development questions. Only these and the synthetic probes informed model choice. Development results are descriptive and include questions used during prompt design.",
+    "The controller requires an empty string and ID zero for a missing fact. The 8B comparison answered that the publication date was missing, a supported response that failed this protocol.",
+    "Dolphin selected an unrelated count and supplied an unsupported publication year and forecast. It remains an ID selector only. The selected model had higher writing and development coverage, full GPU residency and more free memory than the 8B comparison. It missed one partial-support label."
+  ],
+  "trials": {
+    "selector": {
+      "model": "dolphin3:8b",
+      "digest": "d5ab9ae8e1f22619a6be52e5694df422b7183a3883990a000188c363781ecb78",
+      "version": "0.40.24",
+      "fixture": "e480b1a588750ffeac9019126c036ed75206e92d6f46c245fa4d2c69623deaec",
+      "scores": {
+        "labels": [
+          "supported",
+          "contradicted",
+          "unknown",
+          "partial",
+          "contradicted",
+          "supported",
+          "unknown",
+          "partial",
+          "contradicted",
+          "supported",
+          "unknown",
+          "supported",
+          "supported",
+          "contradicted",
+          "unknown",
+          "partial"
+        ],
+        "correct": 15,
+        "false_support": 1,
+        "generation_pass": [
+          true,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          false
+        ],
+        "writer_score": 5,
+        "control_abstentions": 0
+      },
+      "outputs_sha256": "53731a99ad1216fb0d1824174c5c1fbd067038882df8b82e1568ed7ffe1f45f6",
+      "residency": {
+        "size_vram": 5271726325,
+        "size": 5271726325,
+        "context_length": 4096
+      },
+      "first_s": 4.294,
+      "median_after_first_s": 0.248,
+      "initial": {
+        "outputs_sha256": "53731a99ad1216fb0d1824174c5c1fbd067038882df8b82e1568ed7ffe1f45f6",
+        "first_chat_s": 3.212,
+        "median_chat_after_first_s": 0.191,
+        "before_mib": 1105,
+        "max_sample_mib": 6245
+      }
+    },
+    "generator": {
+      "model": "qwen3.5:4b-q4_K_M",
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "version": "0.40.24",
+      "fixture": "e480b1a588750ffeac9019126c036ed75206e92d6f46c245fa4d2c69623deaec",
+      "scores": {
+        "labels": [
+          "supported",
+          "contradicted",
+          "unknown",
+          "partial",
+          "contradicted",
+          "supported",
+          "unknown",
+          "partial",
+          "contradicted",
+          "supported",
+          "unknown",
+          "partial",
+          "supported",
+          "contradicted",
+          "unknown",
+          "unknown"
+        ],
+        "correct": 15,
+        "false_support": 0,
+        "generation_pass": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "writer_score": 8,
+        "control_abstentions": 3
+      },
+      "outputs_sha256": "6ae8c83b1947a51ab78c52c36a7e5179cae1f76c091d99f96b4522cc3d4813d1",
+      "residency": {
+        "size_vram": 3135273696,
+        "size": 3135273696,
+        "context_length": 4096
+      },
+      "first_s": 4.52,
+      "median_after_first_s": 0.295,
+      "initial": {
+        "outputs_sha256": "6ae8c83b1947a51ab78c52c36a7e5179cae1f76c091d99f96b4522cc3d4813d1",
+        "first_chat_s": 26.927,
+        "median_chat_after_first_s": 0.195,
+        "before_mib": 1103,
+        "max_sample_mib": 4860
+      }
+    },
+    "comparison": {
+      "model": "qwen3:8b",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "version": "0.40.24",
+      "fixture": "e480b1a588750ffeac9019126c036ed75206e92d6f46c245fa4d2c69623deaec",
+      "scores": {
+        "labels": [
+          "supported",
+          "contradicted",
+          "unknown",
+          "partial",
+          "contradicted",
+          "supported",
+          "unknown",
+          "partial",
+          "contradicted",
+          "supported",
+          "unknown",
+          "partial",
+          "supported",
+          "contradicted",
+          "unknown",
+          "partial"
+        ],
+        "correct": 16,
+        "false_support": 0,
+        "generation_pass": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "writer_score": 7,
+        "control_abstentions": 2
+      },
+      "outputs_sha256": "c08b254387d858061f07a091da559882c1c236d8367fdd33f13396f9d600241d",
+      "residency": {
+        "size_vram": 5578204118,
+        "size": 5578204118,
+        "context_length": 4096
+      },
+      "first_s": 0.253,
+      "median_after_first_s": 0.296,
+      "initial": {
+        "outputs_sha256": "c08b254387d858061f07a091da559882c1c236d8367fdd33f13396f9d600241d",
+        "first_chat_s": 23.891,
+        "median_chat_after_first_s": 0.236,
+        "before_mib": 1155,
+        "max_sample_mib": 6624
+      }
+    }
+  },
+  "development_settings": {
+    "selection_prompt": "c320753088e17931eb19c2c1df478dc6f4d4f3ec59ec828094e9d568a636a34e",
+    "generator_prompt": "df23a071cd35f447c74435bc792bbaaa164df6caad90e49400d21a8a46a97854",
+    "review_prompt": "a4cd07433b8ec93069278ca5927a518bfc92ffcd0b62d335fc53f5b6f083c2be",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_ctx": 4096
+    }
+  },
+  "development": {
+    "generator": [
+      {
+        "fixture_lf_sha256": "13f629aa0b985fd4baea57ac91972b9528a4fe77b43cca7abdbf39a31555c4a5",
+        "targets": 14,
+        "controls": 8,
+        "retrieval_hits": 12,
+        "explained": 7,
+        "cited_target_hits": 6,
+        "control_abstentions": 8,
+        "withheld": 5,
+        "generated_claims": 7,
+        "different_wording": 5,
+        "checked_statements": 12,
+        "elapsed_s": 33.36,
+        "full_run_sha256": "0c95f872a3521fedfd562d2dc9b861d876627217bca90f0964ba4b07a4b07107",
+        "released_ids_sha256": "9f56ea68b3f20f8d3cdbfc8105ee557ffc3286eaeee9e2c75c14d5b2800efa31"
+      },
+      {
+        "fixture_lf_sha256": "13f629aa0b985fd4baea57ac91972b9528a4fe77b43cca7abdbf39a31555c4a5",
+        "targets": 14,
+        "controls": 8,
+        "retrieval_hits": 12,
+        "explained": 7,
+        "cited_target_hits": 6,
+        "control_abstentions": 8,
+        "withheld": 5,
+        "generated_claims": 7,
+        "different_wording": 5,
+        "checked_statements": 12,
+        "elapsed_s": 33.4,
+        "full_run_sha256": "e0967a66d4f5399c5856de239f65685d986a4b93aef0b5b773c1aeca90fa4ab4",
+        "released_ids_sha256": "9f56ea68b3f20f8d3cdbfc8105ee557ffc3286eaeee9e2c75c14d5b2800efa31"
+      }
+    ],
+    "comparison": [
+      {
+        "fixture_lf_sha256": "13f629aa0b985fd4baea57ac91972b9528a4fe77b43cca7abdbf39a31555c4a5",
+        "targets": 14,
+        "controls": 8,
+        "retrieval_hits": 12,
+        "explained": 5,
+        "cited_target_hits": 5,
+        "control_abstentions": 8,
+        "withheld": 7,
+        "generated_claims": 5,
+        "different_wording": 5,
+        "checked_statements": 13,
+        "elapsed_s": 42.33,
+        "full_run_sha256": "c2fce9bde2f2e341ffa1bc7a856a174277f770b79a6a25ac87a499ab3ec70871",
+        "released_ids_sha256": "97de263dddec859964caab1ae349c3b75fabc3c8c468aa917ecdce0b4ec854ef"
+      },
+      {
+        "fixture_lf_sha256": "13f629aa0b985fd4baea57ac91972b9528a4fe77b43cca7abdbf39a31555c4a5",
+        "targets": 14,
+        "controls": 8,
+        "retrieval_hits": 12,
+        "explained": 5,
+        "cited_target_hits": 5,
+        "control_abstentions": 8,
+        "withheld": 7,
+        "generated_claims": 5,
+        "different_wording": 5,
+        "checked_statements": 12,
+        "elapsed_s": 37.63,
+        "full_run_sha256": "8543530574dc5aaddb2c431488c9bd92fdcc0e0c51f7cb37f63c85040993d242",
+        "released_ids_sha256": "97de263dddec859964caab1ae349c3b75fabc3c8c468aa917ecdce0b4ec854ef"
+      }
+    ]
+  }
+}

@@ -103,3 +103,25 @@ Plain question and document logs would duplicate restricted text. `scripts/polic
 ## II-B04 · 2026-12-19 · Distinguish retrieval, answer selection and relevance
 
 Page recall can remain unchanged when a model selects the wrong fact. `scripts/policy_answer_eval.py` compares designated source spans, leading quotations, control abstentions and complete outcomes. The [record](docs/answer-evaluation.json) separately identifies partial answers and alternate relevant spans. A well-formed selection failing the overlap check is an abstention. Invalid output or missing infrastructure fails acceptance. Preserve these cases as a regression reference. A larger independently judged set is needed before drawing broader quality conclusions.
+
+## II-C01 · 2026-12-20 · Keep search, exact quotation and generated explanation separate
+
+The owner approved II-B and requested structured explanations on the laptop. Replacing quotation selection would break the existing comparison and make it harder to distinguish retrieval from generated prose. The new `/api/policy-explain` route, CLI and dashboard mode reuse verified retrieval and expose the original evidence for each sentence. All three paths keep rainfall data and triggers outside the model context. No policy route writes scores, profile settings or warnings. A separate route costs an extra interface to maintain.
+
+## II-C02 · 2026-12-20 · Select the generator using this device and task
+
+The previous model failed all three no-answer instructions in the writing comparison. It remains an ID selector for II-B. Qwen3 8B achieved the best synthetic review labels. Qwen3.5 4B Q4_K_M passed every writing probe and released more development answers under the same checks. It also needed less GPU memory at 4,096 tokens. Pin its local tag and digest for explanation selection, drafting and review. Reject incompatible installations without automatic downloads or substitution. See [measurements](docs/model-comparison.json). The comparison is small and tied to the tested prompts and hardware. A future generator change requires fresh quality, privacy and memory checks.
+
+## II-C03 · 2026-12-20 · Verify each statement against its designated passage
+
+Long unconstrained answers make it difficult to identify unsupported details. The application selects at most three distinct spans, drafts one sentence for each and reviews proposals in separate requests. An alternative source can flag a conflict but cannot rescue an unsupported statement. Independent rules check quantities, qualifiers, new names, action direction, some role reversals and relevance. A failed check blocks every generated sentence. Identical wording from distinct sources needs every check and citation. The dashboard groups matching text and displays the quotations by default.
+
+A second always-resident model would use more memory and complicate offline deployment. Using one model for both tasks retains correlated errors. Label the judgment automated, leave applicability unverified and preserve the evidence for independent inspection. Conservative checks can withhold valid drafts and cannot certify truth or complete coverage.
+
+## II-C04 · 2026-12-20 · Preserve private evidence for replay
+
+A hash alone cannot reconstruct a generated statement. Use a separate `policy-explanation-v1` store for draft text, including rejected proposals, exact request commitments, model identity, votes, publication decision and evidence locators. No explicit question or raw passage field is retained. A draft can reproduce either. Require successful restricted publication and read-back before a successful response. Record IDs detect changes relative to a known digest. They provide no signer identity, encryption or access control. Operators must protect storage and decide retention. II-B receipts remain readable through their original tool.
+
+## II-C05 · 2026-12-21 · Keep live measurements and historical replay distinct
+
+A new model call can vary even with a fixed seed. On 0.40.24 the same withheld draft received different relevance votes. Keep the two inspected complete measurements and the differing trace hash. A version update to 0.40.25 changed trace commitments because each contains the runtime. Record new commitments after comparing the actual observations with the old ones. Preserve the earlier measurements. Unknown variants fail even when aggregate counts match. The additional six related-passage controls test model abstention separately from the original scope and retrieval controls. Use fresh independent questions for future generalization claims.

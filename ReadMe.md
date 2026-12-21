@@ -11,7 +11,7 @@ py -3.10 -S scripts/verify_setup.py baseline
 py -3.10 -S scripts/assets.py verify --scope dashboard
 ```
 
-The second command reports four missing inputs on a fresh clone. Follow the [restoration guide](docs/reproducibility.md) for the `--source` and `--dry-run` commands. Use [setup and deployment](docs/setup_and_deployment.md) to install the 42 locked packages and configure Playwright with a local Chromium cache. The dashboard needs the archived predictions, gauge records, canonical reservoir records and project trigger configuration. Full research acceptance uses all 1,835 assets, including five local policy PDFs. The [offline acceptance procedure](docs/offline_acceptance.md) covers dashboard, policy search, local answers and full regression checks.
+The second command reports four missing inputs on a fresh clone. Follow the [restoration guide](docs/reproducibility.md) for the `--source` and `--dry-run` commands. Use [setup and deployment](docs/setup_and_deployment.md) to install the 42 locked packages and configure Playwright with a local Chromium cache. The dashboard needs the archived predictions, gauge records, canonical reservoir records and project trigger configuration. Full research acceptance uses all 1,835 assets, including five local policy PDFs. The [offline acceptance procedure](docs/offline_acceptance.md) covers dashboard, policy search, local answers, explanations and full regression checks.
 
 ## Run the local demonstration
 
@@ -51,9 +51,23 @@ With the dashboard running, choose **Policy evidence → Ask locally**, select a
 
 Across 24 questions with designated answers, 17 results contained a designated fact. All 13 controls returned no answer. Source attribution alone cannot guarantee relevance, current authority or safety. See the [review report](docs/Phase-II-B-report.md), [measurement record](docs/answer-evaluation.json) and [claim checks](docs/claim_verification.md).
 
+## Explain a passage locally
+
+**Phase II-C** adds **Policy evidence → Explain**. Each generated sentence appears with its original source text, an automated assessment and a private verification record. An unsupported draft is withheld. Possible conflicts show the source passages. These summaries describe the archive and cannot establish present conditions, legal authority or emergency advice.
+
+The reviewed generator is `qwen3.5:4b-q4_K_M`. It ran fully on the RTX 5060 Laptop GPU at a 4,096-token context. Ollama reported 2.92 GiB of model residency. See [provisioning and measurements](docs/ollama_integration.md#phase-ii-c-generator) for the exact digest and comparison. With that model and the verified index available, run the following commands.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/policy_explain.py status
+.\venv\Scripts\python.exe -W error scripts/policy_explain.py ask "How do rain gardens capture runoff from impervious areas?"
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope explanations
+```
+
+In the 57-question evaluation, 17 of 36 targeted questions received explanations. Fourteen cited a designated source span. All 21 controls stopped before model inference. A separate reviewer test blocked all 12 unsupported proposals. Answer quality and source attribution are measured separately. Review the [walkthrough](docs/policy_explanations.md), [case findings](docs/explanation-evaluation.json) and [Phase II-C report](docs/Phase-II-C-report.md). Avoid personal information. Private records can retain generated text even when a draft fails a check.
+
 ## What runs
 
-The batch pipeline builds a daily station panel and features with pandas and NumPy. The saved models include logistic regression and XGBoost. Flask reads stored XGBoost scores, evaluates persistence over the full history and serves a local HTML, CSS and JavaScript dashboard. The policy panel inventories local PDFs and can search a verified private snapshot with SQLite FTS5. A separate answer path uses a local Ollama service and stores private verification records. The dashboard remains schematic. Live ingestion, geographic overlays in Flask, open-ended model advice, legal applicability checks and operational alerts remain outside this implementation.
+The batch pipeline builds a daily station panel and features with pandas and NumPy. The saved models include logistic regression and XGBoost. Flask reads stored XGBoost scores, evaluates persistence over the full history and serves a local HTML, CSS and JavaScript dashboard. The policy panel inventories local PDFs and can search a verified private snapshot with SQLite FTS5. The exact-answer and explanation paths use local Ollama models and store separate private verification records. The dashboard remains schematic. Live ingestion, geographic overlays in Flask, open-ended model advice, legal applicability checks and operational alerts remain outside this implementation.
 
 The project file currently selects `phase1_demo_v1`. A score of at least 0.15 for three consecutive observed days activates its research trigger. The `legacy_trigger_v1` profile uses 0.70. Neither profile has operational validation. Inference severity and classifier decisions have their own settings.
 

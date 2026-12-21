@@ -164,3 +164,62 @@ $python = '.\venv\Scripts\python.exe'
 - A receipt from the early prompt failed replay after the prompt changed. A matching final-prompt receipt from 0.40.23 replayed under 0.40.24 with no model call. A wrong question failed as required. Technical diagnostics withhold raw questions and output.
 - A browser test changed a synthetic PDF with the panel open. The API correctly withheld results, but the badge still showed `READY`. The updated panel showed `RECHECK`, cleared claims and the receipt, and recovered after restoration. A separate model outage left search available. The same test exercised both failure paths without a page reload.
 - Synthetic conflict and failure tests validate software behavior. They cannot establish real-world conflict detection, legal authority or independent semantic agreement. The live evaluation is local to the reviewed environment.
+
+## Phase II-C verification · 20–21 December 2026
+
+The [engineering report](Phase-II-C-report.md) describes the candidate based on `129e5ca`. Before work began, the full suite passed 438 tests in 56.81 s and the answer scope passed 143 in 13.52 s. The 37-case II-B live comparison and the 4,780 citation checks matched. The original baseline still verified against 56 Git objects and 32 files.
+
+### Repeat the checks
+
+Use the [offline setup](setup_and_deployment.md), approved files, local reader, browser cache and the two [separately provisioned models](ollama_integration.md). Remove a process-level profile override. Run from the checkout root. Full regression uses fixtures for inference. The live scopes require the indicated models.
+
+```powershell
+$python = '.\venv\Scripts\python.exe'
+$env:CIE_TRIGGER_PROFILE = $null
+& $python -W error -m compileall -q app.py policy_service.py scripts tests
+node --check static/js/policy.js
+& $python -W error -m pytest -q tests/test_explanation_checks.py tests/test_policy_generation.py tests/test_policy_explain.py tests/test_policy_explanation_eval.py tests/test_policy_model_trial.py tests/test_policy_answer_eval.py
+foreach ($scope in 'dashboard','policy','answers','explanations','full') {
+    & $python -W error scripts/offline_acceptance.py --scope $scope
+    if ($LASTEXITCODE) { throw "Inspect $scope before continuing" }
+}
+```
+
+The compile and JavaScript syntax checks passed. Ruff passed on changed Python files. The focused command passed 220 tests in 4.68 s. Node and Ruff are optional development tools outside the app lock.
+
+### What is tested
+
+- `test_explanation_checks.py` covers malformed text, invalid proposals and votes, insufficient overlap, roles, direction, qualifying language, negations, unsupported measurements, quantities, rates, ranges and scope.
+- `test_policy_generation.py` covers the ordinal contract, bounded prompts, model identity, request order, context exhaustion, proposal validation and reconstruction without inference.
+- `test_policy_explain.py` covers all-or-nothing release, multi-source grouping, abstention, conflicts, wrong questions, changed PDFs, corrupted records, failure to publish, concurrency, unavailable Ollama and Flask request boundaries. Chromium checks a delayed response after an edit. Stable CLI output is compared directly with its replay.
+- `test_policy_explanation_eval.py` covers measurement and control gates, disjoint targets, synthetic reviews, exact runtime records and unknown variations. `test_policy_model_trial.py` covers scoring and reviewed model settings. II-B retains its own answer comparison.
+- A separate live browser check used 390 × 844 and 1,440 × 940 viewports with only the application's loopback origin allowed. It exercised all three examples, a shared sentence with two open citations, a withheld draft and a live-risk abstention at each width. No page errors, external requests or horizontal overflow occurred. The score, trigger and date stayed unchanged. Each submitted example returned in 2.07–2.37 s in that warm session. Latency is workload dependent.
+
+### Verification findings
+
+The [fixed measurements](explanation-evaluation.json) record 27 designated retrieval hits, 17 explanations and 14 designated citations across 36 targeted requests. The remaining 21 requests stopped before inference. An additional six questions deliberately reached the model with related passages missing an answer. Four abstained at selection and two failed review. The [reproduction procedure](reproducibility.md) exercises those six separately.
+
+The reviewer labelled 17/18 synthetic cases correctly before deterministic checks. It flagged opposing evidence on V17 but also marked the designated text contradictory. All 12 non-supported proposals were blocked. A single engineering reading of the actual explanations found 12 responsive and five partial. Two needed their surrounding scope. These outcomes are separate from page checks and cannot support a broad accuracy claim.
+
+Original-file hashes and exact page and quotation hashes were checked with pypdfium2 5.13.0. A separate pypdf 6.21.4 reading confirmed the text of all 31 located spans. Including fixture targets gave 70 matches across 39 pages. Case, whitespace and discretionary hyphens were normalized only for this second comparison. Visual checks used PDF pages GZ 1, GCC 30, NF 43, NU 78 and TN 66. The two supplemental citations were checked separately.
+
+Development failures included strengthened wording, a copied overlength passage, and an incorrect rejection when two source documents produced the same sentence. Regression tests preceded the corrections. The new target set was reserved until generation settings were fixed. The local service changed from 0.40.24 to 0.40.25. Strict checks initially failed as designed. On copies of the recorded data only the runtime changed relative to a reviewed run. The measurements retain both versions. A separate CLI check initially found a different ordering of model keys. After stable serialization, both the parsed values and displayed JSON matched.
+
+### Final acceptance
+
+
+The [acceptance guide](offline_acceptance.md) describes the five scopes. Test counts overlap. Times in the table are pytest durations. They exclude restoration, model evaluation, index verification and service startup. Two simultaneous verification processes caused the local service to switch models. This extended the live comparison and did not affect the observed warm browser timings, which were measured separately. Use sequential live commands when reproducing the results.
+
+| Working checkout scope | Passed | Pytest elapsed | Additional checks |
+|---|---:|---:|---|
+| `dashboard` | 16 | 7.15 s | Six verified assets and local Chromium |
+| `policy` | 52 | 9.48 s | All 4,780 citations and both retrieval sets |
+| `answers` | 143 | 9.80 s | 37 live cases and the reviewed 0.40.25 digest |
+| `explanations` | 358 | 16.77 s | 57 live cases, 18 reviewer probes and verified receipts |
+| `full` | 653 | 61.06 s | All 1,835 assets and 215 additional tests since Phase II-B |
+
+All five reported zero blocked non-loopback Python socket attempts. The instrumented process covers the Python client. Chromium was restricted separately. The guard cannot observe all native code, the independent Ollama daemon or machine-wide traffic. The [engineering report](Phase-II-C-report.md) gives the clean setup and source reconstruction evidence.
+
+The independent checkout used the same application and test files with a freshly installed offline environment. It repeated all five scopes. Dashboard passed 16 tests in 7.24 s, policy 52 in 10.20 s, answers 143 in 10.01 s, explanations 358 in 16.12 s and full regression 653 in 74.12 s. All five reported zero blocked attempts. Live decisions and evidence matched the reviewed references. The checkout also reproduced all 43 Phase I outputs from restored assets.
+
+On 21 December, `policy_model_trial.py` repeated all 24 probes for each of the three roles using Ollama 0.40.25. All three synthetic output digests, scores, 4,096-token contexts and resident byte counts matched the [0.40.24 trial](model-comparison.json). The selected model reported 100% GPU placement. The trial sampled 4,641 MiB total GPU use and 3,259 MiB free immediately after the generator run. These values describe that moment on the reference laptop.

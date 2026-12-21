@@ -9,6 +9,7 @@ async function loadPolicy() {
   const note = find('policy-note');
   const modes = find('policy-modes');
   const askMode = find('policy-mode-answer');
+  const explainMode = find('policy-mode-explain');
   const searchMode = find('policy-mode-search');
   const submit = form.querySelector('button[type=submit]');
   const examples = Array.from(form.querySelectorAll('.policy-examples button'));
@@ -19,7 +20,7 @@ async function loadPolicy() {
     'How do detention ponds reduce peak flows?'
   ];
   let requestNumber = 0;
-  let asking = false;
+  let mode = 'search';
   let searchNote = '';
 
   function element(tag, className, text) {
@@ -49,17 +50,75 @@ async function loadPolicy() {
                 element('code', '', 'Excerpt SHA-256 ' + hit.content_sha256),
                 element('code', '', 'PDF SHA-256 ' + hit.document_sha256));
     if (hit.claim_id) {
-      cite.append(element('code', '', 'Claim ID ' + hit.claim_id),
-                  element('code', '', 'Quote SHA-256 ' + hit.quote_sha256));
+      cite.append(element('code', '', (mode === 'explain' ? 'Quote ID ' : 'Claim ID ') + hit.claim_id),
+                  element('code', '', 'Quote SHA-256 ' + hit.quote_sha256),
+                  element('code', '', 'Page SHA-256 ' + hit.page_sha256));
     }
     return cite;
   }
 
-  function answer(data, question) {
+  function evidence(quote, open) {
+    const block = element('details', 'explanation-evidence', '');
+    block.open = open;
+    block.append(element('summary', '', quote.title + ' · PDF p. ' + quote.page),
+                 element('blockquote', 'answer-quote', quote.text),
+                 citation(quote));
+    return block;
+  }
+
+  function explanation(panel, data) {
+    const reasons = {
+      quantity: 'Number or unit mismatch',
+      scope: 'Name, location or scope needs review',
+      polarity: 'Negation changed',
+      qualification: 'The wording changes a condition or qualification',
+      direction: 'The direction of change needs review',
+      roles: 'The actors may be reversed',
+      unsafe: 'Outside document research',
+      irrelevant: 'Does not address the question',
+      overlap: 'Too little source overlap',
+      model_review: 'The model could not confirm full support'
+    };
+    if (data.status === 'conflict') {
+      panel.append(element('p', 'explanation-title', 'Possible conflict · source text'));
+      data.evidence.filter(quote => quote.role === 'alternative')
+        .forEach(quote => panel.append(evidence(quote, true)));
+      return;
+    }
+    if (!data.checks.length) return;
+    panel.append(element('p', 'explanation-title',
+      data.status === 'explained' ? 'AI explanation' : 'Draft withheld'));
+    const shown = new Map();
+    let number = 0;
+    data.checks.forEach(check => {
+      const quote = data.evidence.find(q => q.claim_id === check.evidence_id);
+      const claim = data.claims.find(c => c.claim_id === check.claim_id);
+      // Every citation passed its own review. Show repeated wording only once.
+      if (claim && shown.has(claim.statement)) {
+        shown.get(claim.statement).append(evidence(quote, true));
+        return;
+      }
+      const item = element('article', 'explanation-claim', '');
+      if (claim) shown.set(claim.statement, item);
+      const badge = element('span', 'explanation-check', check.label + ' · automated');
+      badge.dataset.supported = String(check.label === 'Supported');
+      const line = element('div', 'answer-label', 'Claim ' + (++number));
+      line.append(badge);
+      item.append(line);
+      if (claim) item.append(element('p', 'explanation-text', claim.statement));
+      if (!claim && check.reason !== 'supported') {
+        item.append(element('p', 'explanation-reason', reasons[check.reason] || 'Review the source'));
+      }
+      item.append(evidence(quote, Boolean(claim)));
+      panel.append(item);
+    });
+    panel.append(element('p', 'explanation-limits',
+      'The same model writes and reviews each draft. Check the place, time and conditions in the source. No live advice.'));
+  }
+
+  function exactQuotes(panel, claims) {
     const roles = {answer: 'Answer', context: 'Context', alternative: 'Possible conflict'};
-    const panel = element('section', 'answer-panel', '');
-    panel.append(element('p', 'answer-question', question));
-    for (const claim of data.claims) {
+    for (const claim of claims) {
       const item = element('article', 'answer-claim', '');
       const label = element('div', 'answer-label', roles[claim.role]);
       label.append(element('span', '', claim.label + ' · exact quote'));
@@ -68,6 +127,13 @@ async function loadPolicy() {
                   citation(claim));
       panel.append(item);
     }
+  }
+
+  function answer(data, question) {
+    const panel = element('section', 'answer-panel', '');
+    panel.append(element('p', 'answer-question', question));
+    if (mode === 'explain') explanation(panel, data);
+    else exactQuotes(panel, data.claims);
     const receipt = element('details', 'policy-citation answer-receipt', '');
     receipt.append(element('summary', '', 'Verification record'),
                    element('p', '', 'Checked ' + data.checked_at),
@@ -79,6 +145,15 @@ async function loadPolicy() {
                      element('code', '', 'Model SHA-256 ' + data.model.digest));
     } else {
       receipt.append(element('p', '', 'No model call was needed.'));
+    }
+    if (mode === 'explain') {
+      data.checks.forEach((check, i) => {
+        receipt.append(element('p', '', 'Check ' + (i + 1) + ' · review ' + check.model_label +
+                               ' · final ' + check.label),
+                       element('code', '', 'Generated claim ID ' + check.claim_id),
+                       element('code', '', 'Quote ID ' + check.evidence_id));
+      });
+      if (data.checks.length) receipt.append(element('p', '', 'The same local model drafted and reviewed each claim. Additional rules check wording and scope.'));
     }
     panel.append(receipt);
     results.replaceChildren(panel);
@@ -92,17 +167,22 @@ async function loadPolicy() {
     submit.disabled = false;
   }
 
-  function switchMode(useModel) {
+  function switchMode(next) {
     reset();
-    asking = useModel;
+    mode = next;
+    const asking = mode !== 'search';
     searchMode.setAttribute('aria-pressed', String(!asking));
-    askMode.setAttribute('aria-pressed', String(asking));
+    askMode.setAttribute('aria-pressed', String(mode === 'answer'));
+    explainMode.setAttribute('aria-pressed', String(mode === 'explain'));
     input.placeholder = asking ? 'Ask about a policy document' : 'Search local documents';
     input.setAttribute('aria-label', input.placeholder);
-    submit.textContent = asking ? 'Ask' : 'Search';
+    submit.textContent = {search: 'Search', answer: 'Ask', explain: 'Explain'}[mode];
     note.textContent = asking
       ? 'Ask sends your question and excerpts to Ollama on this computer. Only exact quotes are shown. No live advice.'
       : searchNote;
+    if (mode === 'explain') {
+      note.textContent = 'Local AI explains archived passages. Drafts and checks are saved privately on this computer. Avoid personal data.';
+    }
     examples.forEach((button, i) => {
       button.textContent = (asking ? questions : topics)[i];
     });
@@ -113,16 +193,21 @@ async function loadPolicy() {
     event.preventDefault();
     reset();
     const current = requestNumber;
+    const asking = mode !== 'search';
     const query = input.value.trim();
     if (!query) {
       feedback.textContent = asking ? 'Enter a policy question.' : 'Enter some search terms.';
       return;
     }
-    feedback.textContent = asking ? 'Selecting and checking quotes locally…' : 'Searching local pages…';
+    feedback.textContent = {
+      search: 'Searching local pages…',
+      answer: 'Selecting and checking quotes locally…',
+      explain: 'Drafting and checking each claim locally…'
+    }[mode];
     results.setAttribute('aria-busy', 'true');
     submit.disabled = true;
     try {
-      const response = await fetch(asking ? '/api/policy-answer' : '/api/policy-search', {
+      const response = await fetch('/api/policy-' + mode, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(asking ? {question: query} : {query}),
@@ -181,13 +266,14 @@ async function loadPolicy() {
       index.indexed.toLocaleString('en-US') + ' of ' + index.pages.toLocaleString('en-US') + ' pages indexed';
     form.addEventListener('submit', search);
     input.addEventListener('input', reset);
-    searchMode.addEventListener('click', () => switchMode(false));
-    askMode.addEventListener('click', () => switchMode(true));
+    searchMode.addEventListener('click', () => switchMode('search'));
+    askMode.addEventListener('click', () => switchMode('answer'));
+    explainMode.addEventListener('click', () => switchMode('explain'));
     examples.forEach(button => {
       button.addEventListener('click', () => {
         reset();
         input.value = button.textContent;
-        if (asking) input.focus();
+        if (mode !== 'search') input.focus();
         else form.requestSubmit();
       });
     });

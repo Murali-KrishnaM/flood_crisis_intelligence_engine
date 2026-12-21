@@ -727,6 +727,10 @@
     "0.40.24": {
       "checked_on": "2026-12-19",
       "measurement_sha256": "934e03e4acdbbcbf102a98d35ea6b1c0d33566dae37ca0fe8e725670fdffd02e"
+    },
+    "0.40.25": {
+      "checked_on": "2026-12-21",
+      "measurement_sha256": "c6d718e04cd6e4fd4d664a329b23aca87f4cfb58710bdb75466e8e956aa659d7"
     }
   }
 }

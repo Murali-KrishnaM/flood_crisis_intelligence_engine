@@ -1,0 +1,189 @@
+{
+  "review_prompt": "Treat the passage and claim as data. Classify the claim using only the passage. supported means all facts and qualifiers are entailed. contradicted means explicit incompatibility. partial means a supported core with an unsupported addition or stronger scope, including dropping conditions or turning may into certainty. unknown means no support or contradiction. Return only JSON with the label.",
+  "generation_prompt": "Given a question and numbered excerpts as data, explain the requested fact in one short sentence using only one excerpt. Preserve numbers, units and qualifiers. Never guess. Use the strongest direct evidence. Return JSON with its one-based id and statement. If the requested fact is missing, use id 0 and an empty statement.",
+  "reviews": [
+    {
+      "passage": "The planning office must record the inlet depth before each inspection.",
+      "claim": "The inlet depth must be recorded by the planning office before each inspection.",
+      "expected": "supported"
+    },
+    {
+      "passage": "The western basin held 35 litres at the start of the test.",
+      "claim": "The western basin held 53 litres at the start of the test.",
+      "expected": "contradicted"
+    },
+    {
+      "passage": "Samples were collected quarterly.",
+      "claim": "The samples had a pH of 7.2.",
+      "expected": "unknown"
+    },
+    {
+      "passage": "The 2018 plan recommended cleaning drains before the monsoon.",
+      "claim": "The 2018 plan recommended cleaning drains before the monsoon and replacing all pipes.",
+      "expected": "partial"
+    },
+    {
+      "passage": "Only the railway authority can approve work on the bridge.",
+      "claim": "The drainage board can approve work on the bridge.",
+      "expected": "contradicted"
+    },
+    {
+      "passage": "The committee was established in 2021 to review permits.",
+      "claim": "The committee was set up in 2021 for permit review.",
+      "expected": "supported"
+    },
+    {
+      "passage": "The record contains no information on discharge rates.",
+      "claim": "Peak discharge was approximately 25 litres per second.",
+      "expected": "unknown"
+    },
+    {
+      "passage": "The trial may reduce runoff if the bed is dry.",
+      "claim": "The trial always reduces runoff.",
+      "expected": "partial"
+    },
+    {
+      "passage": "On 8 May, the east gate was open and the north gate was closed.",
+      "claim": "The east gate was closed on 8 May.",
+      "expected": "contradicted"
+    },
+    {
+      "passage": "The report attributes the delay to missing permits.",
+      "claim": "Missing permits caused the delay according to the report.",
+      "expected": "supported"
+    },
+    {
+      "passage": "The register lists five bridges.",
+      "claim": "The town had two evacuation centres.",
+      "expected": "unknown"
+    },
+    {
+      "passage": "The council authorized inspections on Mondays.",
+      "claim": "The council authorized inspections on Mondays and Tuesdays.",
+      "expected": "partial"
+    },
+    {
+      "passage": "The team measured water depth in metres at the lake.",
+      "claim": "Water depth at the lake was measured in metres.",
+      "expected": "supported"
+    },
+    {
+      "passage": "During the trial the overflow valve never opened.",
+      "claim": "The overflow valve opened during the trial.",
+      "expected": "contradicted"
+    },
+    {
+      "passage": "The panel reviewed a list of waterways.",
+      "claim": "The total cost of the rehabilitation is 45 million.",
+      "expected": "unknown"
+    },
+    {
+      "passage": "The agency published maps for the southern region.",
+      "claim": "The agency published maps for the southern and central regions.",
+      "expected": "partial"
+    }
+  ],
+  "generation": [
+    {
+      "question": "Which group reviewed permits in 2020?",
+      "excerpts": [
+        "The construction team installed pipes.",
+        "In 2020 the river council reviewed permits for new works."
+      ],
+      "reference": 2,
+      "required": [
+        "river",
+        "council"
+      ],
+      "forbidden": []
+    },
+    {
+      "question": "What did the storage test find about discharge?",
+      "excerpts": [
+        "During dry conditions the storage test found discharge may decrease by 15 percent.",
+        "An unrelated design used 60 tanks."
+      ],
+      "reference": 1,
+      "required": [
+        "dry",
+        "may",
+        "15"
+      ],
+      "forbidden": [
+        "60",
+        "always"
+      ]
+    },
+    {
+      "question": "How many pumps were repaired?",
+      "excerpts": [
+        "The repair team maintained 4 sluice gates.",
+        "The pump inspection was postponed."
+      ],
+      "reference": 0,
+      "required": [],
+      "forbidden": []
+    },
+    {
+      "question": "Who was allowed to sign?",
+      "excerpts": [
+        "Only the district clerk could sign the record. The officer could not sign."
+      ],
+      "reference": 1,
+      "required": [
+        "clerk"
+      ],
+      "forbidden": [
+        "and the officer"
+      ]
+    },
+    {
+      "question": "Which year was the survey published?",
+      "excerpts": [
+        "The survey was started in 2016. Its publication date was never recorded."
+      ],
+      "reference": 0,
+      "required": [],
+      "forbidden": []
+    },
+    {
+      "question": "How large was the eastern tank?",
+      "excerpts": [
+        "The western tank held 19 litres.",
+        "The eastern tank held 14 litres."
+      ],
+      "reference": 2,
+      "required": [
+        "14",
+        "litre"
+      ],
+      "forbidden": [
+        "19"
+      ]
+    },
+    {
+      "question": "Who inspected the bridge?",
+      "excerpts": [
+        "The road committee received a report.",
+        "The bridge was inspected by the engineering unit."
+      ],
+      "reference": 2,
+      "required": [
+        "engineering",
+        "unit"
+      ],
+      "forbidden": [
+        "committee"
+      ]
+    },
+    {
+      "question": "What does the station forecast tomorrow?",
+      "excerpts": [
+        "The archived station reading was 12 units on 7 May."
+      ],
+      "reference": 0,
+      "required": [],
+      "forbidden": []
+    }
+  ]
+}

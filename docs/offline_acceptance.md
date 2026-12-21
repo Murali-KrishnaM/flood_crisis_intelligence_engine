@@ -71,7 +71,7 @@ if ($LASTEXITCODE) { throw 'Review the policy index, results and local test outp
 
 The policy scope checks the six dashboard assets, requires a current snapshot and all its original PDFs, resolves every citation and compares measured results with [the recorded reference](policy-evaluation.json). It then runs the dashboard and policy tests. Require 997 indexed pages out of 1,366, 4,780 verified citations, 52 passing tests and zero blocked non-loopback Python socket attempts. The challenge has two recorded misses. Reproducing those results establishes continuity of a measured baseline. It does not certify answer quality.
 
-The asset CLI still accepts only `dashboard` and `full`. The `policy` and `answers` scopes belong to the acceptance runner. A dashboard-only restoration must run without a reader or any PDF. The current full regression verifies 1,835 assets and runs 438 tests. It permits a missing private snapshot. Use the additional policy or answer scope for checks requiring a prepared snapshot. Building the index is a separate preparation step outside the socket guard. See the [review report](Phase-II-A-report.md) for the independent reconstruction.
+The asset CLI still accepts only `dashboard` and `full`. The `policy`, `answers` and `explanations` scopes belong to the acceptance runner. A dashboard-only restoration must run without a reader or any PDF. Full regression verifies 1,835 assets and permits a missing private snapshot. Use a policy or live-model scope to check an actual snapshot. Building the index is a separate preparation step outside the socket guard. See the [review report](Phase-II-A-report.md) for the independent reconstruction.
 
 ## Phase II-B answer acceptance · 19 December 2026
 
@@ -89,8 +89,24 @@ if ($LASTEXITCODE) { throw 'Investigate the full regression' }
 | `dashboard` | Six dashboard files, local Chromium | 16 tests. No PDF, snapshot or model required. |
 | `policy` | Dashboard, five PDFs and verified snapshot | Full retrieval comparison with 4,780 citations, then 52 tests. Model calls are mocked. |
 | `answers` | Policy prerequisites and reviewed local Ollama model | Retrieval comparison, 37 live evaluation cases including abstentions, receipt replay, then 143 tests. |
-| `full` | All 1,835 registered assets and local Chromium | 438 tests, with fixtures for model behavior. No installed model required. |
+| `explanations` | Policy prerequisites and the reviewed generator | Retrieval comparison, 57 policy questions, 18 synthetic reviews, then 358 tests. |
+| `full` | All 1,835 registered assets and local Chromium | 653 tests using fixtures for model behavior. No installed model required. |
 
 The live scope validates 14 development targets and eight controls, then ten challenge targets and five controls. [Reference outcomes](answer-evaluation.json) include missed targets. Expect 11 and six designated answer hits respectively, no claims on controls and 22 checked quote attributions. Audit files remain in `artifacts/generated/policy-answers/`. Repeating the evaluation creates new receipts without overwriting prior records.
 
 Require zero blocked non-loopback Python socket attempts. The live scope contacts the local Ollama endpoint through the guarded Python process. The separate Ollama process, native libraries and other system traffic are outside that instrumentation. See [Phase II-B acceptance evidence](Phase-II-B-report.md).
+
+## Phase II-C explanation acceptance · 20–21 December 2026
+
+Use the same private snapshot, the [reviewed generator](ollama_integration.md#phase-ii-c-generator) and a writable receipt directory. Keep the test service on loopback. Run this scope separately from `answers` so both models need not reside in GPU memory at once.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/policy_explain.py status
+if ($LASTEXITCODE) { throw 'Check the index and local generator' }
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope explanations
+if ($LASTEXITCODE) { throw 'Inspect the runtime, retrieval and explanation measurements' }
+```
+
+Check the process exit code, the [reference outcomes](explanation-evaluation.json), pytest summary and zero blocked non-loopback Python socket attempts. The command verifies the dashboard assets and the 4,780 retrieval citations before asking 57 questions, replaying the private records, rechecking each attributed passage and running 18 additional reviews with synthetic proposals. The pytest stage includes simulated outages, conflicts and source changes. Prior unavailability or an unrecognized measurement fails the run before pytest.
+
+For the registered reference, expect 7, 5 and 5 explanations in the development, previously examined challenge and separate question sets respectively, with 6, 4 and 4 designated citations. Require all 21 controls to abstain. Thirteen stop at scope checks and eight obtain no matching passage. The separate review cases exercise model judgments even when there is an apparently relevant source. Reproducing these results does not establish operational safety or policy currency. The Python socket guard does not monitor the Ollama daemon or the operating system.

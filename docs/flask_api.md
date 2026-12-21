@@ -1,6 +1,6 @@
 # Local Flask API
 
-Start `python app.py` on `http://127.0.0.1:5000`. The existing data routes use GET. Policy search and policy answers use separate POST routes. Supply the same optional `profile` parameter on each risk request. For example, `/api/replay?date=2024-10-13&profile=phase1_demo_v1` returns HIGH, count 3 and an active trigger. Selecting `legacy_trigger_v1` returns BELOW_HIGH, count 0 and inactive.
+Start `python app.py` on `http://127.0.0.1:5000`. The existing data routes use GET. Policy search, exact answers and explanations use separate POST routes. Supply the same optional `profile` parameter on each risk request. For example, `/api/replay?date=2024-10-13&profile=phase1_demo_v1` returns HIGH, count 3 and an active trigger. Selecting `legacy_trigger_v1` returns BELOW_HIGH, count 0 and inactive.
 
 | Route | Response |
 |---|---|
@@ -33,7 +33,7 @@ Other routes remain `/api/summary`, `/api/rainfall`, `/api/reservoirs` and `/api
 
 `GET /api/policy-status` retains the PDF inventory in `documents` and `corpus_state`. File availability alone cannot establish search readiness. `retrieval_state` is `PENDING` for a missing build, `DEGRADED` for failed verification and `READY` for a usable snapshot. When ready, `index` contains document, page, indexed and chunk counts, exclusions by reason and the snapshot generation. Otherwise it is null. `llm_state` is `ON_DEMAND` when search is ready and `PENDING` otherwise. This is a capability signal. A model check occurs on demand. `verification_state` follows retrieval readiness for quote checks. The fifth through seventh stages of `GET /api/system-status` are `Policy search`, `Local LLM` and `Quote checks`.
 
-Send only a JSON object with the `query` field to `POST /api/policy-search`. Both policy POST routes require a declared body length of at most 2,048 bytes and reject duplicate fields. Use 1–240 characters with no ASCII control codes below 32. At most 16 distinct retained terms of at most 64 characters each are allowed. The query stays out of the request URL. Do not include private personal data.
+Send only a JSON object with the `query` field to `POST /api/policy-search`. All three policy POST routes require a declared body length of at most 2,048 bytes and reject duplicate fields. Use 1–240 characters with no ASCII control codes below 32. At most 16 distinct retained terms of at most 64 characters each are allowed. The query stays out of the request URL. Do not include private personal data.
 
 ```powershell
 $base = 'http://127.0.0.1:5000'
@@ -79,4 +79,28 @@ A 200 response includes `status`, `reason`, `notice`, `generation`, `claims`, `a
 
 Each claim includes `text`, `role`, `label`, `claim_id`, `quote_sha256`, `source`, `title`, `filename`, `page`, `chunk_id`, `document_sha256`, `page_sha256`, `content_sha256`, `start` and `end`. The offsets identify the selected quotation on the normalized page. `content_sha256` identifies the containing passage. Treat document content as plain text. HTTP 200 and 503 responses set `Cache-Control: no-store`.
 
-The API exposes no receipt browser or model administration route. Use the [private review CLI](claim_verification.md) to verify a receipt with the original question. Search and answer requests never include the replay profile or date in model context.
+The API exposes no receipt browser or model administration route. Use the [private review CLI](claim_verification.md) to verify a receipt with the original question. No policy route automatically passes a replay profile or date to a model.
+
+## Structured explanations
+
+`POST /api/policy-explain` takes exactly one JSON string field, `question`, under the same limits as the answer route. Use the local [generation prerequisites](policy_explanations.md). The server chooses the model, source register, requests and checks. No caller-supplied evidence is accepted.
+
+```powershell
+$base = 'http://127.0.0.1:5000'
+$body = @{question='How do rain gardens capture runoff from impervious areas?'} | ConvertTo-Json
+$result = Invoke-RestMethod "$base/api/policy-explain" -Method Post -ContentType 'application/json' -Body $body
+$result | Select-Object status, reason, applicability, checked_at, audit_id
+$result.claims | Select-Object claim_id, label, statement, evidence_id
+$result.evidence | Select-Object claim_id, role, source, page, start, end
+$result.checks | Select-Object claim_id, model_label, relevant, label, reason
+```
+
+| HTTP | Status | Handling |
+|---|---|---|
+| 200 | `explained` | Display only `claims`. Resolve each `evidence_id` to the quote's `claim_id` in `evidence`. |
+| 200 | `insufficient_evidence` | No generated claims. A failed content check can include attributable quotations and check results. |
+| 200 | `conflict` | Show the quotations marked `alternative` side by side or in sequence. No generated conclusion. |
+| 400 / 413 | `invalid_request` | Invalid JSON or question / missing or excessive declared length. |
+| 503 | `unavailable` | Discard previous content. Empty claims, evidence and checks. Use `notice` and `reason`. |
+
+200 and 503 responses set `Cache-Control: no-store`. A 200 response includes `generation`, `checked_at` (UTC), `audit_id`, `notice`, `reason`, `applicability` (`Unverified`), `model` (null for pre-inference abstention), `claims`, `evidence` and `checks`. No rejected draft is returned. Evidence uses the same locators as exact answers. Two separately verified claims may contain identical wording when linked to different citations. Render the wording once if desired and preserve each citation and check. Its `Supported` label describes quotation fidelity. A generated claim has its own ID and support label. Each check gives both IDs, `model_label`, `relevant`, final `label`, `reason` and nullable `opposing_evidence_id`. Do not treat a successful HTTP response as proof of a claim. [Private review](claim_verification.md) is available only from the CLI.

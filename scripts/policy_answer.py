@@ -60,7 +60,7 @@ class Evidence(NamedTuple):
     abstention: str | None
 
 
-def _context(service: PolicyService, question: str) -> Evidence:
+def retrieve_evidence(service: PolicyService, question: str) -> Evidence:
     if exclude_question(question):
         summary = service.status()["index"]
         require(summary is not None, "Snapshot unavailable")
@@ -115,7 +115,7 @@ def _build(question: str, context: Evidence, plan: dict | None, model: dict | No
     return result, audit.receipt(question, result, hits, plan)
 
 
-def _validate(question):
+def validate_question(question):
     terms(question)
     try:
         question.encode("utf-8")
@@ -124,9 +124,9 @@ def _validate(question):
 
 
 def answer(service: PolicyService, question: str) -> dict:
-    _validate(question)
+    validate_question(question)
     try:
-        initial = _context(service, question)
+        initial = retrieve_evidence(service, question)
     except (ValueError, OSError):
         return _unavailable("source_unavailable")
     plan = model = None
@@ -141,7 +141,7 @@ def answer(service: PolicyService, question: str) -> dict:
             MODEL_SLOT.release()
         # Re-resolve against fresh evidence after inference, outside the model lock.
         try:
-            fresh = _context(service, question)
+            fresh = retrieve_evidence(service, question)
             if fresh != initial:
                 return _unavailable("source_unavailable")
             initial = fresh
@@ -160,9 +160,9 @@ def answer(service: PolicyService, question: str) -> dict:
 
 def review(service: PolicyService, key: str, question: str) -> dict:
     """Re-run retrieval and checks without asking a model to recreate an old decision."""
-    _validate(question)
+    validate_question(question)
     record = audit.load(service.root, key)
-    context = _context(service, question)
+    context = retrieve_evidence(service, question)
     result, expected = _build(
         question, context, record["selection"], record["model"], record["checked_at"]
     )

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-21 · Phase II-C · Structured explanations and claim verification
+
+- Phase II-B was approved at `129e5ca`. Added **Explain** alongside search and exact quotation, `POST /api/policy-explain`, the `policy_explain.py` CLI, separate review requests and private replay. No score or trigger depends on generated wording.
+- Selected local `qwen3.5:4b-q4_K_M` after a three-model comparison on an RTX 5060 Laptop GPU. It ran with 2.92 GiB of model residency at a 4,096-token context. Dolphin remains the II-B selector. Qwen3 8B is available for the optional comparison. No runtime package, default rainfall setting or existing route was removed or deprecated.
+- Added checks for numeric drift, qualifiers, direction, assigned roles and conflicting evidence. Fixed a rejection of matching wording supported by two distinct passages. Each source now needs its own review. The dashboard groups identical wording and shows both original quotations. CLI replay uses stable key ordering.
+- Kept the 0.40.24 model and decision records and measured Ollama 0.40.25 separately. Added regression checks for reviewed runtimes, receipts, malformed output, stale UI responses, private storage and unavailable sources. Application startup never provisions weights.
+- All five offline acceptance scopes passed in the working checkout. The full regression ran 653 tests, the live explanation scope ran 358 and the live quotation scope ran 143. All three include overlapping tests.
+- The 57-question evaluation released 17 explanations, including 14 with a designated citation. Automated checks blocked all 12 unsupported synthetic proposals. Six additional queries with related passages also released no claims. Two statements needed source context for scope. Current applicability and independent validation remain open. See the [Phase II-C report](docs/Phase-II-C-report.md), [test results](docs/testing.md) and [measurement record](docs/explanation-evaluation.json).
+
 ## 2026-12-19 · Phase II-B · Review build
 
 - Published the approved Phase II-A search implementation at `d82e799`. Added **Ask locally** alongside **Search pages**, `POST /api/policy-answer` and CLI commands for status, asking and receipt replay.
