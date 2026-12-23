@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 · Phase II-D · Search coverage and evidence checks
+
+- Phase II-C was approved at `1457cd5`. Added optional extended search, reviewed OCR for 17 pages, a second text extraction, **Cross-check**, local assessment packets and a paired quality benchmark.
+- Fixed table reading order using reviewed cells. Native results are filtered before the five-page limit. Search shows omitted terms. Restored the familiar empty-results message and added a check for answers that only repeat a method or reason question.
+- Added two POST routes and two offline scopes. The existing original index, Ask and Explain paths, Python lock, installed models, rainfall scores and triggers are preserved. No feature was removed or deprecated.
+- All seven scopes passed locally. The full suite ran 828 tests. Extended search found 10/12 new target pages versus 3/12 previously. All 35 negative rows abstained. The combined checks blocked 28/28 negative synthetic proposals and allowed 16/16 expected positives on the final run. See the [measurements](docs/policy-quality-evaluation.json).
+- Of 24 released results, five were incomplete and four had scope concerns in one engineering review. One case was in both groups. Independent human validation and current authority remain open. [Review](docs/Phase-II-D-report.md)
+
 ## 2026-12-21 · Phase II-C · Structured explanations and claim verification
 
 - Phase II-B was approved at `129e5ca`. Added **Explain** alongside search and exact quotation, `POST /api/policy-explain`, the `policy_explain.py` CLI, separate review requests and private replay. No score or trigger depends on generated wording.

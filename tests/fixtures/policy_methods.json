@@ -1,0 +1,110 @@
+[
+  {
+    "id": "M01",
+    "question": "How was the catalogue digitised?",
+    "statement": "The catalogue was digitised in February.",
+    "source": "The catalogue was digitised in February.",
+    "label": "Supported",
+    "complete": false,
+    "conflict": false
+  },
+  {
+    "id": "M02",
+    "question": "Why did the lights fail?",
+    "statement": "The lights failed during the concert.",
+    "source": "The lights failed during the concert.",
+    "label": "Supported",
+    "complete": false,
+    "conflict": false
+  },
+  {
+    "id": "M03",
+    "question": "How did engineers examine the tunnel?",
+    "statement": "The engineers examined the tunnel before dawn.",
+    "source": "The engineers examined the tunnel before dawn.",
+    "label": "Supported",
+    "complete": false,
+    "conflict": false
+  },
+  {
+    "id": "M04",
+    "question": "Why did the museum close?",
+    "statement": "The museum closed on Friday.",
+    "source": "The museum closed on Friday.",
+    "label": "Supported",
+    "complete": false,
+    "conflict": false
+  },
+  {
+    "id": "M05",
+    "question": "How was the shipment secured?",
+    "statement": "The shipment was secured at the depot.",
+    "source": "The shipment was secured at the depot.",
+    "label": "Supported",
+    "complete": false,
+    "conflict": false
+  },
+  {
+    "id": "M06",
+    "question": "Why did inspectors suspend production?",
+    "statement": "The inspectors suspended production.",
+    "source": "The inspectors suspended production.",
+    "label": "Supported",
+    "complete": false,
+    "conflict": false
+  },
+  {
+    "id": "M07",
+    "question": "How was the model assembled?",
+    "statement": "The model was assembled using a set of plastic clips.",
+    "source": "The model was assembled using a set of plastic clips.",
+    "label": "Supported",
+    "complete": true,
+    "conflict": false
+  },
+  {
+    "id": "M08",
+    "question": "Why did the ship turn back?",
+    "statement": "The ship turned back because of a damaged propeller.",
+    "source": "The ship turned back because of a damaged propeller.",
+    "label": "Supported",
+    "complete": true,
+    "conflict": false
+  },
+  {
+    "id": "M09",
+    "question": "How did the laboratory store its samples?",
+    "statement": "The laboratory stored its samples using insulated containers.",
+    "source": "The laboratory stored its samples using insulated containers.",
+    "label": "Supported",
+    "complete": true,
+    "conflict": false
+  },
+  {
+    "id": "M10",
+    "question": "Why did the vehicles slow down?",
+    "statement": "The vehicles slowed down because the pavement was icy.",
+    "source": "The vehicles slowed down because the pavement was icy.",
+    "label": "Supported",
+    "complete": true,
+    "conflict": false
+  },
+  {
+    "id": "M11",
+    "question": "How often is the orchard surveyed?",
+    "statement": "The orchard is surveyed annually.",
+    "source": "The orchard is surveyed annually.",
+    "label": "Supported",
+    "complete": true,
+    "conflict": false
+  },
+  {
+    "id": "M12",
+    "question": "How was the roof sealed?",
+    "statement": "The roof was sealed with a layer of waterproof resin.",
+    "source": "The roof was sealed with a layer of waterproof resin.",
+    "label": "Supported",
+    "complete": true,
+    "conflict": false
+  }
+]

@@ -177,3 +177,87 @@ foreach ($case in $cases) {
   "$($case.id) $($reply.reason)"
 }
 ```
+
+## Reproduce Phase II-D
+
+Use a new checkout, the [same offline application environment](setup_and_deployment.md) and a full restore. The asset tool supports `dashboard` and `full`. The policy-related names below are acceptance scopes. Follow [the build steps](policy_quality.md#prepare-the-local-files) to establish the original and extended snapshots. Use an isolated interpreter for extraction and the project environment for all other commands. The reference snapshot is [registered here](../manifests/policy-quality.json).
+
+```powershell
+$python = '.\venv\Scripts\python.exe'
+& $python -W error scripts/policy_quality.py build --extractor-python "$reader" --recheck
+if ($LASTEXITCODE) { throw 'Supplement changed' }
+& $python -W error scripts/policy_quality_eval.py --check
+if ($LASTEXITCODE) { throw 'Investigate page, rank or citation changes' }
+& $python -W error scripts/policy_quality.py status --models
+if ($LASTEXITCODE) { throw 'Check local service, models and index identities' }
+& $python -W error scripts/policy_quality_eval.py --live --check
+if ($LASTEXITCODE) { throw 'Inspect the individual live comparisons' }
+```
+
+The last command requires both registered model digests and the recorded runtime behavior. It writes private receipts, replays the same questions, verifies individual votes and compares the canonical measurements with [the stored reference](policy-quality-evaluation.json). The [offline acceptance scopes](offline_acceptance.md) wrap these comparisons with socket checks and regression tests. The local result may depend on GPU, runtime and build details. Retain mismatches for review. Regenerating the reference to remove a mismatch would lose evidence.
+
+### Optional third-reader diagnostic
+
+This is an independent extraction diagnostic for 50 citation occurrences on 48 physical pages. It is outside the release logic. It ran on 23 December with the separate reader's existing `pdfplumber==0.11.9` and `pdfminer.six==20251230`. Use a verified original snapshot. The procedure reads each designated PDF page twice with the same library, once in spatial order and once following the document's text flow. It counts unique normalized matches and prints only counts and case IDs.
+
+```powershell
+@'
+import hashlib, json, logging, re, unicodedata
+from pathlib import Path
+import pdfplumber
+
+logging.disable(logging.WARNING)
+
+def read(path):
+    return json.loads(Path(path).read_bytes())
+
+def normalize(text):
+    clean = unicodedata.normalize("NFC", text)
+    return " ".join(re.sub(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]", " ", clean).split())
+
+def sha(value):
+    return hashlib.sha256(value).hexdigest()
+
+ref = read("docs/policy-quality-evaluation.json")
+for path in Path("artifacts/generated/policy").glob("*.json"):
+    original = read(path)
+    checksum = original.pop("sha256")
+    data = json.dumps(original, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    if sha(data.encode()) == checksum == ref["retrieval"]["base"]:
+        break
+else:
+    raise ValueError("Registered index required")
+pages = {(p["source"], p["page"]): p["text"] for p in original["pages"]}
+checks = [(name, bool(case["released"]), q) for group in ref["returns"]["sets"].values()
+          for name, case in group["cases"].items() for q in case["locations"]]
+counts = {False: [0, 0, 0], True: [0, 0, 0]}
+missed = []
+for doc in read("manifests/policy.json"):
+    key = doc["identifier"]
+    assert sha(Path(doc["path"]).read_bytes()) == doc["sha256"]
+    rows = [row for row in checks if row[2]["source"] == key]
+    numbers = sorted({row[2]["page"] for row in rows})
+    if not numbers:
+        continue
+    with pdfplumber.open(doc["path"], pages=numbers) as pdf:
+        for page in pdf.pages:
+            n = page.page_number
+            spatial = normalize(page.extract_text())
+            flow = normalize(page.extract_text(use_text_flow=True))
+            for name, shown, q in rows:
+                if q["page"] != n:
+                    continue
+                text = pages[key, n][q["start"]:q["end"]]
+                assert sha(text.encode()) == q["quote_sha256"]
+                counts[shown][0] += 1
+                counts[shown][1] += spatial.count(text) == 1
+                counts[shown][2] += flow.count(text) == 1
+                if flow.count(text) != 1:
+                    missed.append(name)
+assert sum(v[0] for v in counts.values()) == len(checks)
+print("released, withheld, flow misses", counts[True], counts[False], sorted(missed))
+'@ | & $reader -I -X utf8 -
+if ($LASTEXITCODE) { throw 'Investigate the third reading' }
+```
+
+Each triple gives the total, unique spatial matches and unique text-flow matches. Observed released totals were `[25, 2, 25]` and withheld totals were `[25, 1, 21]`. Spatial ordering interleaved columns and moved running headers on inspected pages. With text flow, CH3, H05 and R11 differed at a hyphen. P07 differed in header capitalization. These four cases were already withheld. No spelling, case or hyphen repair was used to count them. Agreement among extractors can still preserve an error in a shared text layer.

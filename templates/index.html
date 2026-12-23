@@ -95,8 +95,12 @@
         <button type="button" id="policy-mode-search" aria-pressed="true">Search pages</button>
         <button type="button" id="policy-mode-answer" aria-pressed="false">Ask locally</button>
         <button type="button" id="policy-mode-explain" aria-pressed="false">Explain</button>
+          <button type="button" id="policy-mode-crosscheck" aria-pressed="false" hidden>Cross-check</button>
       </div>
       <form id="policy-search" role="search" hidden>
+          <label id="policy-extended-control" hidden>
+            <input type="checkbox" id="policy-extended"> Include related wording and reviewed scans
+          </label>
         <div class="policy-field">
           <input id="policy-query" type="search" aria-label="Search local policy documents"
                  aria-describedby="policy-note" autocomplete="off" spellcheck="false" required

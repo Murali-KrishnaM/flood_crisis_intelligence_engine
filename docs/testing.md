@@ -223,3 +223,53 @@ All five reported zero blocked non-loopback Python socket attempts. The instrume
 The independent checkout used the same application and test files with a freshly installed offline environment. It repeated all five scopes. Dashboard passed 16 tests in 7.24 s, policy 52 in 10.20 s, answers 143 in 10.01 s, explanations 358 in 16.12 s and full regression 653 in 74.12 s. All five reported zero blocked attempts. Live decisions and evidence matched the reviewed references. The checkout also reproduced all 43 Phase I outputs from restored assets.
 
 On 21 December, `policy_model_trial.py` repeated all 24 probes for each of the three roles using Ollama 0.40.25. All three synthetic output digests, scores, 4,096-token contexts and resident byte counts matched the [0.40.24 trial](model-comparison.json). The selected model reported 100% GPU placement. The trial sampled 4,641 MiB total GPU use and 3,259 MiB free immediately after the generator run. These values describe that moment on the reference laptop.
+
+## Phase II-D verification · 21–23 December 2026
+
+The original II-C checkout at `1457cd5` passed 653 tests in 62.45 s before this work. The original policy, answers and explanations scopes passed 52, 143 and 358 tests respectively. The [Phase II-D report](Phase-II-D-report.md) lists the changed files and limits. Use the [offline instructions](offline_acceptance.md) to run all seven scopes. Each command uses warnings as errors. Counts overlap. Timings here are pytest durations, excluding comparisons run before pytest.
+
+| Scope | Result in the working checkout | Other observations |
+|---|---|---|
+| dashboard | 16 passed in 10.26 s | API contracts, profile/browser behavior and network guard. |
+| policy | 52 passed in 12.91 s | Original 4,780 citations and earlier reference ranks. |
+| quality | 227 passed in 19.86 s | 4,797 citations, four paired retrieval sets and fixed page identities. |
+| answers | 143 passed in 13.44 s | Original 37-question live comparison. |
+| explanations | 358 passed in 20.34 s | Original 57 live questions and 18 reviewer probes. |
+| crosscheck | 533 passed in 28.57 s | 83 live rows including the six related controls, 44 synthetic proposal checks, replay and exact measurement hashes. |
+| full | 828 passed in 76.64 s | All test modules and full asset verification. |
+
+Each run reported zero blocked non-loopback Python socket attempts. Browser tests separately checked local requests. The guard cannot prove system-wide isolation. The first measurement took about 675 seconds including live generation, assessment and comparison. It used Ollama 0.40.25, context 4,096, seed 42 and temperature zero. The accepted [reference](policy-quality-evaluation.json) has the same retrieval and return digests as the guarded rerun. No unmeasured trace variant is accepted.
+
+### Added coverage
+
+- `tests/test_policy_supplement.py` has 43 cases for registered crops, row order, OCR changes, sensitive text, versions, pagination, ambiguous and partial-word matches, derived integrity and publication failures.
+- `tests/test_policy_discovery.py` has 25 cases for original IDs, variants, unknown concepts, protected terms, limits, page uniqueness, syntax and native filtering before limiting.
+- `tests/test_policy_crosscheck.py` has 84 cases for verification order, two roles, malformed votes, independent conflicts, withheld drafts, replay after tampering, receipt failures, private packets, sheet validation, browser behavior and method questions.
+- `tests/test_policy_quality_eval.py` has 23 cases for disjoint target pages, controls, raw-vote rescoring, case completeness and reference drift. The existing dashboard and offline tests also exercise the new endpoints and mode switching.
+
+All 175 added tests are included in the full suite. Static checks covered Ruff lint and CPython compilation on 22 changed Python files, Ruff formatting on 19, the Windows PowerShell parser and `node --check static/js/policy.js`.
+
+### Extraction, service and browser exercises
+
+A fresh clone identified 1,825 missing restricted inputs and ten matching tracked files. An isolated CPython 3.10.10 environment installed the 42 wheels with hashes and no index. The dashboard-only restore used four files and passed 16 tests. After full restore, original search passed 52 tests with no supplement. The missing-supplement quality comparison failed as expected. Fresh build and recheck reproduced the registered document, OCR, candidate and index results. A repeated full restore needed zero files. All 1,835 files verified and 43 outputs regenerated.
+
+The OCR review used rendered pages to inspect 31 regions on 17 pages. A third-reading diagnostic found all 25 released quotations in document text flow, versus two in default spatial order. Four withheld quotations differed under text flow. See [the exact procedure](reproducibility.md#optional-third-reader-diagnostic). Agreement is limited to the recorded text.
+
+A loopback Flask exercise used real models and Chromium at 390 × 844 and 1,440 × 940. It checked search results with table formatting, a partial match, return to original search, a pre-inference refusal, a released claim, two citations shown together, a withheld draft and a return to Explain. It compared the current-risk response before and after, replayed the cross-check receipts and checked for overflow, external requests, WebSockets, console errors and stale content. The separate CLI exercise resolved the table citation and replayed an existing rain-garden record, exported a blind packet and compared two simulated sheets. A disagreement flagged item 1 and a duplicated reviewer was rejected. No real independent reviewers were recruited.
+
+### Failures retained in the assessment
+
+| Observation | Resolution and residual risk |
+|---|---|
+| Whole-page OCR mixed table columns. | Selected cells preserve row order and have pinned region and text hashes. Only reviewed text is searchable. |
+| A single opposing ID falsely suggested conflicts on timing or punctuation changes. | Split cross-document comparisons and distinguish different scopes. Contradictions outside retrieved candidates can still be missed. |
+| Both reviewers initially accepted a response giving time instead of method on X10. | Added a limited restatement veto. Kept X10 as a known regression and added 12 separate method/reason examples. Five live results were still partly responsive. |
+| High-ranked scan headings filled the result window before native filtering. | A failing regression reproduced the lost direct-match label. Filtering now precedes the page limit. |
+| The dashboard expected the existing empty-search message. | Restored the message. Kept the assertion and strengthened the live mode-switch check. |
+| Strict media verification found an extra 270-byte Chromium log. | The other 292 files matched. A separate verified copy passed. The used cache continues to differ. No manifest or user cache was changed. |
+
+### Repeat on the independent checkout
+
+The separate local clone used the same candidate files and a newly installed hash-locked environment. On 23 December the seven scopes passed again. The respective pytest results were dashboard 16 in 13.66 s, policy 52 in 14.02 s, quality 227 in 21.36 s, answers 143 in 14.42 s, explanations 358 in 20.14 s, crosscheck 533 in 27.00 s and full 828 in 90.00 s. Each scope reported zero blocked non-loopback Python socket attempts. The 790.78 s end-to-end crosscheck run, including live evaluation and pytest, reproduced both recorded hashes.
+
+The [PowerShell API examples](flask_api.md#extended-retrieval-and-cross-check) also passed against a temporary loopback server on an assigned port. The service returned the registered table and a checked explanation. The receipt replayed successfully. The current-risk response stayed identical before and after.

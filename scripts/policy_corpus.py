@@ -82,11 +82,15 @@ def check_sources(root: Path, sources: list[Source]) -> None:
         )
 
 
-def prepare_page(source: str, page: int, raw: str) -> dict:
+def normalize_text(raw: str) -> str:
     require(isinstance(raw, str), "PDF extractor must return text per page")
     clean = unicodedata.normalize("NFC", raw)
     clean = re.sub(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]", " ", clean)
-    text = " ".join(clean.split())
+    return " ".join(clean.split())
+
+
+def prepare_page(source: str, page: int, raw: str) -> dict:
+    text = normalize_text(raw)
     if not text:
         status = "blank"
     elif CONTACT.search(text):
@@ -198,7 +202,16 @@ def build(root: Path, sources: list[Source], extract) -> dict:
     ).encode("utf-8")
     require(len(encoded) <= 64 * 1024 * 1024, "Snapshot exceeds supported size")
     check_sources(root, sources)
+    publish_snapshot(root, path, encoded)
+    return coverage(load_snapshot(root, sources))
+
+
+def publish_snapshot(root: Path, path: Path, encoded: bytes) -> None:
+    """Publish a new private snapshot without overwriting evidence."""
+    name = path.relative_to(root).as_posix()
+    require(location(root, name) == "missing", "Unsafe or occupied snapshot destination")
     path.parent.mkdir(parents=True, exist_ok=True)
+    require(location(root, name) == "missing", "Snapshot destination changed")
     tmp = None
     try:
         with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
@@ -209,7 +222,6 @@ def build(root: Path, sources: list[Source], extract) -> dict:
     finally:
         if tmp is not None:
             tmp.unlink()
-    return coverage(load_snapshot(root, sources))
 
 
 def extract_pdf(python: Path, path: Path) -> list[str]:

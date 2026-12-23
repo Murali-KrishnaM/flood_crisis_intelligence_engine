@@ -6,6 +6,7 @@ import hashlib
 import re
 import sqlite3
 import unicodedata
+from collections.abc import Callable
 from pathlib import PurePosixPath
 
 from scripts.policy_corpus import coverage, digest
@@ -149,6 +150,11 @@ class SearchIndex:
         return row.copy() if row else None
 
     def search(self, query: str, limit: int = 5) -> list[dict]:
+        return self._literal(query, limit)
+
+    def _literal(
+        self, query: str, limit: int, include: Callable[[dict], bool] | None = None
+    ) -> list[dict]:
         selected = terms(query)
         if type(limit) is not int or not 1 <= limit <= 5:
             raise ValueError("Expected a result limit from 1 to 5")
@@ -167,6 +173,8 @@ class SearchIndex:
         try:
             for (rowid,) in rows:
                 item = self.entries[rowid - 1]
+                if include is not None and not include(item):
+                    continue
                 key = item["source"], item["page"]
                 if key not in pages:
                     pages.add(key)

@@ -36,6 +36,7 @@ MESSAGES = {
     "conflict": "The model flagged a possible disagreement. Compare the original passages.",
     "invalid_response": "The explanation or its review failed validation. No explanation was released.",
     "audit_failed": "The private record could not be verified. No explanation was released.",
+    "reader_mismatch": "The PDF readers could not confirm the same text. Review the original page.",
 }
 
 
@@ -105,7 +106,26 @@ def _resolve(question: str, context: Evidence, trace: dict):
     return "explained", "supported", claims, quotes, checks
 
 
-def _assemble(question: str, context: Evidence, trace: dict | None, stamp: str) -> tuple[dict, dict]:
+def evidence_record(quote: dict) -> dict:
+    return {
+        k: quote[k]
+        for k in (
+            "claim_id",
+            "chunk_id",
+            "source",
+            "page",
+            "start",
+            "end",
+            "document_sha256",
+            "page_sha256",
+            "quote_sha256",
+            "content_sha256",
+            "role",
+        )
+    }
+
+
+def assemble(question: str, context: Evidence, trace: dict | None, stamp: str) -> tuple[dict, dict]:
     require(datetime.fromisoformat(stamp).tzinfo == timezone.utc, "Invalid time")
     if context.abstention:
         require(trace is None, "Unexpected inference")
@@ -133,34 +153,21 @@ def _assemble(question: str, context: Evidence, trace: dict | None, stamp: str) 
         "query_sha256": hashlib.sha256(question.encode()).hexdigest(),
         "retrieved_ids": [h["chunk_id"] for h in context.hits],
         "trace": trace,
-        "evidence": [
-            {
-                k: q[k]
-                for k in (
-                    "claim_id",
-                    "chunk_id",
-                    "source",
-                    "page",
-                    "start",
-                    "end",
-                    "document_sha256",
-                    "page_sha256",
-                    "quote_sha256",
-                    "content_sha256",
-                    "role",
-                )
-            }
-            for q in quotes
-        ],
+        "evidence": [evidence_record(q) for q in quotes],
         "released_ids": [c["claim_id"] for c in claims],
     }
     return result, record
 
 
 def explain(service: PolicyService, question: str) -> dict:
+    return run(service, question, retrieve_evidence, generation.generate, assemble)
+
+
+def run(service: PolicyService, question: str, retrieve, generate, resolve) -> dict:
+    """Share input, lock, evidence refresh and private publication across explanation modes."""
     validate_question(question)
     try:
-        initial = retrieve_evidence(service, question)
+        initial = retrieve(service, question)
     except (OSError, ValueError):
         return _unavailable("source_unavailable")
     trace = None
@@ -168,7 +175,7 @@ def explain(service: PolicyService, question: str) -> dict:
         if not MODEL_SLOT.acquire(blocking=False):
             return _unavailable("busy")
         try:
-            trace = generation.generate(question, initial.statements)
+            trace = generate(question, initial.statements)
         except ollama.ModelError as exc:
             return _unavailable(str(exc) if str(exc) in MESSAGES else "invalid_response")
         except (ValueError, RecursionError):
@@ -176,14 +183,14 @@ def explain(service: PolicyService, question: str) -> dict:
         finally:
             MODEL_SLOT.release()
         try:
-            current = retrieve_evidence(service, question)
+            current = retrieve(service, question)
             if current != initial:
                 return _unavailable("source_unavailable")
             initial = current
         except (OSError, ValueError):
             return _unavailable("source_unavailable")
     try:
-        result, record = _assemble(question, initial, trace, datetime.now(timezone.utc).isoformat())
+        result, record = resolve(question, initial, trace, datetime.now(timezone.utc).isoformat())
     except (ValueError, ollama.ModelError):
         return _unavailable("invalid_response")
     try:
@@ -198,7 +205,7 @@ def review(service: PolicyService, key: str, question: str) -> dict:
     validate_question(question)
     record = audit.load(service.root, key, version=audit.EXPLANATION)
     context = retrieve_evidence(service, question)
-    result, expected = _assemble(question, context, record["trace"], record["checked_at"])
+    result, expected = assemble(question, context, record["trace"], record["checked_at"])
     require(digest(record) == digest(expected), "Incompatible explanation record")
     return {**result, "audit_id": key}
 

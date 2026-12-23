@@ -10,6 +10,7 @@ from data_service import DataService
 from policy_service import PolicyService
 from risk_engine import RiskEngine
 from scripts.policy_answer import answer
+from scripts.policy_crosscheck import ask as crosscheck
 from scripts.policy_explain import explain
 from scripts.reservoir_quality import parse_cutoff
 
@@ -120,6 +121,16 @@ def policy_answer():
 @app.post("/api/policy-explain")
 def policy_explain():
     return _policy_response("question", partial(explain, policy))
+
+
+@app.post("/api/policy-discover")
+def policy_discover():
+    return _policy_response("query", policy.discover)
+
+
+@app.post("/api/policy-crosscheck")
+def policy_crosscheck():
+    return _policy_response("question", partial(crosscheck, policy))
 
 
 @app.get("/api/system-status")

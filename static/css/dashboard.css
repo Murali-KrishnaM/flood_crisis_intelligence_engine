@@ -21,6 +21,14 @@
 #policy-body p{margin:0}
 #policy-coverage{color:#b7cadd;font-variant-numeric:tabular-nums}
 #policy-note{color:#9aafc4;font-size:11px}
+#policy-extended-control:not([hidden]){display:flex;align-items:center;gap:7px;margin-bottom:10px;color:#c3d8e8;font-size:12px;line-height:1.5;cursor:pointer}
+#policy-extended{margin:0;accent-color:var(--cyan)}
+.policy-origin{margin:0 0 8px;color:#8bdce0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.policy-origin[data-related=true]{color:#f4c47c}
+#policy-mode-crosscheck:not([hidden]){display:block}
+#policy-modes:has(#policy-mode-crosscheck:not([hidden])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+#policy-modes[hidden]:has(#policy-mode-crosscheck){display:none}
+#policy-modes:has(#policy-mode-crosscheck:not([hidden])) button{padding:7px 4px}
 #policy-search{margin:9px 0 11px}
 .policy-field,.policy-examples{display:flex;gap:7px}
 .policy-field input,.policy-panel button{font:inherit;color:var(--text);border-radius:6px;border:1px solid #3e5870}

@@ -44,7 +44,9 @@ class NetworkGuard:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--scope", choices=["dashboard", "policy", "answers", "explanations", "full"], default="dashboard"
+        "--scope",
+        choices=["dashboard", "policy", "answers", "explanations", "quality", "crosscheck", "full"],
+        default="dashboard",
     )
     args = parser.parse_args(argv)
     guard = NetworkGuard()
@@ -57,10 +59,18 @@ def main(argv=None) -> int:
     status = assets.main(["verify", "--scope", "full" if args.scope == "full" else "dashboard"])
     if status:
         return status
-    if args.scope in {"policy", "answers", "explanations"}:
+    enhanced = args.scope in {"quality", "crosscheck"}
+    policy_scope = enhanced or args.scope in {"policy", "answers", "explanations"}
+    if policy_scope:
         from scripts import policy_index
 
         if policy_index.main(["evaluate", "--check"]):
+            return 1
+    if enhanced:
+        from scripts import policy_quality_eval
+
+        options = ["--live", "--check"] if args.scope == "crosscheck" else ["--check"]
+        if policy_quality_eval.main(options):
             return 1
     if args.scope == "answers":
         from scripts import policy_answer_eval
@@ -79,16 +89,23 @@ def main(argv=None) -> int:
         if args.scope == "full"
         else ["tests/test_dashboard.py", "tests/test_dashboard_profiles.py", "tests/test_offline.py"]
     )
-    if args.scope in {"policy", "answers", "explanations"}:
+    if policy_scope:
         targets += ["tests/test_policy_search.py", "tests/test_policy_service.py"]
-    if args.scope in {"answers", "explanations"}:
+    if enhanced:
+        targets += [
+            "tests/test_policy_supplement.py",
+            "tests/test_policy_discovery.py",
+            "tests/test_policy_crosscheck.py",
+            "tests/test_policy_quality_eval.py",
+        ]
+    if args.scope in {"answers", "explanations", "crosscheck"}:
         targets += [
             "tests/test_policy_answers.py",
             "tests/test_policy_claims.py",
             "tests/test_policy_ollama.py",
             "tests/test_policy_answer_eval.py",
         ]
-    if args.scope == "explanations":
+    if args.scope in {"explanations", "crosscheck"}:
         targets += [
             "tests/test_explanation_checks.py",
             "tests/test_policy_generation.py",

@@ -53,3 +53,19 @@ The answer path uses the same five reviewed documents and the same normalized sn
 ## Phase II-C source boundary
 
 Only the five registered policy documents can supply evidence for the [explanation service](policy_explanations.md). A model's proposed wording, vote or agreement with a second reading is not an additional document. The [new evaluation fixture](../tests/fixtures/policy_explanation_challenge.json) contains questions and reference locators on different target pages from the two II-B answer sets. Its authors used the local collection. The [model trial](../tests/fixtures/policy_model_trial.json) uses synthetic examples, excluded from the search index. The [model comparison](model-comparison.json) identifies the local weights and test conditions separately from the evidence register.
+
+## Phase II-D source boundary · 23 December 2026
+
+The register still covers the identical five authorized local PDFs. The [scan plan](../manifests/policy-quality.json) selects previously unindexed text on these physical pages. A selection describes a crop or heading only.
+
+| Document code | Pages and coverage |
+|---|---|
+| GCC | Cover 1 and preface regions 5–6. The helpline region is excluded. |
+| NF | Cover 1 and selected table content on 45. |
+| NU | Cover 1. |
+| TN | Cover 1, selected table cells on 2, contents on 5 and map headings on 16, 18, 20, 21, 22, 23, 32 and 201. |
+| GZ | No supplemental scans. Its native text remains available. |
+
+The 17 additions recover eight previously blank, eight short and one unreadable page for discovery. The remaining exclusions are 22 blank, seven short and 323 contact pages. No inferred map features or missing table values were added. A map title does not validate a geographic relationship. Coverage counts pages with selected searchable text, including partial pages.
+
+[The question set](../tests/fixtures/policy_crosscheck_challenge.json) gives locators and digests for archive targets. Synthetic assessment examples are fictional tests. They supply no new source evidence. No revised publication, outside factual reference, acquisition timestamp, redistribution grant or independent expert finding entered the archive.

@@ -46,6 +46,24 @@ def check_local_policies(page, base):
     page.locator("#policy-search button[type=submit]").click()
     expect(page.locator("#policy-feedback")).to_contain_text("No matching passage")
     expect(page.locator("#policy-results .policy-passage")).to_have_count(0)
+    if status["quality_state"] == "READY":
+        expect(page.locator("#policy-mode-crosscheck")).to_be_visible()
+        extended = page.locator("#policy-extended")
+        expect(extended).to_be_checked()
+        field = page.locator("#policy-query")
+        field.fill("Tamil Nadu revenue divisions taluks villages")
+        field.press("Enter")
+        expect(page.locator(".policy-origin").first).to_contain_text("Reviewed OCR · table")
+        extended.uncheck()
+        expect(page.locator("#policy-results")).to_be_empty()
+        with page.expect_response("**/api/policy-search"):
+            field.fill("rain gardens")
+            field.press("Enter")
+        expect(page.locator("#policy-results")).to_contain_text("PDF p. 78")
+        expect(page.locator(".policy-origin")).to_have_count(0)
+    else:
+        expect(page.locator("#policy-mode-crosscheck")).to_be_hidden()
+        expect(page.locator("#policy-extended-control")).to_be_hidden()
 
 
 def test_dashboard_profiles(monkeypatch):

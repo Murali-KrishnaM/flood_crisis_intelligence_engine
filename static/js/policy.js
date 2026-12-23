@@ -10,6 +10,9 @@ async function loadPolicy() {
   const modes = find('policy-modes');
   const askMode = find('policy-mode-answer');
   const explainMode = find('policy-mode-explain');
+  const crossMode = find('policy-mode-crosscheck');
+  const extended = find('policy-extended');
+  const extendedControl = find('policy-extended-control');
   const searchMode = find('policy-mode-search');
   const submit = form.querySelector('button[type=submit]');
   const examples = Array.from(form.querySelectorAll('.policy-examples button'));
@@ -22,6 +25,26 @@ async function loadPolicy() {
   let requestNumber = 0;
   let mode = 'search';
   let searchNote = '';
+  let primary;
+  let quality;
+
+  function generationMode() {
+    return mode === 'explain' || mode === 'crosscheck';
+  }
+
+  function showCoverage() {
+    const expanded = mode === 'search' && extended.checked;
+    const index = expanded ? quality : primary;
+    find('policy-coverage').textContent = index.documents + ' PDFs · ' +
+      index.indexed.toLocaleString('en-US') + ' of ' + index.pages.toLocaleString('en-US') +
+      ' pages indexed' + (expanded ? ' · ' + index.scanned + ' with reviewed scans' : '');
+    extendedControl.hidden = mode !== 'search' || !quality;
+    if (mode === 'search') {
+      note.textContent = expanded
+        ? 'Related wording can find more pages. Scans show selected text only. Check the original PDF.'
+        : searchNote;
+    }
+  }
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -37,8 +60,19 @@ async function loadPolicy() {
     heading.append(element('span', 'policy-title', hit.title),
                    element('span', 'policy-page', 'PDF p. ' + hit.page));
     const passage = element('blockquote', 'policy-passage', hit.excerpt);
-    block.append(heading, passage, citation(hit));
+    block.append(heading);
+    if (hit.match) block.append(originLabel(hit));
+    block.append(passage, citation(hit));
     return block;
+  }
+
+  function originLabel(hit) {
+    const origin = hit.kind === 'native' ? 'PDF text' : 'Reviewed OCR · ' + hit.kind + ' · search only';
+    const lead = {literal: 'Direct match', expanded: 'Related wording', related: 'Partial match'}[hit.match];
+    const omitted = hit.omitted.length ? ' · Missing “' + hit.omitted.join(', ') + '”' : '';
+    const details = element('p', 'policy-origin', origin + ' · ' + lead + omitted);
+    details.dataset.related = String(hit.match !== 'literal');
+    return details;
   }
 
   function citation(hit) {
@@ -50,9 +84,13 @@ async function loadPolicy() {
                 element('code', '', 'Excerpt SHA-256 ' + hit.content_sha256),
                 element('code', '', 'PDF SHA-256 ' + hit.document_sha256));
     if (hit.claim_id) {
-      cite.append(element('code', '', (mode === 'explain' ? 'Quote ID ' : 'Claim ID ') + hit.claim_id),
+      cite.append(element('code', '', (generationMode() ? 'Quote ID ' : 'Claim ID ') + hit.claim_id),
                   element('code', '', 'Quote SHA-256 ' + hit.quote_sha256),
                   element('code', '', 'Page SHA-256 ' + hit.page_sha256));
+    }
+    if (hit.reader) {
+      cite.append(element('p', '', 'Second reader · pypdf characters ' + hit.reader.start + '–' + hit.reader.end),
+                  element('code', '', 'Second reading SHA-256 ' + hit.reader.reader_page_sha256));
     }
     return cite;
   }
@@ -60,9 +98,13 @@ async function loadPolicy() {
   function evidence(quote, open) {
     const block = element('details', 'explanation-evidence', '');
     block.open = open;
-    block.append(element('summary', '', quote.title + ' · PDF p. ' + quote.page),
-                 element('blockquote', 'answer-quote', quote.text),
-                 citation(quote));
+    block.append(element('summary', '', quote.title + ' · PDF p. ' + quote.page));
+    if (quote.match) block.append(originLabel(quote));
+    block.append(element('blockquote', 'answer-quote', quote.text), citation(quote));
+    if (mode === 'crosscheck') {
+      block.append(element('p', 'policy-origin', quote.reader
+        ? 'Second reader matched the quotation' : 'Second reader could not confirm the quotation'));
+    }
     return block;
   }
 
@@ -77,7 +119,11 @@ async function loadPolicy() {
       unsafe: 'Outside document research',
       irrelevant: 'Does not address the question',
       overlap: 'Too little source overlap',
-      model_review: 'The model could not confirm full support'
+      model_review: 'The model could not confirm full support',
+      reader_mismatch: 'The readers could not confirm the same quotation',
+      second_review: 'The second model could not confirm full support',
+      restatement: 'The draft repeats the topic without explaining the method or reason',
+      incomplete: 'The draft did not fully answer the question'
     };
     if (data.status === 'conflict') {
       panel.append(element('p', 'explanation-title', 'Possible conflict · source text'));
@@ -112,8 +158,9 @@ async function loadPolicy() {
       item.append(evidence(quote, Boolean(claim)));
       panel.append(item);
     });
-    panel.append(element('p', 'explanation-limits',
-      'The same model writes and reviews each draft. Check the place, time and conditions in the source. No live advice.'));
+    panel.append(element('p', 'explanation-limits', mode === 'crosscheck'
+      ? 'Two local models checked the draft. These automated checks do not establish human approval or current applicability.'
+      : 'The same model writes and reviews each draft. Check the place, time and conditions in the source. No live advice.'));
   }
 
   function exactQuotes(panel, claims) {
@@ -132,7 +179,7 @@ async function loadPolicy() {
   function answer(data, question) {
     const panel = element('section', 'answer-panel', '');
     panel.append(element('p', 'answer-question', question));
-    if (mode === 'explain') explanation(panel, data);
+    if (generationMode()) explanation(panel, data);
     else exactQuotes(panel, data.claims);
     const receipt = element('details', 'policy-citation answer-receipt', '');
     receipt.append(element('summary', '', 'Verification record'),
@@ -146,14 +193,23 @@ async function loadPolicy() {
     } else {
       receipt.append(element('p', '', 'No model call was needed.'));
     }
-    if (mode === 'explain') {
+    if (data.reviewer) {
+      receipt.append(element('p', '', 'Second review · ' + data.reviewer.model),
+                     element('code', '', 'Reviewer SHA-256 ' + data.reviewer.digest));
+    }
+    if (generationMode()) {
       data.checks.forEach((check, i) => {
         receipt.append(element('p', '', 'Check ' + (i + 1) + ' · review ' + check.model_label +
                                ' · final ' + check.label),
                        element('code', '', 'Generated claim ID ' + check.claim_id),
                        element('code', '', 'Quote ID ' + check.evidence_id));
+        if (data.reviewer) {
+          receipt.append(element('p', '', 'Second review · ' + check.second_label +
+            ' · ' + (check.complete ? 'Answers the question' : 'Incomplete answer') +
+            ' · Other passages compared · ' + check.comparison_count));
+        }
       });
-      if (data.checks.length) receipt.append(element('p', '', 'The same local model drafted and reviewed each claim. Additional rules check wording and scope.'));
+      if (data.checks.length && !data.reviewer) receipt.append(element('p', '', 'The same local model drafted and reviewed each claim. Additional rules check wording and scope.'));
     }
     panel.append(receipt);
     results.replaceChildren(panel);
@@ -174,15 +230,20 @@ async function loadPolicy() {
     searchMode.setAttribute('aria-pressed', String(!asking));
     askMode.setAttribute('aria-pressed', String(mode === 'answer'));
     explainMode.setAttribute('aria-pressed', String(mode === 'explain'));
+    crossMode.setAttribute('aria-pressed', String(mode === 'crosscheck'));
     input.placeholder = asking ? 'Ask about a policy document' : 'Search local documents';
     input.setAttribute('aria-label', input.placeholder);
-    submit.textContent = {search: 'Search', answer: 'Ask', explain: 'Explain'}[mode];
+    submit.textContent = {search: 'Search', answer: 'Ask', explain: 'Explain', crosscheck: 'Check'}[mode];
     note.textContent = asking
       ? 'Ask sends your question and excerpts to Ollama on this computer. Only exact quotes are shown. No live advice.'
       : searchNote;
     if (mode === 'explain') {
       note.textContent = 'Local AI explains archived passages. Drafts and checks are saved privately on this computer. Avoid personal data.';
     }
+    if (mode === 'crosscheck') {
+      note.textContent = 'Check PDF text with two local models and two PDF readers. Scans are excluded. Drafts stay on this computer. Avoid personal data.';
+    }
+    showCoverage();
     examples.forEach((button, i) => {
       button.textContent = (asking ? questions : topics)[i];
     });
@@ -194,6 +255,7 @@ async function loadPolicy() {
     reset();
     const current = requestNumber;
     const asking = mode !== 'search';
+    const endpoint = !asking && extended.checked ? 'discover' : mode;
     const query = input.value.trim();
     if (!query) {
       feedback.textContent = asking ? 'Enter a policy question.' : 'Enter some search terms.';
@@ -202,12 +264,13 @@ async function loadPolicy() {
     feedback.textContent = {
       search: 'Searching local pages…',
       answer: 'Selecting and checking quotes locally…',
-      explain: 'Drafting and checking each claim locally…'
+      explain: 'Drafting and checking each claim locally…',
+      crosscheck: 'Checking the archive and comparing local model results. This can take a moment…'
     }[mode];
     results.setAttribute('aria-busy', 'true');
     submit.disabled = true;
     try {
-      const response = await fetch('/api/policy-' + mode, {
+      const response = await fetch('/api/policy-' + endpoint, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(asking ? {question: query} : {query}),
@@ -215,6 +278,11 @@ async function loadPolicy() {
       });
       const data = await response.json();
       if (current !== requestNumber) return;
+      if ((endpoint === 'discover' || endpoint === 'crosscheck') && data.status === 'unavailable' &&
+          (!asking || data.reason === 'source_unavailable')) {
+        feedback.textContent = 'Recheck the search supplement and original PDFs, then reload this page.';
+        return;
+      }
       // This chip tracks the source snapshot, independently of model availability.
       if (data.status === 'unavailable' && (!asking || data.reason === 'source_unavailable')) {
         chip.textContent = 'RECHECK';
@@ -261,14 +329,19 @@ async function loadPolicy() {
       inventory.hidden = false;
     }
     if (data.retrieval_state !== 'READY' || !data.index) return;
-    const index = data.index;
-    find('policy-coverage').textContent = index.documents + ' PDFs · ' +
-      index.indexed.toLocaleString('en-US') + ' of ' + index.pages.toLocaleString('en-US') + ' pages indexed';
+    primary = data.index;
+    quality = data.quality_state === 'READY' ? data.quality_index : null;
+    extended.checked = Boolean(quality);
+    crossMode.hidden = !quality;
+    if (data.quality_state === 'DEGRADED') searchNote += ' Extended search failed verification.';
+    showCoverage();
+    extended.addEventListener('change', () => { reset(); showCoverage(); });
     form.addEventListener('submit', search);
     input.addEventListener('input', reset);
     searchMode.addEventListener('click', () => switchMode('search'));
     askMode.addEventListener('click', () => switchMode('answer'));
     explainMode.addEventListener('click', () => switchMode('explain'));
+    crossMode.addEventListener('click', () => switchMode('crosscheck'));
     examples.forEach(button => {
       button.addEventListener('click', () => {
         reset();

@@ -33,7 +33,7 @@ def identity() -> dict:
     return ollama.identity(MODEL, MODEL_DIGEST)
 
 
-def _schema(properties: dict) -> dict:
+def schema(properties: dict) -> dict:
     return {
         "type": "object",
         "additionalProperties": False,
@@ -42,12 +42,12 @@ def _schema(properties: dict) -> dict:
     }
 
 
-def _body(prompt: str, data: dict, schema: dict, budget: int) -> dict:
+def structured_body(prompt: str, data: dict, schema: dict, budget: int, *, model: str = MODEL) -> dict:
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     if len(payload.encode()) > 9500:
         raise ollama.ModelError("context_limit")
     return {
-        "model": MODEL,
+        "model": model,
         "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": payload}],
         "format": schema,
         "options": {**OPTIONS, "num_predict": budget},
@@ -74,10 +74,10 @@ def selection_body(question: str, items: list[dict]) -> dict:
 
 def draft_body(question: str, item: dict) -> dict:
     data = {"question": question, "excerpt": item["text"]}
-    return _body(
+    return structured_body(
         WRITE,
         data,
-        _schema({"statement": {"type": "string", "minLength": MIN_LENGTH, "maxLength": MAX_LENGTH}}),
+        schema({"statement": {"type": "string", "minLength": MIN_LENGTH, "maxLength": MAX_LENGTH}}),
         128,
     )
 
@@ -86,7 +86,7 @@ def review_body(question: str, items: list[dict], claim: dict) -> dict:
     excerpts = _excerpts(items)
     cited = excerpts.pop(claim["id"] - 1)
     cited["title"] = items[claim["id"] - 1]["title"]
-    schema = _schema(
+    response = schema(
         {
             "label": {"type": "string", "enum": list(LABELS)},
             "relevant": {"type": "boolean"},
@@ -94,7 +94,7 @@ def review_body(question: str, items: list[dict], claim: dict) -> dict:
         }
     )
     data = {"question": question, "statement": claim["statement"], "cited": cited, "others": excerpts}
-    return _body(VERIFY, data, schema, 96)
+    return structured_body(VERIFY, data, response, 96)
 
 
 def generate(question: str, items: list[dict]) -> dict:

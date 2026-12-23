@@ -1,6 +1,6 @@
 # Local explanations with evidence
 
-Use **Explain** to read a short account of what an archived publication says. Open its cited page before interpreting the result. **Search pages** displays the retrieved passages. **Ask locally** returns exact quotations. All three use the [same collection](policy_rag.md). The historical rainfall model, trigger and map supply no input to the explanation. This feature cannot answer a live emergency, verify a current policy or predict flooding.
+Use **Explain** to read a short account of what an archived publication says. Open its cited page before interpreting the result. **Search pages** displays the retrieved passages. **Ask locally** returns exact quotations. These modes and [Cross-check](policy_quality.md) use the [same collection](policy_rag.md). Cross-check adds a second PDF reader and a separate local reviewer. The rest of this guide describes the original Explain mode. The historical rainfall model, trigger and map supply no input to the explanation. This feature cannot answer a live emergency, verify a current policy or predict flooding.
 
 ## Try a question
 
@@ -60,3 +60,9 @@ An invalid structure, truncation or failed audit is a technical failure. A valid
 On 20–21 December 2026 the pinned model released 17 explanations for 36 questions with reference answers. Fourteen covered a designated source span. A single engineering review found 12 responsive answers and five partial ones. Two statements needed the surrounding context to make scope clear. The 21 other questions stopped before inference. In a separate test, six additional questions retrieved related text lacking the requested fact. All six reached the model and none released a statement. The 18 synthetic review cases yielded 17 correct initial labels and zero false support on 12 unsupported proposals.
 
 See [measurements and per-question notes](explanation-evaluation.json), [tests](testing.md) and the [engineering report](Phase-II-C-report.md) for known misses. These small, examined samples cannot predict reliability on new documents or establish independent validation.
+
+## When to use Cross-check
+
+Choose **Cross-check** to use related wording, a separate extraction check and a second local model. The original Explain CLI, endpoint, generator and replay version remain available. The Cross-check command and private receipt have their own [walkthrough](policy_quality.md). A review ID must be paired with its original mode and exact question.
+
+In the 36 earlier target cases both modes showed 17 explanations. The overlap was 15. Cross-check newly showed C09 and R04, withheld H06 and H07, and increased designated citations from 14 to 15. On the 12 additional targets Cross-check showed seven explanations with six designated citations. The [case review](policy-quality-evaluation.json) records all partial responses and scope concerns. Automated completeness remains fallible. Retain the question and citation with the sentence.

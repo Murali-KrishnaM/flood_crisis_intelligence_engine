@@ -17,7 +17,14 @@ from scripts.risk_profiles import read_object
 DIRECTORY = Path("artifacts/generated/policy-answers")
 VERSION = "policy-answer-v1"
 EXPLANATION = "policy-explanation-v1"
-STORES = {VERSION: DIRECTORY, EXPLANATION: Path("artifacts/generated/policy-explanations")}
+CROSSCHECK = "policy-crosscheck-v1"
+PACKET = "policy-blind-review-v1"
+STORES = {
+    VERSION: DIRECTORY,
+    EXPLANATION: Path("artifacts/generated/policy-explanations"),
+    CROSSCHECK: Path("artifacts/generated/policy-crosschecks"),
+    PACKET: Path("artifacts/generated/policy-blind-review"),
+}
 
 
 def receipt(question: str, result: dict, hits: list[dict], plan: dict | None) -> dict:
@@ -69,6 +76,9 @@ def publish(root: Path, record: dict) -> str:
     key = hashlib.sha256(data).hexdigest()
     name = (STORES[version] / f"{key}.json").as_posix()
     path = root / name
+    if version == PACKET and location(root, name) == "file":
+        require(_encode(load(root, key, version=version)) == data, "Existing review packet differs")
+        return key
     require(location(root, name) == "missing", "Unsafe or occupied audit path")
     path.parent.mkdir(parents=True, exist_ok=True)
     require(location(root, name) == "missing", "Audit destination changed")

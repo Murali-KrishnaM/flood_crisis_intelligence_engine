@@ -33,7 +33,7 @@ From the checkout root, use the prepared virtual environment. The acceptance pro
 .\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope dashboard
 ```
 
-The 16 dashboard tests include the Flask contract, static assets, Chromium and the socket guard. The page must render both profile settings, the score chart, replay dates and the disputed 13 October 2024 state. Demo is active that day and legacy is clear. The first demo trigger is 4 November 2022. The UI must show exclusions, withhold disputed reservoir values at the tested cutoff and report a degraded invalid profile. Console errors, page exceptions, external requests and unexpected WebSockets fail the browser check. The API checks cover the nine original GET routes and two policy POST routes, including unavailable responses when no index exists.
+The 16 dashboard tests include the Flask contract, static assets, Chromium and the socket guard. The page must render both profile settings, the score chart, replay dates and the disputed 13 October 2024 state. Demo is active that day and legacy is clear. The first demo trigger is 4 November 2022. The UI must show exclusions, withhold disputed reservoir values at the tested cutoff and report a degraded invalid profile. Console errors, page exceptions, external requests and unexpected WebSockets fail the browser check. The project serves nine GET routes and five policy POST routes. Run the policy and model scopes below to cover retrieval, failure handling and individual live comparisons.
 
 Run the following with the full source inventory.
 
@@ -110,3 +110,29 @@ if ($LASTEXITCODE) { throw 'Inspect the runtime, retrieval and explanation measu
 Check the process exit code, the [reference outcomes](explanation-evaluation.json), pytest summary and zero blocked non-loopback Python socket attempts. The command verifies the dashboard assets and the 4,780 retrieval citations before asking 57 questions, replaying the private records, rechecking each attributed passage and running 18 additional reviews with synthetic proposals. The pytest stage includes simulated outages, conflicts and source changes. Prior unavailability or an unrecognized measurement fails the run before pytest.
 
 For the registered reference, expect 7, 5 and 5 explanations in the development, previously examined challenge and separate question sets respectively, with 6, 4 and 4 designated citations. Require all 21 controls to abstain. Thirteen stop at scope checks and eight obtain no matching passage. The separate review cases exercise model judgments even when there is an apparently relevant source. Reproducing these results does not establish operational safety or policy currency. The Python socket guard does not monitor the Ollama daemon or the operating system.
+
+## Phase II-D acceptance · 22–23 December 2026
+
+For a complete local acceptance run use a full authorized restore, both verified indexes, the verified browser, the original selector, Qwen writer and the additional reviewer. See [setup](policy_quality.md#prepare-the-local-files). The `quality` scope is model-free. The `crosscheck` scope calls both Qwen models and does not need the older Dolphin model for its live comparison. Earlier live scopes still need to run individually. Tests overlap across scopes.
+
+```powershell
+$python = '.\venv\Scripts\python.exe'
+foreach ($scope in 'dashboard','policy','quality','answers','explanations','crosscheck','full') {
+    & $python -W error scripts/offline_acceptance.py --scope $scope
+    if ($LASTEXITCODE) { throw "Review failed acceptance scope $scope" }
+}
+```
+
+| Scope | Reference test count | Additional requirement or check |
+|---|---:|---|
+| dashboard | 16 | Six dashboard files. Verified with the dashboard-only restore as well as the prepared collection. |
+| policy | 52 | Five PDFs and original private snapshot. Resolve 4,780 citations. |
+| quality | 227 | Both snapshots. Resolve 4,797 extended citations and compare original and extended search at fixed questions. |
+| answers | 143 | Original model and quotation benchmark. |
+| explanations | 358 | Original 57-question generation benchmark and 18 reviewer probes. |
+| crosscheck | 533 | Both snapshots, two Qwen models, 83 decision records with replay and 44 synthetic reviewer cases. |
+| full | 828 | All 1,835 files and every regression module. Live model comparisons are separate commands. |
+
+A missing supplement must fail `quality` and `crosscheck` while original policy search remains usable with a valid base. Repeating a build with `--recheck` should reproduce the reviewed content. Inspect the [reference](policy-quality-evaluation.json) before interpreting changes. The reference requires abstention on every control, rejection of every synthetic negative and an exact measurement match. A passing run cannot establish independence of model reasoning, expert agreement or current applicability.
+
+The original socket limitations still apply. Python and the test browser reported no external attempts in the observed paths. The local Ollama process and OS services are outside the Python guard. Keep temporary results and checked source files in authorized local storage.

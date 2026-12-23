@@ -95,3 +95,11 @@ Once the index is ready, provision the [pinned Qwen3.5 model and local service](
 ```
 
 Use the [walkthrough](policy_explanations.md) for a single question, recorded decision and replay. Neither Dolphin nor the trial-only Qwen3 8B is required for this path. Keep model weights, prompts containing private user data, raw PDF extracts and records out of Git. Use an approved local account and loopback-only service for this research demonstration.
+
+## Optional extended retrieval and Cross-check
+
+Use the [Phase II-D setup and walkthrough](policy_quality.md#prepare-the-local-files) after provisioning the original files. Preparing the supplement requires a separate trusted Python interpreter with `pypdfium2==5.13.0`, `pypdf==6.21.4` and `Pillow==13.0.0`. The tested reader was CPython 3.12.14. The local worker invokes Windows PowerShell 5.1 with the installed `en-US` recognizer. The reference OS reported build 26200, with Windows.Media.Ocr.dll 10.0.26100.9278. Follow local script-execution policy. The procedure has no remote OCR fallback. Do not add build packages to the locked application environment.
+
+Once both private snapshots verify, search needs no OCR engine or LLM. For Cross-check, provision the [two pinned models](ollama_integration.md#phase-ii-d-dual-model-checks) in the authorized local service. Test one live scope at a time on the 8 GB laptop. Keep the service and Flask on loopback. The optional third-reader diagnostic is separate from installation and runtime.
+
+**Browser media drift.** The strict media check detected one extra Chromium `debug.log` in an already used cache. All 292 remaining files matched the separate installation. For acceptance a private copy of the clean `chromium_headless_shell-1243` directory was placed under an isolated browser root. The original caches were left in place. If reproducing this situation, point `PLAYWRIGHT_BROWSERS_PATH` at the root holding a verified copy and rerun `scripts/verify_setup.py media` with the existing wheels and that root. Preserve the manifest and investigate unexpected files. Do not silently ignore changes.

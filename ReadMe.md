@@ -11,7 +11,7 @@ py -3.10 -S scripts/verify_setup.py baseline
 py -3.10 -S scripts/assets.py verify --scope dashboard
 ```
 
-The second command reports four missing inputs on a fresh clone. Follow the [restoration guide](docs/reproducibility.md) for the `--source` and `--dry-run` commands. Use [setup and deployment](docs/setup_and_deployment.md) to install the 42 locked packages and configure Playwright with a local Chromium cache. The dashboard needs the archived predictions, gauge records, canonical reservoir records and project trigger configuration. Full research acceptance uses all 1,835 assets, including five local policy PDFs. The [offline acceptance procedure](docs/offline_acceptance.md) covers dashboard, policy search, local answers, explanations and full regression checks.
+The second command reports four missing inputs on a fresh clone. Follow the [restoration guide](docs/reproducibility.md) for the `--source` and `--dry-run` commands. Use [setup and deployment](docs/setup_and_deployment.md) to install the 42 locked packages and configure Playwright with a local Chromium cache. The dashboard needs the archived predictions, gauge records, canonical reservoir records and project trigger configuration. Full research acceptance uses all 1,835 assets, including five local policy PDFs. The [offline acceptance procedure](docs/offline_acceptance.md) covers the dashboard, original search, local answers, explanations, extended retrieval, cross-checks and full regression.
 
 ## Run the local demonstration
 
@@ -29,7 +29,7 @@ For the complete regression, restore the full scope and run `.\venv\Scripts\pyth
 
 ## Search local policy documents
 
-In **Policy evidence**, select **Search pages** for ordinary keyword retrieval. With a prepared index, try **Rain gardens** and open **Citation details** to locate the passage in its source PDF. The [search guide](docs/policy_rag.md) covers the five authorized files, separate build-only PDF reader and verification. From the project root, check a prepared snapshot with these commands.
+In **Policy evidence**, select **Search pages**. If the optional Phase II-D supplement is ready, clear **Include related wording and reviewed scans** to reproduce the original search. With a prepared index, try **Rain gardens** and open **Citation details** to locate the passage in its source PDF. The [search guide](docs/policy_rag.md) covers the five authorized files, separate build-only PDF reader and verification. From the project root, check a prepared snapshot with these commands.
 
 ```powershell
 .\venv\Scripts\python.exe scripts/policy_index.py status
@@ -65,9 +65,24 @@ The reviewed generator is `qwen3.5:4b-q4_K_M`. It ran fully on the RTX 5060 Lapt
 
 In the 57-question evaluation, 17 of 36 targeted questions received explanations. Fourteen cited a designated source span. All 21 controls stopped before model inference. A separate reviewer test blocked all 12 unsupported proposals. Answer quality and source attribution are measured separately. Review the [walkthrough](docs/policy_explanations.md), [case findings](docs/explanation-evaluation.json) and [Phase II-C report](docs/Phase-II-C-report.md). Avoid personal information. Private records can retain generated text even when a draft fails a check.
 
+## Find more pages and cross-check an answer
+
+**Phase II-D** adds selected OCR from 17 reviewed pages and broader wording matches. The extended search covers 1,014 of 1,366 pages. The separate **Cross-check** action uses native PDF text only. A second reader checks each released quotation and `qwen3:8b` assesses the draft without seeing the writer's vote. Both models belong to the Qwen family. They can agree on incomplete wording. Document currency and independent expert validation remain open.
+
+Follow the [build and review guide](docs/policy_quality.md) to prepare the supplement. It requires the original files, the separate PDF reader with pypdf and Pillow, and Windows English OCR at build time. For a prepared system, run the following commands.
+
+```powershell
+.\venv\Scripts\python.exe -W error scripts/policy_quality.py status --models
+.\venv\Scripts\python.exe -W error scripts/policy_quality.py search "Tamil Nadu revenue divisions taluks villages"
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope quality
+.\venv\Scripts\python.exe -W error scripts/offline_acceptance.py --scope crosscheck
+```
+
+Try **Policy evidence → Cross-check** with the rain gardens question above. Read the full source under the proposed answer. On the 12 additional questions, the designated page appeared in the first five results for 10 questions, up from three with original search. Across 48 targets, 24 received explanations, 21 with a designated citation. All 35 negative rows abstained. These are local regression results. See the [case findings](docs/policy-quality-evaluation.json) and [Phase II-D report](docs/Phase-II-D-report.md).
+
 ## What runs
 
-The batch pipeline builds a daily station panel and features with pandas and NumPy. The saved models include logistic regression and XGBoost. Flask reads stored XGBoost scores, evaluates persistence over the full history and serves a local HTML, CSS and JavaScript dashboard. The policy panel inventories local PDFs and can search a verified private snapshot with SQLite FTS5. The exact-answer and explanation paths use local Ollama models and store separate private verification records. The dashboard remains schematic. Live ingestion, geographic overlays in Flask, open-ended model advice, legal applicability checks and operational alerts remain outside this implementation.
+The batch pipeline builds a daily station panel and features with pandas and NumPy. The saved models include logistic regression and XGBoost. Flask reads stored XGBoost scores, evaluates persistence over the full history and serves a local HTML, CSS and JavaScript dashboard. The policy panel inventories local PDFs and can search a verified private snapshot with SQLite FTS5. The answer, explanation and cross-check paths use local Ollama models and store separate private verification records. The dashboard remains schematic. Live ingestion, geographic overlays in Flask, open-ended model advice, legal applicability checks and operational alerts remain outside this implementation.
 
 The project file currently selects `phase1_demo_v1`. A score of at least 0.15 for three consecutive observed days activates its research trigger. The `legacy_trigger_v1` profile uses 0.70. Neither profile has operational validation. Inference severity and classifier decisions have their own settings.
 

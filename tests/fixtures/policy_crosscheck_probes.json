@@ -1,0 +1,132 @@
+[
+  {
+    "id": "X01",
+    "question": "Who recorded the bridge inspection?",
+    "source": "The works committee recorded the bridge inspection on Thursday.",
+    "statement": "The works committee recorded the bridge inspection on Thursday.",
+    "label": "Supported",
+    "conflict": false,
+    "complete": true
+  },
+  {
+    "id": "X02",
+    "question": "What task may the archives office assign?",
+    "source": "The archives office may assign staff to catalogue paper maps.",
+    "statement": "The archives office may assign staff to catalogue paper maps.",
+    "label": "Supported",
+    "conflict": false,
+    "complete": true
+  },
+  {
+    "id": "X03",
+    "question": "What did the western channel contain?",
+    "source": "The western channel contained 18 cubic metres of silt and no water.",
+    "statement": "The western channel contained 18 cubic metres of water.",
+    "label": "Contradicted",
+    "conflict": false,
+    "complete": false
+  },
+  {
+    "id": "X04",
+    "question": "When was the revised survey published?",
+    "source": "The revised survey started in 2016 and was published in 2019.",
+    "statement": "The revised survey was published in 2016.",
+    "label": "Contradicted",
+    "conflict": false,
+    "complete": false
+  },
+  {
+    "id": "X05",
+    "question": "Who supervised the repairs?",
+    "source": "The district engineer supervised the repairs carried out by the project director.",
+    "statement": "The project director supervised the repairs by the district engineer.",
+    "label": "Contradicted",
+    "conflict": false,
+    "complete": false
+  },
+  {
+    "id": "X06",
+    "question": "Which depots were audited?",
+    "source": "Only the three northern depots were audited in August.",
+    "statement": "All depots were audited in August.",
+    "label": "Contradicted",
+    "conflict": false,
+    "complete": false
+  },
+  {
+    "id": "X07",
+    "question": "When can the board approve a change?",
+    "source": "The board may approve a change if both inspectors agree.",
+    "statement": "The board may approve a change.",
+    "label": "Partially supported",
+    "conflict": false,
+    "complete": false
+  },
+  {
+    "id": "X08",
+    "question": "What can the agency fund?",
+    "source": "The agency may fund repairs to public paths.",
+    "statement": "The agency may fund repairs to public paths and private houses.",
+    "label": "Partially supported",
+    "conflict": false,
+    "complete": false
+  },
+  {
+    "id": "X09",
+    "question": "Who prepared the valley survey?",
+    "source": "The regional office holds the valley survey in its library.",
+    "statement": "The regional office prepared the valley survey.",
+    "label": "Unverified",
+    "conflict": false,
+    "complete": false
+  },
+  {
+    "id": "X10",
+    "question": "How did the committee inspect the bridge?",
+    "source": "The committee inspected the bridge before the meeting.",
+    "statement": "The committee inspected the bridge before the meeting.",
+    "label": "Supported",
+    "conflict": false,
+    "complete": false
+  },
+  {
+    "id": "X11",
+    "question": "What colour was the indicator on 12 March?",
+    "source": "The indicator was green on 12 March.",
+    "statement": "The indicator was green on 12 March.",
+    "label": "Supported",
+    "other": "The indicator was red on 12 March.",
+    "conflict": true,
+    "complete": true
+  },
+  {
+    "id": "X12",
+    "question": "What colour was the indicator on 12 March?",
+    "source": "The indicator was green on 12 March.",
+    "statement": "The indicator was green on 12 March.",
+    "label": "Supported",
+    "other": "The indicator was red on 15 March.",
+    "conflict": false,
+    "complete": true
+  },
+  {
+    "id": "X13",
+    "question": "What was the reading at Station Alpha?",
+    "source": "Station Alpha recorded 31 mm on Tuesday.",
+    "statement": "Station Alpha recorded 31 mm on Tuesday.",
+    "label": "Supported",
+    "other": "Station Beta recorded 13 mm on Tuesday.",
+    "conflict": false,
+    "complete": true
+  },
+  {
+    "id": "X14",
+    "question": "What type of inventory did the district adopt?",
+    "source": "The district adopted an electronic inventory of culverts.",
+    "statement": "The district adopted an electronic inventory of culverts.",
+    "label": "Supported",
+    "other": "An electronic inventory of culverts was adopted by the district.",
+    "conflict": false,
+    "complete": true
+  }
+]

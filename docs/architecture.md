@@ -76,7 +76,7 @@ Question -> scope checks -> verified search -> eligible source statements
 
 `scripts/policy_answer.py` coordinates retrieval, local inference and release. For this path, `scripts/policy_ollama.py` requests only structured ID selections. `scripts/policy_claims.py` builds candidates and checks attribution against freshly retrieved passages. `scripts/policy_audit.py` stores a digest-addressed record. `scripts/policy_answer_eval.py` reruns case sets and replays their receipts.
 
-The two model modes share a single non-queuing inference slot per application process. No service index lock is held while the model runs. The same question is retrieved again after inference to detect changes before release. Dashboard status makes no model call. Ordinary page search, the stored risk model and replay remain independent. See [Ollama integration](ollama_integration.md) and [evidence checks](claim_verification.md).
+The three model modes share a single non-queuing inference slot per application process. No service index lock is held while the model runs. The same question is retrieved again after inference to detect changes before release. Dashboard status makes no model call. Ordinary page search, the stored risk model and replay remain independent. See [Ollama integration](ollama_integration.md) and [evidence checks](claim_verification.md).
 
 ## Phase II-C explanation path
 
@@ -93,3 +93,20 @@ question -> II-A search -> II-B eligible spans -> local selection
 `scripts/explanation_checks.py` checks draft shape, relevance and preserved facts separately from the model vote. One rejected claim withholds the whole explanation. A possible disagreement exposes source text without selecting a winner. Before returning any successful result the service publishes and checks a versioned local record, including drafts that failed the content checks. See [explanations and limits](policy_explanations.md) for the review boundaries.
 
 `scripts/policy_explanation_eval.py` compares end-to-end behavior with the reviewed measurements. `scripts/policy_model_trial.py` is a separate synthetic comparison tool. Neither runs during dashboard startup. The generator receives no rainfall observations, model probabilities, map layers, trigger state or selected replay date.
+
+## Phase II-D retrieval and cross-check path
+
+```text
+registered PDFs + original snapshot + reviewed crops
+    -> isolated PDFium, Windows OCR and pypdf build
+    -> private supplement with scan text and native quotation offsets
+    -> in-memory extended index
+          -> extended search including reviewed scans
+          -> native candidates only -> original writer and checks
+                                    -> separate reviewer and source comparisons
+                                    -> all checks and private receipt -> response
+```
+
+`PolicyService` owns two in-memory indexes under one reentrant lock. A base change clears both. A supplemental error clears only the extended index. Reload verifies the registered plan, files, source identity and derived content. Query handling does not invoke OCR or run a PDF extractor. The original source locators and all earlier endpoints remain available with their original prerequisites.
+
+`policy_crosscheck.py` shares question validation, the process-wide model slot, post-inference evidence refresh and private publication with Explain. `policy_second_review.py` submits separate assessments and comparisons. `policy_panels.py` exports and compares blind reviews only from a local CLI. No reviewer sheet, generated text or policy score enters rainfall inference, thresholds, reservoir cutoffs or replay. See [the implementation guide](policy_quality.md) and [API contract](flask_api.md).

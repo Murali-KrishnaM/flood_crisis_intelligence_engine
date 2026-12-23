@@ -1,6 +1,6 @@
 # Local Flask API
 
-Start `python app.py` on `http://127.0.0.1:5000`. The existing data routes use GET. Policy search, exact answers and explanations use separate POST routes. Supply the same optional `profile` parameter on each risk request. For example, `/api/replay?date=2024-10-13&profile=phase1_demo_v1` returns HIGH, count 3 and an active trigger. Selecting `legacy_trigger_v1` returns BELOW_HIGH, count 0 and inactive.
+Start `python app.py` on `http://127.0.0.1:5000`. The existing data routes use GET. Two search modes, exact answers, explanations and cross-checks use separate POST routes. Supply the same optional `profile` parameter on each risk request. For example, `/api/replay?date=2024-10-13&profile=phase1_demo_v1` returns HIGH, count 3 and an active trigger. Selecting `legacy_trigger_v1` returns BELOW_HIGH, count 0 and inactive.
 
 | Route | Response |
 |---|---|
@@ -33,7 +33,7 @@ Other routes remain `/api/summary`, `/api/rainfall`, `/api/reservoirs` and `/api
 
 `GET /api/policy-status` retains the PDF inventory in `documents` and `corpus_state`. File availability alone cannot establish search readiness. `retrieval_state` is `PENDING` for a missing build, `DEGRADED` for failed verification and `READY` for a usable snapshot. When ready, `index` contains document, page, indexed and chunk counts, exclusions by reason and the snapshot generation. Otherwise it is null. `llm_state` is `ON_DEMAND` when search is ready and `PENDING` otherwise. This is a capability signal. A model check occurs on demand. `verification_state` follows retrieval readiness for quote checks. The fifth through seventh stages of `GET /api/system-status` are `Policy search`, `Local LLM` and `Quote checks`.
 
-Send only a JSON object with the `query` field to `POST /api/policy-search`. All three policy POST routes require a declared body length of at most 2,048 bytes and reject duplicate fields. Use 1–240 characters with no ASCII control codes below 32. At most 16 distinct retained terms of at most 64 characters each are allowed. The query stays out of the request URL. Do not include private personal data.
+Send only a JSON object with the `query` field to `POST /api/policy-search`. All five policy POST routes require a declared body length of at most 2,048 bytes and reject duplicate fields. Use 1–240 characters with no ASCII control codes below 32. At most 16 distinct retained terms of at most 64 characters each are allowed. The query stays out of the request URL. Do not include private personal data.
 
 ```powershell
 $base = 'http://127.0.0.1:5000'
@@ -104,3 +104,29 @@ $result.checks | Select-Object claim_id, model_label, relevant, label, reason
 | 503 | `unavailable` | Discard previous content. Empty claims, evidence and checks. Use `notice` and `reason`. |
 
 200 and 503 responses set `Cache-Control: no-store`. A 200 response includes `generation`, `checked_at` (UTC), `audit_id`, `notice`, `reason`, `applicability` (`Unverified`), `model` (null for pre-inference abstention), `claims`, `evidence` and `checks`. No rejected draft is returned. Evidence uses the same locators as exact answers. Two separately verified claims may contain identical wording when linked to different citations. Render the wording once if desired and preserve each citation and check. Its `Supported` label describes quotation fidelity. A generated claim has its own ID and support label. Each check gives both IDs, `model_label`, `relevant`, final `label`, `reason` and nullable `opposing_evidence_id`. Do not treat a successful HTTP response as proof of a claim. [Private review](claim_verification.md) is available only from the CLI.
+
+## Extended retrieval and Cross-check
+
+`GET /api/policy-status` adds `quality_state` and `quality_index`. When ready, the latter includes the extended coverage, generation, `scanned` page count and `reader_matches` candidate count. Otherwise it is null. `PENDING` indicates missing prerequisites and `DEGRADED` indicates failed verification. Check `retrieval_state` separately. The endpoint never prompts a model.
+
+| Route | Sole JSON field | 200 result |
+|---|---|---|
+| `POST /api/policy-discover` | `query` | `matched` or `insufficient_evidence` with `notice`, `generation` and `hits`. |
+| `POST /api/policy-crosscheck` | `question` | The explanation response contract with the additional fields below. |
+
+Both routes use the same request-size and term limits as original search. Malformed fields return 400, missing or oversized declared length returns 413 and an unavailable dependency returns 503. Responses for 200 and 503 specify `Cache-Control: no-store`. A client cannot request an arbitrary model, supply a path, switch on OCR generation or submit review sheets over HTTP.
+
+```powershell
+$api = 'http://127.0.0.1:5000/api'
+$searchBody = @{query='Tamil Nadu revenue divisions taluks villages'} | ConvertTo-Json
+$found = Invoke-RestMethod "$api/policy-discover" -Method Post -ContentType 'application/json' -Body $searchBody
+$found.hits | Select-Object source,page,kind,match,omitted
+$body = @{question='How do rain gardens capture runoff from impervious areas?'} | ConvertTo-Json
+$checked = Invoke-RestMethod "$api/policy-crosscheck" -Method Post -ContentType 'application/json' -Body $body
+$checked | Select-Object status,reason,applicability,audit_id
+$checked.checks | Select-Object first_label,second_label,complete,reader_match,label,reason
+```
+
+Discovery hits retain original citation fields. `kind` is `native` or a reviewed scan category. `match` is `literal`, `expanded` or `related`. `omitted` identifies a dropped term on a partial match. Use `scripts/policy_quality.py cite` to resolve an extended chunk. Scan text is unavailable to every answer path.
+
+A successful cross-check response adds `reviewer`, which is null when no independent draft assessment was requested. Each checked quotation's nullable `reader` gives `start`, `end` and `reader_page_sha256` for its second reading. A check adds `first_label`, `first_reason`, `second_label`, `complete`, `reader_match`, `second_opposing_ids` and `comparison_count`. A first-pass or second-pass veto withholds all generated claims. Text agreement or a model's completeness flag can still miss errors. Only the local [review procedure](policy_quality.md) can inspect an audit or prepare blind assessments.

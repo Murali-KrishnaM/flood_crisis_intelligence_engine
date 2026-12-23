@@ -1,6 +1,6 @@
 # Offline policy search
 
-Phase II-A covers the retrieval step of retrieval-augmented generation. Search returns passages from a fixed local collection. The user can inspect the original PDF page before interpreting the passage. Phase II-B adds [model-selected answers](ollama_integration.md) and [quotation checks](claim_verification.md) as a separate action. Phase II-C adds [generated explanations](policy_explanations.md) with a separate release decision for the proposed wording. All three paths keep the same ranking and page references.
+Phase II-A covers the retrieval step of retrieval-augmented generation. Search returns passages from a fixed local collection. The user can inspect the original PDF page before interpreting the passage. Phase II-B adds [model-selected answers](ollama_integration.md) and [quotation checks](claim_verification.md) as a separate action. Phase II-C adds [generated explanations](policy_explanations.md) with a separate release decision for the proposed wording. Those three original paths keep the same ranking and page references. Phase II-D adds [optional extended search and Cross-check](policy_quality.md). Clear the related wording option to run the original dashboard search described here.
 
 ## Try it locally
 
@@ -93,3 +93,16 @@ Each positive query has one designated source and PDF page. The 14 development q
 Use `status`, [file verification](reproducibility.md) and the reader version check to diagnose failures. Preserve a suspect snapshot privately. A fresh authorized checkout and first build allow comparison without replacing it. For a new document revision, review the source and title, update both inventories together, independently recompute page checksums and evaluate the new snapshot. Never overwrite the original PDF to make a check pass. A changed source identity selects a separate snapshot.
 
 **Unverified** items include document currency and legal applicability, redistribution permissions, extraction fidelity on every page, OCR coverage, general answer quality and operational use. The [answer](answer-evaluation.json) and [explanation](explanation-evaluation.json) measurements apply to fixed questions only. Keep the PDFs, snapshot, queries and excerpts local. Treat retrieved content as untrusted text. Passage identity alone cannot verify a claim. No model, rainfall score, reservoir observation or historical trigger changes as a result of a search.
+
+## Phase II-D extended retrieval
+
+An optional [supplement](policy_quality.md) retains the previous index intact. The service rebuilds an additional in-memory FTS5 table from the native pages and approved scan regions. Query terms stay literal in SQL. Direct matches rank first. A bounded expansion stage tries grouped variants and, where eligible, a one-concept relaxation. The result identifies an omitted word. Page deduplication follows the mode-specific eligibility filter. Adding documents to FTS5 can alter BM25 scores, including the ranking of native passages.
+
+| Same query set, same originals | Original top five | Extended top five | Original MRR@5 | Extended MRR@5 |
+|---|---:|---:|---:|---:|
+| Development | 14/14 | 14/14 | 0.881 | 0.881 |
+| Previous challenge | 8/10 | 9/10 | 0.670 | 0.770 |
+| Additional target pages | 3/12 | 10/12 | 0.208 | 0.750 |
+| Selected scan lookups | 0/17 | 17/17 | 0.000 | 0.941 |
+
+MRR@5 averages reciprocal rank, assigning zero for a miss. C03, P03 and P07 still missed. The scan lookups deliberately target reviewed regions. The new questions were prepared in this project and are regression fixtures. Neither result estimates coverage of arbitrary wording. The release benchmark separately checks designated spans. See the [record](policy-quality-evaluation.json) for ranks, misses, controls and additional context.

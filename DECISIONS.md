@@ -125,3 +125,25 @@ A hash alone cannot reconstruct a generated statement. Use a separate `policy-ex
 ## II-C05 · 2026-12-21 · Keep live measurements and historical replay distinct
 
 A new model call can vary even with a fixed seed. On 0.40.24 the same withheld draft received different relevance votes. Keep the two inspected complete measurements and the differing trace hash. A version update to 0.40.25 changed trace commitments because each contains the runtime. Record new commitments after comparing the actual observations with the old ones. Preserve the earlier measurements. Unknown variants fail even when aggregate counts match. The additional six related-passage controls test model abstention separately from the original scope and retrieval controls. Use fresh independent questions for future generalization claims.
+
+## II-D01 · 2026-12-23 · Keep the original index and attach a reviewed supplement
+
+The archive has blank, short, contact and unreadable pages. Replacing the original snapshot would invalidate earlier commitments. Full-page OCR also mixed adjacent table columns in the first trial. Use `scripts/policy_readers.py`, `scripts/policy_ocr.ps1` and [an explicit region plan](manifests/policy-quality.json) to read 31 regions on 17 eligible pages. Verify image and transcription hashes. The supplement is optional and search-only for scans. The separate reader also records unique pypdf matches for native candidate quotations. Revisit the approved selection only after an independent inspection of new source pages, privacy review and a separate versioned comparison. Build portability and coverage are limited.
+
+## II-D02 · 2026-12-23 · Make retrieval changes visible and reversible
+
+An all-terms query misses names, spelling variants and alternate phrasing. `policy_discovery.py` retains direct results first and allows a fixed vocabulary and one visibly missing concept on qualifying queries. The page limit follows each mode's eligibility filter. An additional embedding model and opaque query rewriting were considered. The local lexical approach preserves deterministic page locators and exposes what was relaxed. Its vocabulary is small and incidental matches remain possible. Preserve the separate original search and its fixtures. Compare any replacement on independently collected queries and controls before adoption.
+
+## II-D03 · 2026-12-23 · Give a distinct reviewer a veto
+
+The II-C model both writes and assesses its proposal. Keep the reviewed generator. Use the installed `qwen3:8b` in `policy_second_review.py` for independent requests without the earlier verdict. Two calls to the same model leave more shared failure modes. A remote reviewer would expand the data boundary. Run both roles serially in the existing process slot. The second reviewer adds latency and shares a model family with the first. Require the original checks, an exact second reading and complete agreement for each claim. Require a new pinned comparison before changing identities, context or release logic.
+
+An early single opposing-ID prompt confused differences in timing or punctuation with conflicts. Compare different-source, nonidentical text in pairs and allow different scope. An early synthetic trial accepted the time of an action as its method. Add a narrow restatement check in `policy_crosscheck.py` and retain the failed trial in the report. This can reject a useful short explanation. No archive result is relabeled or exempted.
+
+## II-D04 · 2026-12-23 · Separate machine decisions and human assessment
+
+A model agreement score cannot supply independent domain review. `policy_panels.py` prepares blind cases, including rejected proposals, and compares two independently completed sheets. Keep these local and separate from HTTP, logs and public fixtures. A vote count that automatically changes a decision would hide disagreements and allow unauthenticated users to override checks. The current workflow compares evidence without changing the recorded result. Any future approval mechanism needs a responsible custodian, verified identities, retention decisions and a separately reviewed process.
+
+## II-D05 · 2026-12-23 · Measure retrieval and answer quality separately
+
+A passage can be relevant yet miss a designated span. A sentence can cite that exact span and still omit a condition. Keep both measures, all abstentions, per-case record digests, separate reviewer errors and a single engineering reading in [the II-D record](docs/policy-quality-evaluation.json). Preserve the duplicate control as a declared repeated observation. The strict live comparison detects drift even on a rejected proposal. A new runtime or verified trace variant requires a documented comparison. Use fresh questions and independent domain readers for broader performance claims.

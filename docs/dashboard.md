@@ -19,7 +19,7 @@ The control affects only the reservoir panel. The score and station totals are d
 
 ## Policy panel
 
-The lower **Policy evidence** panel lists local filenames separately from the search state. With a dashboard-only restoration, expect a pending panel with no search form. After the [offline build](policy_rag.md), reload the page and select **Search pages**. Check these behaviors with the reference collection.
+The lower **Policy evidence** panel lists local filenames separately from the search state. With a dashboard-only restoration, expect a pending panel with no search form. After the [offline build](policy_rag.md), reload the page and select **Search pages**. Clear **Include related wording and reviewed scans** if present. Check these behaviors with the original index.
 
 1. Confirm **READY**, five PDFs and 997 of 1,366 pages indexed. Expand **Local files** for the inventory.
 2. Select **Rain gardens**. The first excerpt opens automatically. Check the urban flooding source, PDF page 78, then expand **Citation details** for the filename, offsets, chunk ID and digests. Use the CLI to resolve the ID in the current snapshot.
@@ -46,3 +46,14 @@ With the [reviewed Ollama model](ollama_integration.md) available, switch from *
 4. Edit the question or switch modes during a request. Old results clear and a late response must stay hidden. The server may still finish the submitted request and save its local record. The rainfall score, replay date and trigger stay unchanged.
 
 **Supported · automated** on an explanation is an automated judgment against its cited text. The same model drafts and reviews. Current applicability remains unverified. See the [review guide](policy_explanations.md) before relying on the archive.
+
+## Reviewed scans and Cross-check
+
+After [building the supplement](policy_quality.md), reload the page. The option **Include related wording and reviewed scans** appears on **Search pages**. The reference count becomes 1,014 searchable pages including 17 reviewed scans. With the option cleared, the original count is 997. A failed supplement check leaves the verified original search usable. The panel checks model availability on demand.
+
+1. Try `Tamil Nadu revenue divisions taluks villages`. Check for **Reviewed OCR · table · search only** on PDF page 2. The scan is a selected region. Check the source before interpreting the table.
+2. Search for `Which ministries work together on flood insurance?`. The displayed partial match identifies the missing word. A partial result is a lead for reading.
+3. Select **Cross-check** and ask the rain gardens question in the [walkthrough](policy_quality.md). The count reflects the 997 native pages. Open the evidence and **Verification record**. Review both model identifiers, the quotation, second-reader status, match type and comparisons.
+4. If any required check rejects the draft, the generated text is hidden. A source passage may remain visible. A warning about current conditions stops before inference. Editing or changing modes clears stale results. Equal claims are displayed together with distinct citations. Repeated wording need not come from independent original reporting.
+
+The live review used 390 × 844 and 1,440 × 940 viewports. It checked a released result, withheld draft, two citations for one statement, a scope refusal and the original Explain action. The current-risk response was unchanged.
